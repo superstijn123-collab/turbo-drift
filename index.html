@@ -314,16 +314,30 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span id="my-username-display" class="font-arcade text-sm font-bold text-white">Speler</span>
-                                <span id="sync-mode-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">CLOUD SYNC</span>
+                                <span id="sync-mode-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">ONLINE</span>
                             </div>
                             <div class="text-[11px] text-slate-400">
                                 1v1 Record: <span id="my-duel-stats" class="text-fuchsia-300 font-bold">0W - 0L</span>
                             </div>
                         </div>
                     </div>
-                    <button id="btn-auth-logout" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-rose-300 cursor-pointer">
-                        Uitloggen
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btn-open-cloud-setup" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-300 cursor-pointer">
+                            Server
+                        </button>
+                        <button id="btn-auth-logout" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-rose-300 cursor-pointer">
+                            Uitloggen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Online Server Koppelen Banner -->
+                <div id="cloud-setup-box" class="hidden px-5 py-3 bg-amber-950/70 border-b border-amber-500/40 text-xs space-y-2">
+                    <div class="font-bold text-amber-300">Koppel de online server zodat je klasgenoten elkaar vinden:</div>
+                    <div class="flex gap-2">
+                        <input id="custom-firebase-input" type="text" placeholder='Plak hier je firebaseConfig JSON...' class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 text-white text-xs focus:outline-none">
+                        <button id="btn-save-cloud-config" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-arcade font-black text-xs cursor-pointer">Koppel</button>
+                    </div>
                 </div>
 
                 <!-- Tabs -->
@@ -616,7 +630,17 @@
         let shopPreviewIndex = 0;
         let shopWorldIndex = 0;
 
-        // Firebase & Local Fallback State
+        // Jouw gekoppelde Firebase project-configuratie voor online multiplayer & accounts
+        const HARDCODED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCCcvCqnGSrGxrwoIpP0equzZXK9ofTW5I",
+            authDomain: "turbo-drift-b03eb.firebaseapp.com",
+            projectId: "turbo-drift-b03eb",
+            storageBucket: "turbo-drift-b03eb.firebasestorage.app",
+            messagingSenderId: "202544538351",
+            appId: "1:202544538351:web:309d5fca0ed34002a3b11a",
+            measurementId: "G-7NY8JJPRQD"
+        };
+
         let db = null;
         let auth = null;
         let fbUser = null;
@@ -627,50 +651,14 @@
         let activeDuel = null;
         let selectedFriendProfile = null;
 
-        const LOCAL_PROFILES_KEY = 'turbo_drift_local_profiles_v1';
-        const LOCAL_DUELS_KEY = 'turbo_drift_local_duels_v1';
+        const LOCAL_PROFILES_KEY = 'turbo_drift_local_profiles_v2';
+        const LOCAL_DUELS_KEY = 'turbo_drift_local_duels_v2';
+        const CUSTOM_FB_KEY = 'turbo_drift_custom_fb_config_v1';
 
         function getLocalProfiles() {
             try {
                 const raw = localStorage.getItem(LOCAL_PROFILES_KEY);
-                const list = raw ? JSON.parse(raw) : [];
-                if (list.length === 0) {
-                    const bots = [
-                        {
-                            username: 'MaxRacer',
-                            usernameLower: 'maxracer',
-                            pinCode: '1234',
-                            highScore: 42,
-                            coins: 310,
-                            unlockedCars: ['supercar_gt', 'classic_sports', 'jdm_tuner'],
-                            selectedCar: 'jdm_tuner',
-                            selectedColor: 'cyan',
-                            duelWins: 3,
-                            duelLosses: 1,
-                            friends: [],
-                            incomingRequests: [],
-                            lastSeen: Date.now()
-                        },
-                        {
-                            username: 'LunaDrift',
-                            usernameLower: 'lunadrift',
-                            pinCode: '1234',
-                            highScore: 68,
-                            coins: 540,
-                            unlockedCars: ['supercar_gt', 'muscle_car', 'cyber_hypercar'],
-                            selectedCar: 'cyber_hypercar',
-                            selectedColor: 'purple',
-                            duelWins: 5,
-                            duelLosses: 2,
-                            friends: [],
-                            incomingRequests: [],
-                            lastSeen: Date.now()
-                        }
-                    ];
-                    localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(bots));
-                    return bots;
-                }
-                return list;
+                return raw ? JSON.parse(raw) : [];
             } catch (e) {
                 return [];
             }
@@ -705,13 +693,20 @@
 
         async function initFirebase() {
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    enableLocalFallbackMode();
-                    return;
+                let firebaseConfig = HARDCODED_FIREBASE_CONFIG;
+
+                if (!firebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    firebaseConfig = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
                 }
-                const firebaseConfig = typeof __firebase_config === 'string'
-                    ? JSON.parse(__firebase_config)
-                    : __firebase_config;
+
+                if (!firebaseConfig) {
+                    const savedCustom = localStorage.getItem(CUSTOM_FB_KEY);
+                    if (savedCustom) {
+                        firebaseConfig = JSON.parse(savedCustom);
+                    }
+                }
 
                 if (!firebaseConfig || !firebaseConfig.apiKey) {
                     enableLocalFallbackMode();
@@ -731,11 +726,16 @@
                 }
 
                 isLocalAccountMode = false;
+                document.getElementById('cloud-setup-box').classList.add('hidden');
                 startRealtimeListeners();
                 if (saveData.accountUsername) {
+                    await syncToCloud();
                     await syncFromCloud(saveData.accountUsername);
                 }
                 updateAccountStatusUI();
+                if (!document.getElementById('social-modal').classList.contains('hidden')) {
+                    renderSocialDashboard();
+                }
             } catch (err) {
                 console.warn('Cloud niet beschikbaar, overschakelen op lokale account-modus:', err);
                 enableLocalFallbackMode();
@@ -1577,7 +1577,6 @@
             const obsGroup = new THREE.Group();
 
             if (r < 0.26) {
-                // 1. REALISTISCHE VERKEERSPIONNEN (LAAG - OVERHEEN SPRINGEN)
                 const coneOrangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 });
                 const coneWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0.15 });
                 const rubberBaseMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
@@ -1606,7 +1605,6 @@
                 obsGroup.userData = { type: 'low', height: 0.88, halfW: 0.95, halfD: 0.4, scored: false };
 
             } else if (r < 0.52) {
-                // 2. REALISTISCHE BOOMSTAM MET SCHORS & JAARRINGEN (LAAG - OVERHEEN SPRINGEN)
                 const barkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.92 });
                 const darkBarkMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.95 });
                 const woodEndMat = new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: 0.7 });
@@ -1644,7 +1642,6 @@
                 obsGroup.userData = { type: 'low', height: 0.86, halfW: 1.05, halfD: 0.45, scored: false };
 
             } else if (r < 0.76) {
-                // 3. REALISTISCH STOPLICHT OP PAAL (HOOG - ONTWIJKEN)
                 const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 });
                 const housingMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.4, roughness: 0.5 });
 
@@ -1691,7 +1688,6 @@
                 obsGroup.userData = { type: 'high', height: 2.95, halfW: 0.65, halfD: 0.5, scored: false };
 
             } else {
-                // 4. REALISTISCH VERKEERSBORD (VERBODEN IN TE RIJDEN - HOOG)
                 const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.22 });
                 const redSignMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
                 const whiteSignMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
@@ -1887,10 +1883,6 @@
                     if (isLocalAccountMode) {
                         const duels = getLocalDuels();
                         if (activeDuel.isChallenger) {
-                            const oppProf = allProfilesCache.find(p => p.username === activeDuel.opponentName);
-                            const botScore = Math.max(8, Math.round((oppProf?.highScore || 35) * (0.65 + Math.random() * 0.55)));
-                            const won = finalScore > botScore;
-                            const tie = finalScore === botScore;
                             duels.push({
                                 id: 'local_' + Date.now(),
                                 challengerName: saveData.accountUsername,
@@ -1898,22 +1890,33 @@
                                 challengerScore: finalScore,
                                 targetName: activeDuel.opponentName,
                                 targetLower: normalizeUsername(activeDuel.opponentName),
-                                targetScore: botScore,
-                                status: 'COMPLETED',
-                                winnerLower: tie ? 'TIE' : (won ? normalizeUsername(saveData.accountUsername) : normalizeUsername(activeDuel.opponentName)),
+                                targetScore: null,
+                                status: 'PENDING',
                                 createdAt: Date.now()
                             });
                             saveLocalDuels(duels);
+                            duelResultBox.textContent = `1v1 Uitdaging opgeslagen voor ${activeDuel.opponentName} (score: ${finalScore}).`;
+                            duelResultBox.classList.remove('hidden');
+                        } else if (activeDuel.duelId) {
+                            const idx = duels.findIndex(d => d.id === activeDuel.duelId);
+                            const won = finalScore > activeDuel.targetScore;
+                            const tie = finalScore === activeDuel.targetScore;
+                            if (idx >= 0) {
+                                duels[idx].targetScore = finalScore;
+                                duels[idx].status = 'COMPLETED';
+                                duels[idx].winnerLower = tie ? 'TIE' : (won ? normalizeUsername(saveData.accountUsername) : normalizeUsername(activeDuel.opponentName));
+                                saveLocalDuels(duels);
+                            }
                             if (won) {
                                 saveData.duelWins = (saveData.duelWins || 0) + 1;
                                 saveData.coins += 50;
                                 runCoins += 50;
-                                duelResultBox.textContent = `GEWONNEN! Jouw ${finalScore} verslaat ${activeDuel.opponentName} (${botScore})! +50 Bonusmunten!`;
+                                duelResultBox.textContent = `GEWONNEN! Jouw ${finalScore} verslaat ${activeDuel.opponentName} (${activeDuel.targetScore})! +50 Bonusmunten!`;
                             } else if (tie) {
                                 duelResultBox.textContent = `GELIJKSPEL! Beide ${finalScore} punten tegen ${activeDuel.opponentName}!`;
                             } else {
                                 saveData.duelLosses = (saveData.duelLosses || 0) + 1;
-                                duelResultBox.textContent = `VERLOREN! ${activeDuel.opponentName} haalde ${botScore} punten (jij ${finalScore}).`;
+                                duelResultBox.textContent = `VERLOREN! ${activeDuel.opponentName} had ${activeDuel.targetScore} punten (jij ${finalScore}).`;
                             }
                             duelResultBox.classList.remove('hidden');
                         }
@@ -2362,7 +2365,7 @@
                         selectedTheme: saveData.selectedTheme,
                         duelWins: 0,
                         duelLosses: 0,
-                        friends: ['maxracer', 'lunadrift'],
+                        friends: [],
                         incomingRequests: [],
                         lastSeen: Date.now()
                     };
@@ -2734,6 +2737,25 @@
         document.getElementById('btn-open-social-start').onclick = openSocialModal;
         document.getElementById('btn-open-social-gameover').onclick = openSocialModal;
         document.getElementById('btn-close-social').onclick = () => document.getElementById('social-modal').classList.add('hidden');
+        document.getElementById('btn-open-cloud-setup').onclick = () => {
+            document.getElementById('cloud-setup-box').classList.toggle('hidden');
+        };
+        document.getElementById('btn-save-cloud-config').onclick = async () => {
+            const raw = document.getElementById('custom-firebase-input').value.trim();
+            try {
+                const cleaned = raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
+                const parsed = JSON.parse(cleaned);
+                if (!parsed.apiKey || !parsed.projectId) {
+                    showToast('Ongeldige config! Moet apiKey en projectId bevatten.');
+                    return;
+                }
+                localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(parsed));
+                showToast('Online server gekoppeld! Bezig met synchroniseren...');
+                await initFirebase();
+            } catch (e) {
+                showToast('Plak een geldig JSON-blok (met { "apiKey": ... }).');
+            }
+        };
         document.getElementById('btn-auth-login').onclick = () => handleAuth(false);
         document.getElementById('btn-auth-register').onclick = () => handleAuth(true);
         document.getElementById('btn-auth-logout').onclick = () => {
