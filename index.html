@@ -381,6 +381,9 @@
                         Vrienden &amp; 1v1
                     </button>
                 </div>
+                <button id="btn-back-home" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-arcade text-xs sm:text-sm font-bold tracking-wider text-slate-200 uppercase cursor-pointer transition">
+                    &#8592; Terug naar Home Screen
+                </button>
             </div>
         </div>
     </div>
@@ -3191,6 +3194,18 @@
 
         document.getElementById('btn-start').onclick = () => startGame(null);
         document.getElementById('btn-restart').onclick = () => startGame(null);
+        document.getElementById('btn-back-home').onclick = () => {
+            resetEntities();
+            gameoverScreen.classList.add('hidden');
+            hud.classList.add('hidden');
+            playerCar.position.set(0, 0, 0);
+            playerCar.rotation.set(0, 0, 0);
+            camera.position.set(0, 3.6, 7.2);
+            camera.lookAt(0, 1.0, -10);
+            updateUIStats();
+            gameState = 'START';
+            startScreen.classList.remove('hidden');
+        };
         document.getElementById('btn-open-shop-start').onclick = () => openShop('START');
         document.getElementById('btn-open-shop-gameover').onclick = () => openShop('GAMEOVER');
         document.getElementById('btn-close-shop').onclick = closeShop;
