@@ -142,8 +142,19 @@
     <!-- Floating +Score Popups Container -->
     <div id="score-popup-container" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
 
+    <!-- Live Creator Event Banner (zichtbaar voor ALLE spelers tijdens een event) -->
+    <div id="live-event-banner" class="hidden fixed top-2 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl bg-gradient-to-r from-amber-500/95 via-fuchsia-600/95 to-indigo-600/95 backdrop-blur-md border-2 border-yellow-300 rounded-2xl px-4 py-2 shadow-2xl flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 overflow-hidden">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-950/80 text-yellow-300 font-arcade text-[10px] font-black uppercase tracking-wider shrink-0 animate-pulse">LIVE EVENT</span>
+            <p id="live-event-text" class="text-xs sm:text-sm font-bold text-white truncate">Welkom bij het speciale event!</p>
+        </div>
+        <button id="btn-claim-event-coins" class="hidden shrink-0 px-3 py-1 rounded-xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-arcade text-[11px] font-black uppercase cursor-pointer shadow transition">
+            Claim +0 €
+        </button>
+    </div>
+
     <!-- Top HUD tijdens het racen -->
-    <div id="hud" class="hidden absolute top-0 left-0 right-0 z-10 p-3 sm:p-5 flex justify-between items-start pointer-events-none">
+    <div id="hud" class="hidden absolute top-14 sm:top-16 left-0 right-0 z-10 p-3 sm:p-5 flex justify-between items-start pointer-events-none">
         <div class="bg-slate-900/75 backdrop-blur-md border border-cyan-500/30 rounded-2xl px-4 py-2.5 shadow-lg">
             <div class="flex items-center gap-2">
                 <span class="text-xs text-cyan-300 uppercase tracking-wider font-semibold">Score</span>
@@ -171,53 +182,164 @@
     </div>
 
     <!-- Startscherm Overlay -->
-    <div id="start-screen" class="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
-        <div class="max-w-md w-full bg-slate-900/95 border border-cyan-500/30 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
-            <div class="flex items-center justify-between mb-3">
-                <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold uppercase tracking-widest">
+    <div id="start-screen" class="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-b from-slate-950/75 via-slate-950/45 to-slate-950/90 backdrop-blur-[3px] p-4 sm:p-8 overflow-y-auto">
+        <!-- Bovenste balk van het volledige startscherm -->
+        <div class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 pt-10 sm:pt-12">
+            <div class="flex items-center gap-2.5">
+                <div class="px-3.5 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-arcade font-bold uppercase tracking-widest shadow">
                     3D Endless Runner
                 </div>
-                <div id="account-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300">
-                    <span id="account-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <button id="btn-open-creator-panel" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/30 to-fuchsia-500/30 hover:from-amber-500/50 hover:to-fuchsia-500/50 border border-amber-400/60 text-amber-200 text-xs font-arcade font-bold uppercase tracking-wider cursor-pointer shadow transition flex items-center gap-1.5">
+                    <span>&#128081;</span> Creator Event
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-lg">
+                    <span class="text-[11px] text-slate-400 uppercase font-bold">Record</span>
+                    <span id="start-highscore" class="font-arcade text-base sm:text-lg font-black text-cyan-400">0</span>
+                </div>
+                <div class="bg-slate-900/85 border border-yellow-500/40 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-lg">
+                    <div class="w-5 h-5 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 text-slate-950 font-black text-xs flex items-center justify-center">€</div>
+                    <span id="start-coins" class="font-arcade text-base sm:text-lg font-black text-yellow-400">0</span>
+                </div>
+                <div id="account-status-pill" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-900/85 border border-slate-700 text-xs font-semibold text-slate-200 shadow-lg">
+                    <span id="account-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                     <span id="account-status-name">Gast (Lokaal)</span>
                 </div>
             </div>
-            <h1 class="font-arcade text-4xl sm:text-5xl font-black bg-gradient-to-r from-cyan-400 via-blue-400 to-fuchsia-400 bg-clip-text text-transparent tracking-tight mb-2">
+        </div>
+
+        <!-- Middenstuk: Grote Hero Titel & Hoofdacties over het hele scherm -->
+        <div class="w-full max-w-4xl mx-auto my-auto py-6 text-center flex flex-col items-center">
+            <h1 class="font-arcade text-5xl sm:text-7xl md:text-8xl font-black bg-gradient-to-r from-cyan-300 via-blue-400 to-fuchsia-400 bg-clip-text text-transparent tracking-tight drop-shadow-[0_6px_24px_rgba(34,211,238,0.45)] mb-3">
                 TURBO DRIFT
             </h1>
-            <p class="text-slate-300 text-sm mb-5">
-                Duurdere auto's geven tot <span class="text-cyan-300 font-bold">6x punten</span> per obstakel! Daag je klasgenoten uit in 1v1 duels.
+            <p class="text-slate-200 text-sm sm:text-lg max-w-xl mx-auto mb-8 font-medium drop-shadow">
+                Drift langs obstakels, ontgrendel supercars met tot <span class="text-cyan-300 font-bold">6x punten</span> en versla je klasgenoten in <span class="text-fuchsia-300 font-bold">1v1 duels</span>!
             </p>
 
-            <div class="grid grid-cols-2 gap-3 mb-5">
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
-                    <div class="text-xs text-slate-400">Highscore</div>
-                    <div id="start-highscore" class="font-arcade text-2xl font-bold text-cyan-400">0</div>
-                </div>
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
-                    <div class="text-xs text-slate-400">Munten</div>
-                    <div id="start-coins" class="font-arcade text-2xl font-bold text-yellow-400">0</div>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-2.5">
-                <button id="btn-start" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 font-arcade text-lg font-bold tracking-wider text-white uppercase cursor-pointer">
-                    Start Race
+            <div class="w-full max-w-xl flex flex-col gap-3.5">
+                <button id="btn-start" class="btn-arcade w-full py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 font-arcade text-xl sm:text-2xl font-black tracking-wider text-white uppercase cursor-pointer shadow-2xl">
+                    &#9654; Start Race
                 </button>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button id="btn-open-shop-start" class="btn-shop py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 font-arcade text-xs sm:text-sm font-bold tracking-wider text-slate-950 uppercase cursor-pointer">
-                        Garage &amp; Shop
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <button id="btn-open-shop-start" class="btn-shop py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 font-arcade text-sm sm:text-base font-black tracking-wider text-slate-950 uppercase cursor-pointer">
+                        &#128663; Garage &amp; Shop
                     </button>
-                    <button id="btn-open-social-start" class="relative py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 font-arcade text-xs sm:text-sm font-bold tracking-wider text-white uppercase cursor-pointer shadow-lg transition">
-                        Account &amp; Vrienden
-                        <span id="social-notif-badge" class="hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 border-2 border-slate-900 text-white text-xs font-black flex items-center justify-center">!</span>
+                    <button id="btn-open-social-start" class="relative py-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 font-arcade text-sm sm:text-base font-black tracking-wider text-white uppercase cursor-pointer shadow-xl transition">
+                        &#128101; Account &amp; 1v1
+                        <span id="social-notif-badge" class="hidden absolute -top-2 -right-2 w-7 h-7 rounded-full bg-rose-500 border-2 border-slate-900 text-white text-xs font-black flex items-center justify-center">!</span>
                     </button>
                 </div>
             </div>
+        </div>
 
-            <div class="mt-5 pt-3.5 border-t border-slate-800 text-xs text-slate-400 flex flex-col gap-1">
-                <div><span class="text-slate-200 font-semibold">PC:</span> Pijltjes / A-D sturen, Spatie / W springen</div>
-                <div><span class="text-slate-200 font-semibold">Mobiel:</span> Swipe links, rechts of omhoog</div>
+        <!-- Onderste balk met besturingstips -->
+        <div class="w-full max-w-4xl mx-auto pb-1 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-xs sm:text-sm text-slate-300 bg-slate-900/70 backdrop-blur-md border border-slate-800 rounded-2xl px-5 py-3">
+            <div><span class="text-cyan-300 font-bold">PC:</span> Pijltjes / A-D sturen • Spatie / W springen • Pijl omlaag / S duiken</div>
+            <div class="hidden sm:block text-slate-600">|</div>
+            <div><span class="text-fuchsia-300 font-bold">Mobiel:</span> Swipe links, rechts, omhoog of omlaag</div>
+        </div>
+    </div>
+
+    <!-- Creator / Game Maker Live Event Control Panel Modal -->
+    <div id="creator-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-5">
+        <div class="max-w-lg w-full max-h-[90vh] flex flex-col bg-slate-900 border-2 border-amber-400/60 rounded-3xl shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-gradient-to-r from-amber-950/60 to-fuchsia-950/60">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">&#128081;</span>
+                    <div>
+                        <h3 class="font-arcade text-base sm:text-lg font-black text-amber-300 tracking-wide">CREATOR EVENT STUDIO</h3>
+                        <p class="text-[11px] text-slate-300">Alleen voor de maker van Turbo Drift 3D</p>
+                    </div>
+                </div>
+                <button id="btn-close-creator" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-lg cursor-pointer">
+                    &#10005;
+                </button>
+            </div>
+
+            <!-- Creator Pincode Lock -->
+            <div id="creator-lock-view" class="p-6 space-y-4">
+                <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 leading-relaxed">
+                    Voer jouw geheime <strong>Creator Code</strong> in om live events te starten, speciale werelden te activeren en berichten of muntjes naar alle spelers te sturen.
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Geheime Creator Code</label>
+                    <input id="creator-pin-input" type="password" placeholder="Typ je maker-code..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400">
+                    <p class="text-[11px] text-slate-400 mt-1.5">Standaard maker-code: <span class="text-amber-300 font-mono font-bold">TURBO2026</span> (je kunt hem hierna wijzigen)</p>
+                </div>
+                <button id="btn-unlock-creator" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 font-arcade text-sm font-black text-slate-950 uppercase tracking-wider cursor-pointer shadow-lg">
+                    Ontgrendel Maker Panel
+                </button>
+                <p id="creator-lock-error" class="text-xs text-center text-rose-400 font-bold min-h-[16px]"></p>
+            </div>
+
+            <!-- Creator Controls (alleen zichtbaar na ontgrendelen) -->
+            <div id="creator-controls-view" class="hidden p-5 overflow-y-auto space-y-5">
+                <!-- 1. Live Tekst Bericht naar iedereen -->
+                <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-arcade font-bold uppercase text-cyan-300">1. Live Bericht voor Alle Spelers</div>
+                    <input id="event-message-input" type="text" maxlength="90" placeholder="Typ bijv: Dubbele munten event gestart!" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-send-event-msg" class="py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
+                            Toon Bericht Live
+                        </button>
+                        <button id="btn-stop-event" class="py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
+                            Stop Live Event
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Speciale Event Achtergrond / Wereld Knoppen -->
+                <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-arcade font-bold uppercase text-fuchsia-300">2. Speciale Event Achtergrond (Iedereen)</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-event-bg="normal" class="event-bg-btn py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white cursor-pointer">
+                            Normale Wereld
+                        </button>
+                        <button data-event-bg="gold_party" class="event-bg-btn py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-xs font-black text-slate-950 cursor-pointer">
+                            &#10024; Gouden Feest Wereld
+                        </button>
+                        <button data-event-bg="galaxy_void" class="event-bg-btn py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-xs font-bold text-white cursor-pointer">
+                            &#127756; Galaxy Ruimte Event
+                        </button>
+                        <button data-event-bg="lava_volcano" class="event-bg-btn py-2.5 px-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-xs font-bold text-white cursor-pointer">
+                            &#128293; Vulkaan Lava Event
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Gratis Muntjes Weggeven -->
+                <div class="bg-slate-800/70 border border-yellow-500/40 rounded-2xl p-4 space-y-3">
+                    <div class="text-xs font-arcade font-bold uppercase text-yellow-300">3. Muntjes Weggeven</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-gift-coins="100" class="gift-all-btn py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-arcade text-xs font-black cursor-pointer">
+                            +100 € Iedereen
+                        </button>
+                        <button data-gift-coins="250" class="gift-all-btn py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-arcade text-xs font-black cursor-pointer">
+                            +250 € Iedereen
+                        </button>
+                        <button data-gift-coins="500" class="gift-all-btn py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-arcade text-xs font-black cursor-pointer">
+                            +500 € Iedereen
+                        </button>
+                    </div>
+                    <div class="flex gap-2 pt-1">
+                        <input id="gift-specific-user" type="text" placeholder="Of typ 1 spelersnaam..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-yellow-400">
+                        <input id="gift-specific-amount" type="number" value="200" min="10" max="9999" class="w-20 px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-yellow-300 font-bold text-center">
+                        <button id="btn-gift-single" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade text-xs font-black cursor-pointer">
+                            Geef
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Maker Code Wijzigen -->
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800">
+                    <input id="new-creator-pin-input" type="text" maxlength="20" placeholder="Nieuwe maker-code..." class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white">
+                    <button id="btn-change-creator-pin" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-amber-300 cursor-pointer">
+                        Code Opslaan
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -612,6 +734,45 @@
             }
         ];
 
+        const EVENT_THEMES = {
+            gold_party: {
+                id: 'gold_party',
+                sky: 0xfef08a,
+                fog: 0xfde047,
+                ground: 0xd97706,
+                road: 0x1e1b4b,
+                line: 0xfacc15,
+                accent: 0xfacc15,
+                curbA: 0xfacc15,
+                curbB: 0xffffff,
+                treeType: 'neon'
+            },
+            galaxy_void: {
+                id: 'galaxy_void',
+                sky: 0x1e1b4b,
+                fog: 0x311042,
+                ground: 0x0f0722,
+                road: 0x111827,
+                line: 0xe879f9,
+                accent: 0x38bdf8,
+                curbA: 0xe879f9,
+                curbB: 0x38bdf8,
+                treeType: 'neon'
+            },
+            lava_volcano: {
+                id: 'lava_volcano',
+                sky: 0x7f1d1d,
+                fog: 0x991b1b,
+                ground: 0xea580c,
+                road: 0x1c1917,
+                line: 0xfbbf24,
+                accent: 0xf97316,
+                curbA: 0xfbbf24,
+                curbB: 0xdc2626,
+                treeType: 'cactus'
+            }
+        };
+
         let saveData = {
             highScore: 0,
             coins: 120,
@@ -623,8 +784,18 @@
             selectedTheme: 'forest_drive',
             accountUsername: null,
             duelWins: 0,
-            duelLosses: 0
+            duelLosses: 0,
+            claimedGiftIds: []
         };
+
+        let activeGlobalEvent = null;
+        let isCreatorUnlocked = false;
+        const CREATOR_PIN_KEY = 'turbo_drift_creator_pin_v1';
+        const LOCAL_EVENT_KEY = 'turbo_drift_local_event_v1';
+
+        function getCreatorPin() {
+            return localStorage.getItem(CREATOR_PIN_KEY) || 'TURBO2026';
+        }
 
         let shopMode = 'CARS';
         let shopPreviewIndex = 0;
@@ -759,6 +930,20 @@
             onSnapshot(profilesCol, (snap) => {
                 allProfilesCache = [];
                 snap.forEach(d => allProfilesCache.push({ id: d.id, ...d.data() }));
+                if (saveData.accountUsername) {
+                    const myKey = normalizeUsername(saveData.accountUsername);
+                    const myCloudDoc = allProfilesCache.find(p => p.usernameLower === myKey);
+                    if (myCloudDoc && myCloudDoc.bonusCoinsPending > 0) {
+                        const bonus = myCloudDoc.bonusCoinsPending;
+                        saveData.coins += bonus;
+                        writeSaveData(false);
+                        updateUIStats();
+                        showToast(`Je hebt +${bonus} muntjes gekregen van de Maker!`);
+                        updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myKey), {
+                            bonusCoinsPending: 0
+                        }).catch(() => {});
+                    }
+                }
                 if (!document.getElementById('social-modal').classList.contains('hidden')) {
                     renderSocialDashboard();
                 }
@@ -774,6 +959,65 @@
                 }
                 updateSocialNotifBadge();
             }, (err) => console.warn('Duels listener:', err));
+
+            const eventDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_events', 'active_event');
+            onSnapshot(eventDocRef, (snap) => {
+                if (snap.exists()) {
+                    applyGlobalEventState(snap.data());
+                } else {
+                    applyGlobalEventState(null);
+                }
+            }, (err) => console.warn('Event listener:', err));
+        }
+
+        function applyGlobalEventState(eventData) {
+            const prevTheme = activeGlobalEvent?.eventTheme || 'normal';
+            activeGlobalEvent = eventData && eventData.active ? eventData : null;
+
+            const banner = document.getElementById('live-event-banner');
+            const textEl = document.getElementById('live-event-text');
+            const claimBtn = document.getElementById('btn-claim-event-coins');
+
+            if (!activeGlobalEvent) {
+                banner.classList.add('hidden');
+                if (prevTheme !== 'normal' && gameState !== 'SHOP') {
+                    const normalTheme = getSelectedTheme();
+                    buildRoad(normalTheme);
+                    applyTheme(normalTheme);
+                }
+                return;
+            }
+
+            banner.classList.remove('hidden');
+            textEl.textContent = activeGlobalEvent.message || 'Speciaal Live Event bezig!';
+
+            const giftId = activeGlobalEvent.giftId;
+            const giftAmount = activeGlobalEvent.giftCoins || 0;
+            const alreadyClaimed = Array.isArray(saveData.claimedGiftIds) && saveData.claimedGiftIds.includes(giftId);
+
+            if (giftId && giftAmount > 0 && !alreadyClaimed) {
+                claimBtn.textContent = `Claim +${giftAmount} €`;
+                claimBtn.classList.remove('hidden');
+                claimBtn.onclick = () => {
+                    if (!Array.isArray(saveData.claimedGiftIds)) saveData.claimedGiftIds = [];
+                    if (saveData.claimedGiftIds.includes(giftId)) return;
+                    saveData.claimedGiftIds.push(giftId);
+                    saveData.coins += giftAmount;
+                    writeSaveData();
+                    updateUIStats();
+                    claimBtn.classList.add('hidden');
+                    showToast(`Je hebt +${giftAmount} event-munten geclaimd!`);
+                };
+            } else {
+                claimBtn.classList.add('hidden');
+            }
+
+            const newThemeKey = activeGlobalEvent.eventTheme || 'normal';
+            if (newThemeKey !== prevTheme && gameState !== 'SHOP') {
+                const targetTheme = EVENT_THEMES[newThemeKey] || getSelectedTheme();
+                buildRoad(targetTheme);
+                applyTheme(targetTheme);
+            }
         }
 
         function syncToLocal() {
@@ -930,6 +1174,9 @@
         }
 
         function getSelectedTheme() {
+            if (activeGlobalEvent && activeGlobalEvent.active && activeGlobalEvent.eventTheme && EVENT_THEMES[activeGlobalEvent.eventTheme]) {
+                return EVENT_THEMES[activeGlobalEvent.eventTheme];
+            }
             return THEMES.find(t => t.id === saveData.selectedTheme) || THEMES[0];
         }
 
@@ -2750,6 +2997,158 @@
         document.getElementById('btn-open-social-start').onclick = openSocialModal;
         document.getElementById('btn-open-social-gameover').onclick = openSocialModal;
         document.getElementById('btn-close-social').onclick = () => document.getElementById('social-modal').classList.add('hidden');
+
+        // ==========================================
+        // CREATOR EVENT PANEL LOGICA (ALLEEN DE MAKER)
+        // ==========================================
+        async function publishEventUpdate(patch) {
+            const current = activeGlobalEvent || {
+                active: true,
+                message: 'Speciaal Event!',
+                eventTheme: 'normal',
+                giftId: null,
+                giftCoins: 0
+            };
+            const updated = { ...current, ...patch, updatedAt: Date.now() };
+            applyGlobalEventState(updated);
+
+            try {
+                localStorage.setItem(LOCAL_EVENT_KEY, JSON.stringify(updated));
+            } catch (e) {}
+
+            if (!isLocalAccountMode && db && fbUser) {
+                try {
+                    const eventDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_events', 'active_event');
+                    await setDoc(eventDocRef, updated, { merge: true });
+                } catch (err) {
+                    console.warn('Event opslaan fout:', err);
+                }
+            }
+        }
+
+        document.getElementById('btn-open-creator-panel').onclick = () => {
+            document.getElementById('creator-modal').classList.remove('hidden');
+            document.getElementById('creator-lock-error').textContent = '';
+            if (isCreatorUnlocked) {
+                document.getElementById('creator-lock-view').classList.add('hidden');
+                document.getElementById('creator-controls-view').classList.remove('hidden');
+            } else {
+                document.getElementById('creator-lock-view').classList.remove('hidden');
+                document.getElementById('creator-controls-view').classList.add('hidden');
+            }
+        };
+
+        document.getElementById('btn-close-creator').onclick = () => {
+            document.getElementById('creator-modal').classList.add('hidden');
+        };
+
+        document.getElementById('btn-unlock-creator').onclick = () => {
+            const entered = document.getElementById('creator-pin-input').value.trim();
+            if (entered === getCreatorPin()) {
+                isCreatorUnlocked = true;
+                document.getElementById('creator-lock-view').classList.add('hidden');
+                document.getElementById('creator-controls-view').classList.remove('hidden');
+                showToast('Creator Studio ontgrendeld!');
+            } else {
+                document.getElementById('creator-lock-error').textContent = 'Onjuiste maker-code! Alleen de maker heeft toegang.';
+            }
+        };
+
+        document.getElementById('btn-send-event-msg').onclick = async () => {
+            const msg = document.getElementById('event-message-input').value.trim();
+            if (!msg) {
+                showToast('Typ eerst een bericht voor de spelers!');
+                return;
+            }
+            await publishEventUpdate({ active: true, message: msg });
+            showToast('Live bericht verstuurd naar alle spelers!');
+        };
+
+        document.getElementById('btn-stop-event').onclick = async () => {
+            await publishEventUpdate({ active: false, eventTheme: 'normal', giftId: null, giftCoins: 0 });
+            showToast('Live event gestopt.');
+        };
+
+        document.querySelectorAll('.event-bg-btn').forEach(btn => {
+            btn.onclick = async () => {
+                const bgKey = btn.getAttribute('data-event-bg');
+                const label = btn.textContent.trim();
+                await publishEventUpdate({
+                    active: true,
+                    eventTheme: bgKey,
+                    message: activeGlobalEvent?.message || `Speciaal Event: ${label}!`
+                });
+                showToast(`Achtergrond gewijzigd naar: ${label}`);
+            };
+        });
+
+        document.querySelectorAll('.gift-all-btn').forEach(btn => {
+            btn.onclick = async () => {
+                const amount = parseInt(btn.getAttribute('data-gift-coins'), 10);
+                const giftId = 'gift_' + Date.now();
+                await publishEventUpdate({
+                    active: true,
+                    giftId: giftId,
+                    giftCoins: amount,
+                    message: `CADEAUTJE VAN DE MAKER: Claim nu gratis +${amount} muntjes!`
+                });
+                showToast(`+${amount} muntjes cadeautje verstuurd naar iedereen!`);
+            };
+        });
+
+        document.getElementById('btn-gift-single').onclick = async () => {
+            const targetRaw = document.getElementById('gift-specific-user').value.trim();
+            const amount = parseInt(document.getElementById('gift-specific-amount').value, 10) || 100;
+            const targetKey = normalizeUsername(targetRaw);
+            if (!targetKey) {
+                showToast('Typ een spelersnaam in!');
+                return;
+            }
+            if (targetKey === normalizeUsername(saveData.accountUsername)) {
+                saveData.coins += amount;
+                writeSaveData();
+                updateUIStats();
+                showToast(`+${amount} muntjes aan jezelf gegeven!`);
+                return;
+            }
+            if (!isLocalAccountMode && db && fbUser) {
+                try {
+                    const targetRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
+                    const snap = await getDoc(targetRef);
+                    if (!snap.exists()) {
+                        showToast('Speler niet gevonden!');
+                        return;
+                    }
+                    const currentPending = snap.data().bonusCoinsPending || 0;
+                    await updateDoc(targetRef, { bonusCoinsPending: currentPending + amount });
+                    showToast(`+${amount} muntjes verstuurd naar ${snap.data().username}!`);
+                } catch (e) {
+                    showToast('Kon muntjes niet versturen.');
+                }
+            } else {
+                const list = getLocalProfiles();
+                const p = list.find(x => x.usernameLower === targetKey);
+                if (!p) {
+                    showToast('Speler niet gevonden!');
+                    return;
+                }
+                p.coins = (p.coins || 0) + amount;
+                saveLocalProfiles(list);
+                showToast(`+${amount} muntjes gegeven aan ${p.username}!`);
+            }
+        };
+
+        document.getElementById('btn-change-creator-pin').onclick = () => {
+            const newPin = document.getElementById('new-creator-pin-input').value.trim();
+            if (newPin.length < 4) {
+                showToast('Kies een code van minimaal 4 tekens.');
+                return;
+            }
+            localStorage.setItem(CREATOR_PIN_KEY, newPin);
+            document.getElementById('new-creator-pin-input').value = '';
+            showToast('Nieuwe maker-code opgeslagen!');
+        };
+
         document.getElementById('btn-open-cloud-setup').onclick = () => {
             document.getElementById('cloud-setup-box').classList.toggle('hidden');
         };
@@ -2953,6 +3352,10 @@
 
         // Start de game op
         loadSaveData();
+        try {
+            const savedLocalEv = localStorage.getItem(LOCAL_EVENT_KEY);
+            if (savedLocalEv) applyGlobalEventState(JSON.parse(savedLocalEv));
+        } catch (e) {}
         updateUIStats();
         updateAccountStatusUI();
         initThree();
