@@ -997,9 +997,9 @@
         let gameState = 'START';
         let score = 0;
         let runCoins = 0;
-        let baseSpeed = 0.42;
+        let baseSpeed = 0.46;
         let currentSpeed = baseSpeed;
-        let maxSpeed = 1.05;
+        let maxSpeed = 1.45;
         let spawnTimer = 0;
         let coinSpawnTimer = 0;
         let shakeTime = 0;
@@ -2003,6 +2003,13 @@
             }
         }
 
+        function fastDrop() {
+            if (gameState !== 'PLAYING') return;
+            if (isJumping && playerCar.position.y > 0) {
+                velocityY = -0.52;
+            }
+        }
+
         window.addEventListener('keydown', (e) => {
             if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft();
@@ -2010,6 +2017,10 @@
             if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
                 e.preventDefault();
                 jump();
+            }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                fastDrop();
             }
         });
 
@@ -2029,6 +2040,8 @@
                 else if (dx > 30) moveRight();
             } else if (dy < -30) {
                 jump();
+            } else if (dy > 30) {
+                fastDrop();
             }
         }, { passive: true });
 
@@ -2818,7 +2831,7 @@
             }
 
             if (gameState === 'PLAYING') {
-                currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00012);
+                currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00032);
                 speedDisplay.textContent = Math.round(80 + currentSpeed * 160);
 
                 roadSegments.forEach(seg => {
