@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Turbo Drift 3D - Endless Runner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #090a0f;
+            font-family: 'Inter', sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .font-arcade {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .btn-arcade {
+            transition: all 0.15s ease;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        .btn-arcade:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.3);
+        }
+        .btn-arcade:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn-shop {
+            transition: all 0.15s ease;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.35);
+        }
+        .btn-shop:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 25px rgba(250, 204, 21, 0.6);
+        }
+
+        @keyframes coinPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: #fde047; }
+            100% { transform: scale(1); }
+        }
+        .coin-pop {
+            animation: coinPop 0.25s ease-out;
+        }
+
+        @keyframes floatScoreFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(0.75);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -12px) scale(1.15);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -55px) scale(1);
+            }
+        }
+        .score-popup {
+            animation: floatScoreFade 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            text-shadow: 0 0 14px rgba(34, 211, 238, 0.9), 0 4px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.25);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.45);
+            border-radius: 10px;
+        }
+
+        .showroom-btn {
+            background: rgba(241, 245, 249, 0.92);
+            color: #0f172a;
+            border: 2px solid #1e293b;
+            box-shadow: 0 4px 0 #1e293b;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+        }
+        .showroom-btn:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #1e293b;
+        }
+        .showroom-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1e293b;
+        }
+
+        .swatch-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 3px 0 rgba(15, 23, 42, 0.45);
+        }
+        .swatch-btn:hover {
+            transform: translateY(-2px) scale(1.06);
+        }
+        .swatch-active {
+            transform: scale(1.14);
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #0f172a;
+        }
+
+        .car-thumb-locked {
+            filter: grayscale(100%) brightness(0.75);
+            opacity: 0.8;
+        }
+        .car-thumb-unlocked {
+            filter: none;
+            opacity: 1;
+        }
+        .car-thumb-selected {
+            box-shadow: 0 0 0 3px #0f172a, 0 8px 18px rgba(15, 23, 42, 0.25);
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen bg-slate-950 text-white">
+
+    <!-- 3D Game Canvas Container -->
+    <div id="game-container" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;"></div>
+
+    <!-- Floating +Score Popups Container -->
+    <div id="score-popup-container" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+    <!-- Top HUD tijdens het racen -->
+    <div id="hud" class="hidden absolute top-0 left-0 right-0 z-10 p-3 sm:p-5 flex justify-between items-start pointer-events-none">
+        <div class="bg-slate-900/75 backdrop-blur-md border border-cyan-500/30 rounded-2xl px-4 py-2.5 shadow-lg">
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-cyan-300 uppercase tracking-wider font-semibold">Score</span>
+                <span id="hud-multiplier-badge" class="px-2 py-0.5 rounded-full bg-cyan-500/25 border border-cyan-400/50 text-[10px] font-arcade font-bold text-cyan-200">1x Punten</span>
+            </div>
+            <div id="score-display" class="font-arcade text-2xl sm:text-3xl font-black text-white">0</div>
+            <div class="text-xs text-slate-400 mt-0.5">Record: <span id="highscore-hud" class="text-cyan-400 font-bold">0</span></div>
+        </div>
+
+        <!-- 1v1 Duel Banner tijdens actieve 1v1 race -->
+        <div id="duel-hud-banner" class="hidden bg-gradient-to-r from-fuchsia-950/90 via-slate-900/90 to-indigo-950/90 backdrop-blur-md border-2 border-fuchsia-400/60 rounded-2xl px-4 py-2 text-center shadow-xl">
+            <div class="text-[10px] font-arcade uppercase tracking-widest text-fuchsia-300 font-bold">1v1 DUEL</div>
+            <div id="duel-hud-target" class="font-arcade text-xs sm:text-sm font-black text-white mt-0.5">VS Tegenstander</div>
+        </div>
+
+        <div class="flex flex-col items-end gap-2">
+            <div id="coin-hud-box" class="bg-slate-900/75 backdrop-blur-md border border-yellow-400/40 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-lg">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-yellow-100 flex items-center justify-center text-slate-900 font-black text-xs shadow">€</div>
+                <span id="coins-display" class="font-arcade text-xl sm:text-2xl font-bold text-yellow-300">0</span>
+            </div>
+            <div class="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 rounded-xl px-3 py-1 text-xs text-slate-300 font-semibold">
+                Snelheid: <span id="speed-display" class="text-emerald-400 font-arcade">100</span> km/u
+            </div>
+        </div>
+    </div>
+
+    <!-- Startscherm Overlay -->
+    <div id="start-screen" class="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+        <div class="max-w-md w-full bg-slate-900/95 border border-cyan-500/30 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold uppercase tracking-widest">
+                    3D Endless Runner
+                </div>
+                <div id="account-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300">
+                    <span id="account-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="account-status-name">Gast (Lokaal)</span>
+                </div>
+            </div>
+            <h1 class="font-arcade text-4xl sm:text-5xl font-black bg-gradient-to-r from-cyan-400 via-blue-400 to-fuchsia-400 bg-clip-text text-transparent tracking-tight mb-2">
+                TURBO DRIFT
+            </h1>
+            <p class="text-slate-300 text-sm mb-5">
+                Duurdere auto's geven tot <span class="text-cyan-300 font-bold">6x punten</span> per obstakel! Daag je klasgenoten uit in 1v1 duels.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+                    <div class="text-xs text-slate-400">Highscore</div>
+                    <div id="start-highscore" class="font-arcade text-2xl font-bold text-cyan-400">0</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+                    <div class="text-xs text-slate-400">Munten</div>
+                    <div id="start-coins" class="font-arcade text-2xl font-bold text-yellow-400">0</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="btn-start" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 font-arcade text-lg font-bold tracking-wider text-white uppercase cursor-pointer">
+                    Start Race
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-open-shop-start" class="btn-shop py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 font-arcade text-xs sm:text-sm font-bold tracking-wider text-slate-950 uppercase cursor-pointer">
+                        Garage &amp; Shop
+                    </button>
+                    <button id="btn-open-social-start" class="relative py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 font-arcade text-xs sm:text-sm font-bold tracking-wider text-white uppercase cursor-pointer shadow-lg transition">
+                        Account &amp; Vrienden
+                        <span id="social-notif-badge" class="hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 border-2 border-slate-900 text-white text-xs font-black flex items-center justify-center">!</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-3.5 border-t border-slate-800 text-xs text-slate-400 flex flex-col gap-1">
+                <div><span class="text-slate-200 font-semibold">PC:</span> Pijltjes / A-D sturen, Spatie / W springen</div>
+                <div><span class="text-slate-200 font-semibold">Mobiel:</span> Swipe links, rechts of omhoog</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-screen" class="hidden absolute inset-0 z-20 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="max-w-md w-full bg-slate-900/95 border border-rose-500/40 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+            <h2 id="gameover-title" class="font-arcade text-3xl sm:text-4xl font-black text-rose-500 tracking-wide mb-1">CRASH!</h2>
+            <p id="new-record-badge" class="hidden inline-block px-3 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/50 text-yellow-300 text-xs font-bold uppercase tracking-wider mb-2">
+                Nieuw Record!
+            </p>
+            <div id="duel-result-box" class="hidden mb-4 p-3 rounded-2xl bg-fuchsia-950/70 border border-fuchsia-400/40 text-sm text-fuchsia-100 font-semibold"></div>
+            <p id="gameover-subtitle" class="text-slate-400 text-sm mb-5">Je bent tegen een obstakel gebotst.</p>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+                    <div class="text-xs text-slate-400">Score</div>
+                    <div id="gameover-score" class="font-arcade text-2xl font-bold text-white">0</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+                    <div class="text-xs text-slate-400">Highscore</div>
+                    <div id="gameover-highscore" class="font-arcade text-2xl font-bold text-cyan-400">0</div>
+                </div>
+                <div class="col-span-2 bg-slate-800/80 border border-yellow-500/30 rounded-2xl p-3 flex items-center justify-between px-5">
+                    <span class="text-sm text-slate-300 font-semibold">Munten verzameld:</span>
+                    <span id="gameover-coins-earned" class="font-arcade text-xl font-bold text-yellow-400">+0</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="btn-restart" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 font-arcade text-lg font-bold tracking-wider text-white uppercase cursor-pointer">
+                    Opnieuw Spelen
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-open-shop-gameover" class="btn-shop py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 font-arcade text-xs sm:text-sm font-bold tracking-wider text-slate-950 uppercase cursor-pointer">
+                        Garage &amp; Shop
+                    </button>
+                    <button id="btn-open-social-gameover" class="py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-xs sm:text-sm font-bold tracking-wider text-white uppercase cursor-pointer shadow-lg">
+                        Vrienden &amp; 1v1
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account, Vrienden, Profiel & 1v1 Uitdagingen Modal -->
+    <div id="social-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-5">
+        <div class="max-w-lg w-full max-h-[90vh] flex flex-col bg-slate-900 border border-fuchsia-500/40 rounded-3xl shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/90">
+                <div>
+                    <h3 class="font-arcade text-lg sm:text-xl font-black text-white tracking-wide">ACCOUNT &amp; KLASGENOTEN</h3>
+                    <p id="social-header-sub" class="text-xs text-slate-400">Sla je voortgang op en daag vrienden uit</p>
+                </div>
+                <button id="btn-close-social" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-lg cursor-pointer">
+                    &#10005;
+                </button>
+            </div>
+
+            <!-- Inlog / Registratie Scherm -->
+            <div id="social-auth-view" class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div class="p-3.5 rounded-2xl bg-cyan-950/50 border border-cyan-500/30 text-xs text-cyan-200 leading-relaxed">
+                    Maak een gratis spelersnaam aan met een 4-cijferige pincode. Zo blijft je voortgang altijd bewaard en kunnen klasgenoten je vinden voor een <strong>1v1 duel</strong>!
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Gebruikersnaam</label>
+                        <input id="auth-username-input" type="text" maxlength="16" placeholder="Bijv. MaxRacer01" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Pincode / Wachtwoord (min. 4 tekens)</label>
+                        <input id="auth-pin-input" type="password" maxlength="20" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button id="btn-auth-login" class="py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 font-arcade text-xs sm:text-sm font-bold text-white uppercase cursor-pointer shadow-lg">
+                        Inloggen
+                    </button>
+                    <button id="btn-auth-register" class="py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-xs sm:text-sm font-bold text-white uppercase cursor-pointer shadow-lg">
+                        Account Maken
+                    </button>
+                </div>
+                <p id="auth-feedback" class="text-xs text-center text-rose-400 font-semibold min-h-[18px]"></p>
+            </div>
+
+            <!-- Ingelogd Sociaal Dashboard -->
+            <div id="social-dashboard-view" class="hidden flex-1 flex flex-col overflow-hidden">
+                <div class="px-5 py-3 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-fuchsia-600 flex items-center justify-center font-arcade font-black text-white text-sm">
+                            <span id="my-avatar-letter">P</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span id="my-username-display" class="font-arcade text-sm font-bold text-white">Speler</span>
+                                <span id="sync-mode-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">CLOUD SYNC</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400">
+                                1v1 Record: <span id="my-duel-stats" class="text-fuchsia-300 font-bold">0W - 0L</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="btn-auth-logout" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-rose-300 cursor-pointer">
+                        Uitloggen
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="grid grid-cols-3 gap-1 p-2 bg-slate-950/60 border-b border-slate-800">
+                    <button id="social-tab-friends" class="py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer">
+                        Vrienden (<span id="friends-count">0</span>)
+                    </button>
+                    <button id="social-tab-search" class="py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer">
+                        Zoeken
+                    </button>
+                    <button id="social-tab-duels" class="relative py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer">
+                        1v1 Duels (<span id="duels-count">0</span>)
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                    <div id="panel-friends" class="space-y-4">
+                        <div id="friend-requests-section" class="hidden space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Vriendschapsverzoeken</div>
+                            <div id="friend-requests-list" class="space-y-2"></div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Mijn Vrienden (klik voor profiel)</div>
+                            <div id="friends-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <div id="panel-search" class="hidden space-y-3">
+                        <div class="flex gap-2">
+                            <input id="search-player-input" type="text" placeholder="Typ gebruikersnaam..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <button id="btn-search-player" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
+                                Zoek
+                            </button>
+                        </div>
+                        <div id="search-results-list" class="space-y-2"></div>
+                    </div>
+
+                    <div id="panel-duels" class="hidden space-y-3">
+                        <div class="p-3 rounded-2xl bg-fuchsia-950/40 border border-fuchsia-500/30 text-xs text-fuchsia-200">
+                            Daag een vriend uit! Beide spelers rijden een run. Wie de hoogste score haalt wint de 1v1 en verdient <strong>+50 bonusmunten</strong>!
+                        </div>
+                        <div id="duels-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div id="panel-profile" class="hidden space-y-4">
+                        <button id="btn-back-to-friends" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer">
+                            &#8592; Terug naar vriendenlijst
+                        </button>
+                        <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-cyan-500/30 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div id="prof-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-arcade text-xl font-black text-slate-950">
+                                        V
+                                    </div>
+                                    <div>
+                                        <h4 id="prof-username" class="font-arcade text-lg font-black text-white">Naam</h4>
+                                        <div id="prof-status" class="text-xs text-emerald-400 font-semibold">Online</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[10px] uppercase text-slate-400 font-bold">1v1 Balans</div>
+                                    <div id="prof-duels" class="font-arcade text-sm font-black text-fuchsia-400">0W - 0L</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400 uppercase">Highscore</div>
+                                    <div id="prof-highscore" class="font-arcade text-base font-black text-cyan-400">0</div>
+                                </div>
+                                <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400 uppercase">Auto's</div>
+                                    <div id="prof-cars-count" class="font-arcade text-base font-black text-amber-400">1/9</div>
+                                </div>
+                                <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400 uppercase">Munten</div>
+                                    <div id="prof-coins" class="font-arcade text-base font-black text-yellow-300">0</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-950/50 rounded-xl p-3 border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <div class="text-[10px] uppercase text-slate-400 font-bold">Huidige Bolide</div>
+                                    <div id="prof-current-car" class="font-arcade text-sm font-bold text-white">Supercar GT</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="prof-car-mult" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-arcade text-xs font-bold">1x</span>
+                                    <span id="prof-car-color" class="w-5 h-5 rounded-full border border-white"></span>
+                                </div>
+                            </div>
+
+                            <button id="btn-challenge-profile-friend" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 font-arcade text-sm font-black text-white uppercase tracking-wider cursor-pointer shadow-lg">
+                                Daag uit voor 1v1 Race!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bright Showroom Garage & Shop Overlay -->
+    <div id="shop-modal" class="hidden fixed inset-0 z-30 flex flex-col justify-between overflow-hidden select-none bg-transparent">
+        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-7 pt-4 sm:pt-5">
+            <button id="btn-close-shop" aria-label="Terug" class="showroom-btn w-11 h-11 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center text-2xl font-black cursor-pointer">
+                &#8592;
+            </button>
+
+            <div class="flex items-center gap-1.5 bg-white/90 backdrop-blur-sm border-2 border-slate-800 rounded-2xl p-1 shadow-md">
+                <button id="tab-cars" class="px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase bg-slate-900 text-white cursor-pointer transition">
+                    Auto's &amp; Kleur
+                </button>
+                <button id="tab-worlds" class="px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase text-slate-700 hover:bg-slate-200 cursor-pointer transition">
+                    Werelden
+                </button>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur-sm border-2 border-slate-800 rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-md">
+                <div class="w-5 h-5 rounded-full bg-amber-400 border border-slate-800 text-slate-950 font-black text-xs flex items-center justify-center">&#8364;</div>
+                <span id="shop-coins" class="font-arcade text-sm sm:text-base font-black text-slate-900">0</span>
+            </div>
+        </div>
+
+        <div class="flex justify-center mt-2 z-20 pointer-events-none">
+            <div class="bg-white/85 backdrop-blur-sm border-2 border-slate-800 rounded-2xl px-4 py-1 text-center shadow-md">
+                <div id="shop-car-title" class="font-arcade text-sm sm:text-base font-black text-slate-900 tracking-wide">SUPERCAR GT</div>
+                <div id="shop-car-subtitle" class="text-[11px] font-semibold text-slate-600">Geselecteerd</div>
+            </div>
+        </div>
+
+        <div class="relative z-20 flex-1 flex items-center justify-between px-3 sm:px-8 pointer-events-none">
+            <button id="btn-prev-car" aria-label="Vorige" class="showroom-btn pointer-events-auto w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-black cursor-pointer">
+                &lt;
+            </button>
+
+            <div class="mt-auto mb-2 flex flex-col items-center gap-1.5 pointer-events-auto">
+                <button id="btn-car-action" class="showroom-btn px-6 py-2.5 rounded-2xl font-arcade text-xs sm:text-sm font-black uppercase tracking-wider cursor-pointer">
+                    Geselecteerd
+                </button>
+            </div>
+
+            <button id="btn-next-car" aria-label="Volgende" class="showroom-btn pointer-events-auto w-12 h-14 sm:w-14 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-black cursor-pointer">
+                &gt;
+            </button>
+        </div>
+
+        <div class="relative z-20 pb-3 sm:pb-5 pt-1 px-3 sm:px-6 flex flex-col items-center gap-2.5">
+            <div id="shop-color-swatches" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 bg-white/80 backdrop-blur-sm border-2 border-slate-800/80 rounded-2xl px-3 py-2 shadow-md"></div>
+            <div id="shop-cars-strip" class="w-full max-w-5xl flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto pb-1 pt-1 px-1"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border-2 border-slate-700 text-white px-5 py-2.5 rounded-2xl shadow-xl text-sm font-semibold transition-opacity duration-300">
+        Melding
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. GAME DATA, MULTIPLIERS & CLOUD STATE
+        // ==========================================
+        const STORAGE_KEY = 'turbo_drift_3d_save_v5';
+
+        const CAR_MODELS = [
+            { id: 'supercar_gt', name: 'Supercar GT', desc: 'Aerodynamische supercar met carbon splitter', badge: 'GT', price: 0, multiplier: 1 },
+            { id: 'classic_sports', name: 'Classic Sports', desc: 'Ronde klassieke sportcoupé met chroom', badge: '70s', price: 60, multiplier: 2 },
+            { id: 'jdm_tuner', name: 'JDM Tuner', desc: 'Getunede straat-coupé met carbon GT-vleugel', badge: 'JDM', price: 120, multiplier: 2 },
+            { id: 'muscle_car', name: 'Muscle Car', desc: 'V8 muscle car met zwarte luchtinlaat', badge: 'V8', price: 180, multiplier: 3 },
+            { id: 'cyber_hypercar', name: 'Cyber Hypercar', desc: 'Vloeiende hypercar met LED-lichtbalk', badge: 'HYP', price: 250, multiplier: 4 },
+            { id: 'police_cruiser', name: 'Police Interceptor', desc: 'Snelle onderscheppingswagen met zwaailicht', badge: 'POL', price: 320, multiplier: 4 },
+            { id: 'rally_buggy', name: 'Rally Buggy', desc: 'Off-road buggy met rolkooi en daklampen', badge: 'RLY', price: 400, multiplier: 5 },
+            { id: 'f1_racer', name: 'Formula Pro', desc: 'Open-wheel racewagen met halo & vleugels', badge: 'F1', price: 500, multiplier: 5 },
+            { id: 'monster_truck', name: 'Monster Truck', desc: 'Enorme 4x4 monstertruck met vering', badge: '4X4', price: 620, multiplier: 6 }
+        ];
+
+        const PAINT_COLORS = [
+            { id: 'red', name: 'Rood', hex: '#ef4444', hexNum: 0xef4444, price: 0 },
+            { id: 'orange', name: 'Oranje', hex: '#f97316', hexNum: 0xf97316, price: 25 },
+            { id: 'yellow', name: 'Geel', hex: '#facc15', hexNum: 0xfacc15, price: 25 },
+            { id: 'lime', name: 'Limoen', hex: '#84cc16', hexNum: 0x84cc16, price: 40 },
+            { id: 'cyan', name: 'Cyaan', hex: '#06b6d4', hexNum: 0x06b6d4, price: 40 },
+            { id: 'blue', name: 'Blauw', hex: '#3b82f6', hexNum: 0x3b82f6, price: 50 },
+            { id: 'purple', name: 'Paars', hex: '#a855f7', hexNum: 0xa855f7, price: 60 },
+            { id: 'white', name: 'Parelwit', hex: '#f8fafc', hexNum: 0xf8fafc, price: 75 },
+            { id: 'charcoal', name: 'Matzwart', hex: '#18181b', hexNum: 0x18181b, price: 90 }
+        ];
+
+        const THEMES = [
+            {
+                id: 'forest_drive',
+                name: 'Bosrit (Standaard)',
+                desc: 'Groene heuvels, dennenbomen en heldere lucht',
+                badge: 'BOS',
+                price: 0,
+                sky: 0x93c5fd,
+                fog: 0xdbeafe,
+                ground: 0x3f7d44,
+                road: 0x27272a,
+                line: 0xfef08a,
+                accent: 0x4d7c0f,
+                curbA: 0xe2e8f0,
+                curbB: 0xef4444,
+                treeType: 'pine'
+            },
+            {
+                id: 'sunny_coast',
+                name: 'Zonnige Kust',
+                desc: 'Goudgeel zandstrand en palmbomen',
+                badge: 'KUST',
+                price: 90,
+                sky: 0x7dd3fc,
+                fog: 0xe0f2fe,
+                ground: 0xfde68a,
+                road: 0x334155,
+                line: 0xffffff,
+                accent: 0x16a34a,
+                curbA: 0xffffff,
+                curbB: 0x0284c7,
+                treeType: 'palm'
+            },
+            {
+                id: 'desert_canyon',
+                name: 'Woestijn Canyon',
+                desc: 'Rode rotsen, cactussen en warme zonsondergang',
+                badge: 'ZAND',
+                price: 150,
+                sky: 0xfdba74,
+                fog: 0xffedd5,
+                ground: 0xd97706,
+                road: 0x292524,
+                line: 0xfbbf24,
+                accent: 0x15803d,
+                curbA: 0xfef3c7,
+                curbB: 0xb45309,
+                treeType: 'cactus'
+            },
+            {
+                id: 'pastel_daylight',
+                name: 'Pastel Droomwereld',
+                desc: 'Roze lucht met witte showroom-baan',
+                badge: 'ROZE',
+                price: 220,
+                sky: 0xf4b6e0,
+                fog: 0xfce7f3,
+                ground: 0xf8fafc,
+                road: 0x1e293b,
+                line: 0xf472b6,
+                accent: 0xec4899,
+                curbA: 0xffffff,
+                curbB: 0xf472b6,
+                treeType: 'round'
+            },
+            {
+                id: 'neon_cyber',
+                name: 'Neon Nachtstad',
+                desc: 'Donkere snelweg met gloeiende neon-pilaren',
+                badge: 'NEON',
+                price: 300,
+                sky: 0x090d16,
+                fog: 0x111827,
+                ground: 0x0f172a,
+                road: 0x18181b,
+                line: 0x22d3ee,
+                accent: 0xd946ef,
+                curbA: 0x22d3ee,
+                curbB: 0xd946ef,
+                treeType: 'neon'
+            }
+        ];
+
+        let saveData = {
+            highScore: 0,
+            coins: 120,
+            unlockedCars: ['supercar_gt'],
+            unlockedColors: ['red'],
+            unlockedThemes: ['forest_drive'],
+            selectedCar: 'supercar_gt',
+            selectedColor: 'red',
+            selectedTheme: 'forest_drive',
+            accountUsername: null,
+            duelWins: 0,
+            duelLosses: 0
+        };
+
+        let shopMode = 'CARS';
+        let shopPreviewIndex = 0;
+        let shopWorldIndex = 0;
+
+        // Firebase & Local Fallback State
+        let db = null;
+        let auth = null;
+        let fbUser = null;
+        let isLocalAccountMode = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'turbo-drift-3d-school';
+        let allProfilesCache = [];
+        let allDuelsCache = [];
+        let activeDuel = null;
+        let selectedFriendProfile = null;
+
+        const LOCAL_PROFILES_KEY = 'turbo_drift_local_profiles_v1';
+        const LOCAL_DUELS_KEY = 'turbo_drift_local_duels_v1';
+
+        function getLocalProfiles() {
+            try {
+                const raw = localStorage.getItem(LOCAL_PROFILES_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                if (list.length === 0) {
+                    const bots = [
+                        {
+                            username: 'MaxRacer',
+                            usernameLower: 'maxracer',
+                            pinCode: '1234',
+                            highScore: 42,
+                            coins: 310,
+                            unlockedCars: ['supercar_gt', 'classic_sports', 'jdm_tuner'],
+                            selectedCar: 'jdm_tuner',
+                            selectedColor: 'cyan',
+                            duelWins: 3,
+                            duelLosses: 1,
+                            friends: [],
+                            incomingRequests: [],
+                            lastSeen: Date.now()
+                        },
+                        {
+                            username: 'LunaDrift',
+                            usernameLower: 'lunadrift',
+                            pinCode: '1234',
+                            highScore: 68,
+                            coins: 540,
+                            unlockedCars: ['supercar_gt', 'muscle_car', 'cyber_hypercar'],
+                            selectedCar: 'cyber_hypercar',
+                            selectedColor: 'purple',
+                            duelWins: 5,
+                            duelLosses: 2,
+                            friends: [],
+                            incomingRequests: [],
+                            lastSeen: Date.now()
+                        }
+                    ];
+                    localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(bots));
+                    return bots;
+                }
+                return list;
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalProfiles(list) {
+            try {
+                localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(list));
+            } catch (e) {}
+            allProfilesCache = list;
+        }
+
+        function getLocalDuels() {
+            try {
+                const raw = localStorage.getItem(LOCAL_DUELS_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalDuels(list) {
+            try {
+                localStorage.setItem(LOCAL_DUELS_KEY, JSON.stringify(list));
+            } catch (e) {}
+            allDuelsCache = list;
+        }
+
+        function normalizeUsername(name) {
+            return (name || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+        }
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    enableLocalFallbackMode();
+                    return;
+                }
+                const firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+
+                if (!firebaseConfig || !firebaseConfig.apiKey) {
+                    enableLocalFallbackMode();
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    fbUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    fbUser = cred.user;
+                }
+
+                isLocalAccountMode = false;
+                startRealtimeListeners();
+                if (saveData.accountUsername) {
+                    await syncFromCloud(saveData.accountUsername);
+                }
+                updateAccountStatusUI();
+            } catch (err) {
+                console.warn('Cloud niet beschikbaar, overschakelen op lokale account-modus:', err);
+                enableLocalFallbackMode();
+            }
+        }
+
+        function enableLocalFallbackMode() {
+            isLocalAccountMode = true;
+            allProfilesCache = getLocalProfiles();
+            allDuelsCache = getLocalDuels();
+            if (saveData.accountUsername) {
+                syncFromLocal(saveData.accountUsername);
+            }
+            updateAccountStatusUI();
+            updateSocialNotifBadge();
+        }
+
+        function startRealtimeListeners() {
+            if (!db || !fbUser) return;
+            const profilesCol = collection(db, 'artifacts', appId, 'public', 'data', 'player_profiles');
+            onSnapshot(profilesCol, (snap) => {
+                allProfilesCache = [];
+                snap.forEach(d => allProfilesCache.push({ id: d.id, ...d.data() }));
+                if (!document.getElementById('social-modal').classList.contains('hidden')) {
+                    renderSocialDashboard();
+                }
+                updateSocialNotifBadge();
+            }, (err) => console.warn('Profielen listener:', err));
+
+            const duelsCol = collection(db, 'artifacts', appId, 'public', 'data', 'duel_challenges');
+            onSnapshot(duelsCol, (snap) => {
+                allDuelsCache = [];
+                snap.forEach(d => allDuelsCache.push({ id: d.id, ...d.data() }));
+                if (!document.getElementById('social-modal').classList.contains('hidden')) {
+                    renderSocialDashboard();
+                }
+                updateSocialNotifBadge();
+            }, (err) => console.warn('Duels listener:', err));
+        }
+
+        function syncToLocal() {
+            if (!saveData.accountUsername) return;
+            const unameKey = normalizeUsername(saveData.accountUsername);
+            if (!unameKey) return;
+            const list = getLocalProfiles();
+            const idx = list.findIndex(p => p.usernameLower === unameKey);
+            const payload = {
+                ...(idx >= 0 ? list[idx] : { friends: [], incomingRequests: [] }),
+                username: saveData.accountUsername,
+                usernameLower: unameKey,
+                highScore: Math.floor(saveData.highScore),
+                coins: saveData.coins,
+                unlockedCars: saveData.unlockedCars,
+                unlockedColors: saveData.unlockedColors,
+                unlockedThemes: saveData.unlockedThemes,
+                selectedCar: saveData.selectedCar,
+                selectedColor: saveData.selectedColor,
+                selectedTheme: saveData.selectedTheme,
+                duelWins: saveData.duelWins || 0,
+                duelLosses: saveData.duelLosses || 0,
+                lastSeen: Date.now()
+            };
+            if (idx >= 0) list[idx] = payload;
+            else list.push(payload);
+            saveLocalProfiles(list);
+        }
+
+        function syncFromLocal(username) {
+            const unameKey = normalizeUsername(username);
+            const list = getLocalProfiles();
+            const data = list.find(p => p.usernameLower === unameKey);
+            if (!data) return false;
+            saveData = {
+                ...saveData,
+                highScore: Math.max(saveData.highScore, data.highScore || 0),
+                coins: data.coins ?? saveData.coins,
+                unlockedCars: Array.isArray(data.unlockedCars) && data.unlockedCars.length ? data.unlockedCars : saveData.unlockedCars,
+                unlockedColors: Array.isArray(data.unlockedColors) && data.unlockedColors.length ? data.unlockedColors : saveData.unlockedColors,
+                unlockedThemes: Array.isArray(data.unlockedThemes) && data.unlockedThemes.length ? data.unlockedThemes : saveData.unlockedThemes,
+                selectedCar: data.selectedCar || saveData.selectedCar,
+                selectedColor: data.selectedColor || saveData.selectedColor,
+                selectedTheme: data.selectedTheme || saveData.selectedTheme,
+                accountUsername: data.username || username,
+                duelWins: data.duelWins || 0,
+                duelLosses: data.duelLosses || 0
+            };
+            writeSaveData(false);
+            updateUIStats();
+            updateAccountStatusUI();
+            return true;
+        }
+
+        async function syncToCloud() {
+            if (isLocalAccountMode) {
+                syncToLocal();
+                return;
+            }
+            if (!db || !fbUser || !saveData.accountUsername) return;
+            const unameKey = normalizeUsername(saveData.accountUsername);
+            if (!unameKey) return;
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
+                await setDoc(profileRef, {
+                    username: saveData.accountUsername,
+                    usernameLower: unameKey,
+                    highScore: Math.floor(saveData.highScore),
+                    coins: saveData.coins,
+                    unlockedCars: saveData.unlockedCars,
+                    unlockedColors: saveData.unlockedColors,
+                    unlockedThemes: saveData.unlockedThemes,
+                    selectedCar: saveData.selectedCar,
+                    selectedColor: saveData.selectedColor,
+                    selectedTheme: saveData.selectedTheme,
+                    duelWins: saveData.duelWins || 0,
+                    duelLosses: saveData.duelLosses || 0,
+                    lastSeen: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.warn('Cloud opslaan mislukt:', e);
+            }
+        }
+
+        async function syncFromCloud(username) {
+            if (isLocalAccountMode) return syncFromLocal(username);
+            if (!db || !fbUser) return false;
+            const unameKey = normalizeUsername(username);
+            if (!unameKey) return false;
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
+                const snap = await getDoc(profileRef);
+                if (!snap.exists()) return false;
+                const data = snap.data();
+                saveData = {
+                    ...saveData,
+                    highScore: Math.max(saveData.highScore, data.highScore || 0),
+                    coins: data.coins ?? saveData.coins,
+                    unlockedCars: Array.isArray(data.unlockedCars) && data.unlockedCars.length ? data.unlockedCars : saveData.unlockedCars,
+                    unlockedColors: Array.isArray(data.unlockedColors) && data.unlockedColors.length ? data.unlockedColors : saveData.unlockedColors,
+                    unlockedThemes: Array.isArray(data.unlockedThemes) && data.unlockedThemes.length ? data.unlockedThemes : saveData.unlockedThemes,
+                    selectedCar: data.selectedCar || saveData.selectedCar,
+                    selectedColor: data.selectedColor || saveData.selectedColor,
+                    selectedTheme: data.selectedTheme || saveData.selectedTheme,
+                    accountUsername: data.username || username,
+                    duelWins: data.duelWins || 0,
+                    duelLosses: data.duelLosses || 0
+                };
+                writeSaveData(false);
+                updateUIStats();
+                updateAccountStatusUI();
+                return true;
+            } catch (e) {
+                console.warn('Cloud laden mislukt:', e);
+                return false;
+            }
+        }
+
+        function loadSaveData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    saveData = {
+                        ...saveData,
+                        ...parsed,
+                        unlockedCars: Array.isArray(parsed.unlockedCars) && parsed.unlockedCars.length ? parsed.unlockedCars : ['supercar_gt'],
+                        unlockedColors: Array.isArray(parsed.unlockedColors) && parsed.unlockedColors.length ? parsed.unlockedColors : ['red'],
+                        unlockedThemes: Array.isArray(parsed.unlockedThemes) && parsed.unlockedThemes.length ? parsed.unlockedThemes : ['forest_drive']
+                    };
+                }
+            } catch (e) {
+                console.warn('Kon savegame niet laden:', e);
+            }
+        }
+
+        function writeSaveData(shouldSyncCloud = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+            } catch (e) {
+                console.warn('Kon savegame niet opslaan:', e);
+            }
+            if (shouldSyncCloud && saveData.accountUsername) {
+                syncToCloud();
+            }
+        }
+
+        function getSelectedPaint() {
+            return PAINT_COLORS.find(c => c.id === saveData.selectedColor) || PAINT_COLORS[0];
+        }
+
+        function getSelectedCarModel() {
+            return CAR_MODELS.find(c => c.id === saveData.selectedCar) || CAR_MODELS[0];
+        }
+
+        function getSelectedTheme() {
+            return THEMES.find(t => t.id === saveData.selectedTheme) || THEMES[0];
+        }
+
+        function createHexGridTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 256, 256);
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 4;
+            const r = 32;
+            const dx = r * 1.5;
+            const dy = r * Math.sqrt(3);
+
+            for (let col = -1; col < 6; col++) {
+                for (let row = -1; row < 6; row++) {
+                    const cx = col * dx;
+                    const cy = row * dy + (Math.abs(col) % 2 === 1 ? dy / 2 : 0);
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (Math.PI / 3) * i;
+                        const px = cx + r * Math.cos(angle);
+                        const py = cy + r * Math.sin(angle);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(28, 28);
+            return tex;
+        }
+
+        // ==========================================
+        // 2. THREE.JS SCENE & GAME VARIABLES
+        // ==========================================
+        let scene, camera, renderer;
+        let playerCar;
+        let carWheels = [];
+        let policeBeacons = [];
+        let showroomFloor;
+        let roadGroup;
+        let roadSegments = [];
+        let obstacles = [];
+        let coins = [];
+        let particles = [];
+
+        const LANES = [-3.2, 0, 3.2];
+        let currentLane = 1;
+        let targetX = LANES[1];
+
+        let isJumping = false;
+        let velocityY = 0;
+        const JUMP_FORCE = 0.29;
+        const GRAVITY = 0.015;
+
+        let gameState = 'START';
+        let score = 0;
+        let runCoins = 0;
+        let baseSpeed = 0.42;
+        let currentSpeed = baseSpeed;
+        let maxSpeed = 1.05;
+        let spawnTimer = 0;
+        let coinSpawnTimer = 0;
+        let shakeTime = 0;
+        let shopReturnScreen = 'START';
+
+        const hud = document.getElementById('hud');
+        const startScreen = document.getElementById('start-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const shopModal = document.getElementById('shop-modal');
+        const scoreDisplay = document.getElementById('score-display');
+        const highscoreHud = document.getElementById('highscore-hud');
+        const coinsDisplay = document.getElementById('coins-display');
+        const speedDisplay = document.getElementById('speed-display');
+        const coinHudBox = document.getElementById('coin-hud-box');
+
+        // ==========================================
+        // 3. INITIALIZATION & ROUNDED 3D WORLD/CARS
+        // ==========================================
+        function initThree() {
+            const container = document.getElementById('game-container');
+
+            scene = new THREE.Scene();
+            const theme = getSelectedTheme();
+            scene.background = new THREE.Color(theme.sky);
+            scene.fog = new THREE.FogExp2(theme.fog, 0.011);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 180);
+            camera.position.set(0, 3.6, 7.2);
+            camera.lookAt(0, 1.0, -10);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+            dirLight.position.set(8, 18, 10);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            scene.add(dirLight);
+
+            const rimLight = new THREE.DirectionalLight(0xfce7f3, 0.45);
+            rimLight.position.set(-10, 8, -8);
+            scene.add(rimLight);
+
+            const hexTex = createHexGridTexture();
+            const floorGeo = new THREE.CircleGeometry(36, 64);
+            floorGeo.rotateX(-Math.PI / 2);
+            const floorMat = new THREE.MeshStandardMaterial({
+                map: hexTex,
+                roughness: 0.45,
+                metalness: 0.05
+            });
+            showroomFloor = new THREE.Mesh(floorGeo, floorMat);
+            showroomFloor.position.set(0, -0.01, 0);
+            showroomFloor.receiveShadow = true;
+            showroomFloor.visible = false;
+            scene.add(showroomFloor);
+
+            buildRoad(theme);
+            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+            applyTheme(theme);
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function applyTheme(theme) {
+            scene.background = new THREE.Color(theme.sky);
+            scene.fog = new THREE.FogExp2(theme.fog, 0.011);
+        }
+
+        function createSceneryProp(theme) {
+            const prop = new THREE.Group();
+            if (theme.treeType === 'palm') {
+                const trunk = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.18, 0.32, 3.6, 12),
+                    new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
+                );
+                trunk.position.y = 1.8;
+                trunk.rotation.z = 0.08;
+                prop.add(trunk);
+
+                const leafMat = new THREE.MeshStandardMaterial({ color: theme.accent, roughness: 0.6 });
+                for (let i = 0; i < 6; i++) {
+                    const frond = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), leafMat);
+                    frond.scale.set(1.6, 0.25, 0.55);
+                    const ang = (Math.PI * 2 / 6) * i;
+                    frond.position.set(Math.cos(ang) * 0.9, 3.55, Math.sin(ang) * 0.9);
+                    frond.rotation.y = -ang;
+                    frond.rotation.z = -0.35;
+                    prop.add(frond);
+                }
+            } else if (theme.treeType === 'cactus') {
+                const cacMat = new THREE.MeshStandardMaterial({ color: theme.accent, roughness: 0.7 });
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 2.8, 12), cacMat);
+                stem.position.y = 1.4;
+                const cap = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), cacMat);
+                cap.position.y = 2.8;
+                const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.0, 10), cacMat);
+                arm.position.set(0.45, 1.8, 0);
+                arm.rotation.z = -0.7;
+                prop.add(stem, cap, arm);
+            } else if (theme.treeType === 'neon') {
+                const pillar = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.22, 0.28, 4.5, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.2 })
+                );
+                pillar.position.y = 2.25;
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.48, 0.08, 12, 24),
+                    new THREE.MeshBasicMaterial({ color: theme.accent })
+                );
+                ring.position.y = 3.8;
+                prop.add(pillar, ring);
+            } else {
+                const trunk = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.24, 0.34, 1.5, 12),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+                );
+                trunk.position.y = 0.75;
+                const foliageMat = new THREE.MeshStandardMaterial({ color: theme.accent, roughness: 0.75 });
+                const crown1 = new THREE.Mesh(new THREE.SphereGeometry(1.35, 16, 14), foliageMat);
+                crown1.position.y = 2.3;
+                crown1.castShadow = true;
+                const crown2 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 12), foliageMat);
+                crown2.position.set(0.55, 3.0, 0.2);
+                prop.add(trunk, crown1, crown2);
+            }
+            return prop;
+        }
+
+        function buildRoad(theme = getSelectedTheme()) {
+            if (roadGroup) scene.remove(roadGroup);
+            roadGroup = new THREE.Group();
+            roadSegments = [];
+            scene.add(roadGroup);
+
+            const groundGeo = new THREE.PlaneGeometry(240, 260);
+            groundGeo.rotateX(-Math.PI / 2);
+            const groundMat = new THREE.MeshStandardMaterial({ color: theme.ground, roughness: 0.9 });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.position.set(0, -0.05, -90);
+            ground.receiveShadow = true;
+            roadGroup.add(ground);
+
+            const roadGeo = new THREE.PlaneGeometry(11.6, 260);
+            roadGeo.rotateX(-Math.PI / 2);
+            const roadMat = new THREE.MeshStandardMaterial({ color: theme.road, roughness: 0.65, metalness: 0.08 });
+            const road = new THREE.Mesh(roadGeo, roadMat);
+            road.position.set(0, 0, -90);
+            road.receiveShadow = true;
+            roadGroup.add(road);
+
+            const lineMat = new THREE.MeshBasicMaterial({ color: theme.line });
+            for (let idx = 0; idx < 28; idx++) {
+                const z = 15 - idx * 8;
+                const seg = new THREE.Group();
+                seg.position.z = z;
+
+                [-1.6, 1.6].forEach(lx => {
+                    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 3.8), lineMat);
+                    stripe.rotation.x = -Math.PI / 2;
+                    stripe.position.set(lx, 0.02, 0);
+                    seg.add(stripe);
+                });
+
+                const curbColor = idx % 2 === 0 ? theme.curbA : theme.curbB;
+                [-5.95, 5.95].forEach(cx => {
+                    const curb = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.2, 0.2, 8, 12),
+                        new THREE.MeshStandardMaterial({ color: curbColor, roughness: 0.4 })
+                    );
+                    curb.rotation.x = Math.PI / 2;
+                    curb.position.set(cx, 0.1, 0);
+                    seg.add(curb);
+                });
+
+                [-10.5 - (idx % 3) * 2.5, 10.5 + ((idx + 1) % 3) * 2.5].forEach(tx => {
+                    const prop = createSceneryProp(theme);
+                    prop.position.x = tx;
+                    seg.add(prop);
+                });
+
+                roadGroup.add(seg);
+                roadSegments.push(seg);
+            }
+        }
+
+        function createDetailedWheel(radius, width, x, y, z, spokeCount = 5, caliperColor = 0xef4444) {
+            const wheelGroup = new THREE.Group();
+
+            const tireGeo = new THREE.TorusGeometry(radius * 0.76, radius * 0.25, 16, 32);
+            tireGeo.rotateY(Math.PI / 2);
+            const tireMat = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.7, metalness: 0.12 });
+            const tire = new THREE.Mesh(tireGeo, tireMat);
+            tire.castShadow = true;
+            wheelGroup.add(tire);
+
+            const sidewallGeo = new THREE.CylinderGeometry(radius * 0.85, radius * 0.85, width * 0.92, 28);
+            sidewallGeo.rotateZ(Math.PI / 2);
+            const sidewall = new THREE.Mesh(sidewallGeo, tireMat);
+            wheelGroup.add(sidewall);
+
+            const rimGeo = new THREE.CylinderGeometry(radius * 0.62, radius * 0.62, width * 0.96, 24);
+            rimGeo.rotateZ(Math.PI / 2);
+            const rimMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.85, roughness: 0.2 });
+            const rim = new THREE.Mesh(rimGeo, rimMat);
+            wheelGroup.add(rim);
+
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.1 });
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.03, 16), chromeMat);
+            hub.rotation.z = Math.PI / 2;
+            wheelGroup.add(hub);
+
+            const spokeGeo = new THREE.BoxGeometry(width + 0.02, radius * 1.15, radius * 0.11);
+            for (let i = 0; i < spokeCount; i++) {
+                const spoke = new THREE.Mesh(spokeGeo, chromeMat);
+                spoke.rotation.x = (Math.PI / spokeCount) * i;
+                wheelGroup.add(spoke);
+            }
+
+            const caliper = new THREE.Mesh(
+                new THREE.BoxGeometry(width * 0.7, radius * 0.42, radius * 0.34),
+                new THREE.MeshStandardMaterial({ color: caliperColor, metalness: 0.5, roughness: 0.3 })
+            );
+            caliper.position.set(0, radius * 0.25, radius * 0.25);
+            wheelGroup.add(caliper);
+
+            wheelGroup.position.set(x, y, z);
+            carWheels.push(wheelGroup);
+            return wheelGroup;
+        }
+
+        function buildCarMesh(modelId, colorHex) {
+            if (playerCar) scene.remove(playerCar);
+            playerCar = new THREE.Group();
+            carWheels = [];
+            policeBeacons = [];
+
+            const paintMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.65, roughness: 0.18 });
+            const carbonBlackMat = new THREE.MeshStandardMaterial({ color: 0x111216, metalness: 0.45, roughness: 0.35 });
+            const matteBlackMat = new THREE.MeshStandardMaterial({ color: 0x1c1d22, metalness: 0.2, roughness: 0.75 });
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.12 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.96, roughness: 0.05 });
+            const headLightMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+            const tailLightMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
+
+            function createSmoothBody(points, width, material, bevel = 0.12) {
+                const vecs = points.map(p => new THREE.Vector2(p[0], p[1]));
+                const spline = new THREE.SplineCurve(vecs);
+                const smoothPts = spline.getPoints(48);
+
+                const shape = new THREE.Shape();
+                shape.moveTo(smoothPts[0].x, smoothPts[0].y);
+                for (let i = 1; i < smoothPts.length; i++) {
+                    shape.lineTo(smoothPts[i].x, smoothPts[i].y);
+                }
+                shape.closePath();
+
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth: width,
+                    bevelEnabled: true,
+                    bevelThickness: bevel,
+                    bevelSize: bevel,
+                    bevelSegments: 6,
+                    curveSegments: 24
+                });
+                geo.translate(0, 0, -width / 2);
+                geo.rotateY(Math.PI / 2);
+                const mesh = new THREE.Mesh(geo, material);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                return mesh;
+            }
+
+            function addBlackAeroKit(width, zFront, zRear, yBase = 0.22) {
+                const splitter = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, width + 0.16, 16), carbonBlackMat);
+                splitter.rotation.z = Math.PI / 2;
+                splitter.position.set(0, yBase, zFront - 0.04);
+
+                const grille = new THREE.Mesh(new THREE.BoxGeometry(width * 0.62, 0.18, 0.12), matteBlackMat);
+                grille.position.set(0, yBase + 0.14, zFront + 0.01);
+
+                [-width * 0.52, width * 0.52].forEach(sx => {
+                    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.3, 12), carbonBlackMat);
+                    skirt.rotation.x = Math.PI / 2;
+                    skirt.position.set(sx, yBase + 0.02, 0);
+                    playerCar.add(skirt);
+                });
+
+                const diffuser = new THREE.Mesh(new THREE.BoxGeometry(width * 0.85, 0.2, 0.16), matteBlackMat);
+                diffuser.position.set(0, yBase + 0.04, zRear + 0.02);
+
+                [-0.45, -0.3, 0.3, 0.45].forEach(ex => {
+                    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 14), chromeMat);
+                    pipe.rotation.x = Math.PI / 2;
+                    pipe.position.set(ex, yBase + 0.05, zRear + 0.08);
+                    playerCar.add(pipe);
+                });
+
+                playerCar.add(splitter, grille, diffuser);
+            }
+
+            function addLightsAndMirrors(zFront, zRear, yLight, xSpan, mirrorY = 0.82) {
+                [-xSpan, xSpan].forEach(xPos => {
+                    const hlHousing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.12), carbonBlackMat);
+                    hlHousing.position.set(xPos, yLight, zFront + 0.01);
+                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.13), headLightMat);
+                    hl.position.set(xPos, yLight, zFront);
+
+                    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.1, 0.11), tailLightMat);
+                    tl.position.set(xPos, yLight + 0.04, zRear);
+
+                    const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.06), carbonBlackMat);
+                    stalk.position.set(xPos > 0 ? xPos + 0.26 : xPos - 0.26, mirrorY - 0.03, -0.32);
+                    const mirror = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), carbonBlackMat);
+                    mirror.scale.set(1.3, 0.75, 0.9);
+                    mirror.position.set(xPos > 0 ? xPos + 0.36 : xPos - 0.36, mirrorY, -0.32);
+
+                    playerCar.add(hlHousing, hl, tl, stalk, mirror);
+                });
+            }
+
+            function addWheelArches(wheelPositions, radius) {
+                wheelPositions.forEach(([wx, wy, wz]) => {
+                    const arch = new THREE.Mesh(
+                        new THREE.TorusGeometry(radius + 0.06, 0.055, 10, 24, Math.PI),
+                        carbonBlackMat
+                    );
+                    arch.rotation.y = Math.PI / 2;
+                    arch.position.set(wx > 0 ? wx + 0.06 : wx - 0.06, wy, wz);
+                    playerCar.add(arch);
+                });
+            }
+
+            if (modelId === 'classic_sports') {
+                const bodyPts = [[-1.85, 0.28], [1.85, 0.28], [1.95, 0.56], [1.2, 0.72], [0.45, 0.78], [0.0, 1.12], [-0.85, 1.12], [-1.6, 0.74], [-1.92, 0.58]];
+                playerCar.add(createSmoothBody(bodyPts, 1.56, paintMat, 0.14));
+                const cabinPts = [[-0.82, 0.76], [0.45, 0.76], [0.02, 1.09], [-0.72, 1.09]];
+                playerCar.add(createSmoothBody(cabinPts, 1.32, glassMat, 0.08));
+
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 2.9), carbonBlackMat);
+                stripe.position.set(0, 0.79, -0.2);
+                const fBumper = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.82, 16), chromeMat);
+                fBumper.rotation.z = Math.PI / 2;
+                fBumper.position.set(0, 0.3, -1.98);
+                const rBumper = fBumper.clone();
+                rBumper.position.set(0, 0.3, 1.98);
+                playerCar.add(stripe, fBumper, rBumper);
+
+                addLightsAndMirrors(-1.96, 1.96, 0.54, 0.58);
+                const wheels = [[-0.9, 0.36, 1.15], [0.9, 0.36, 1.15], [-0.9, 0.36, -1.15], [0.9, 0.36, -1.15]];
+                addWheelArches(wheels, 0.36);
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.36, 0.26, ...p, 6, colorHex)));
+
+            } else if (modelId === 'jdm_tuner') {
+                const bodyPts = [[-1.88, 0.25], [1.88, 0.25], [1.94, 0.54], [1.1, 0.7], [0.4, 0.76], [-0.08, 1.14], [-0.95, 1.14], [-1.65, 0.78], [-1.92, 0.62]];
+                playerCar.add(createSmoothBody(bodyPts, 1.64, paintMat, 0.13));
+                const cabinPts = [[-0.9, 0.78], [0.38, 0.78], [-0.08, 1.11], [-0.8, 1.11]];
+                playerCar.add(createSmoothBody(cabinPts, 1.38, glassMat, 0.07));
+
+                const hoodScoop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 0.45), carbonBlackMat);
+                hoodScoop.position.set(0, 0.77, -1.15);
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.07, 0.34), carbonBlackMat);
+                wing.position.set(0, 1.24, 1.68);
+                [-0.62, 0.62].forEach(sx => {
+                    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.44, 0.18), carbonBlackMat);
+                    strut.position.set(sx, 1.0, 1.68);
+                    const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.4), paintMat);
+                    endplate.position.set(sx > 0 ? 0.91 : -0.91, 1.24, 1.68);
+                    playerCar.add(strut, endplate);
+                });
+                playerCar.add(hoodScoop, wing);
+
+                addBlackAeroKit(1.66, -1.96, 1.94, 0.22);
+                addLightsAndMirrors(-1.95, 1.94, 0.5, 0.62);
+                const wheels = [[-0.94, 0.37, 1.18], [0.94, 0.37, 1.18], [-0.94, 0.37, -1.18], [0.94, 0.37, -1.18]];
+                addWheelArches(wheels, 0.37);
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.37, 0.28, ...p, 6, colorHex)));
+
+            } else if (modelId === 'muscle_car') {
+                const bodyPts = [[-1.95, 0.28], [1.95, 0.28], [2.0, 0.68], [0.65, 0.78], [0.22, 1.18], [-0.95, 1.18], [-1.58, 0.8], [-2.0, 0.7]];
+                playerCar.add(createSmoothBody(bodyPts, 1.72, paintMat, 0.11));
+                const cabinPts = [[-0.9, 0.8], [0.58, 0.8], [0.2, 1.14], [-0.82, 1.14]];
+                playerCar.add(createSmoothBody(cabinPts, 1.44, glassMat, 0.06));
+
+                const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 1.25), carbonBlackMat);
+                cowl.position.set(0, 0.83, -1.15);
+                const blower = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.48, 16), chromeMat);
+                blower.rotation.x = Math.PI / 2;
+                blower.position.set(0, 0.94, -1.1);
+                const rearLouver = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.08, 0.65), carbonBlackMat);
+                rearLouver.rotation.x = -0.35;
+                rearLouver.position.set(0, 1.04, 1.05);
+                playerCar.add(cowl, blower, rearLouver);
+
+                addBlackAeroKit(1.74, -2.02, 2.0, 0.24);
+                addLightsAndMirrors(-2.01, 2.0, 0.56, 0.65, 0.88);
+                const wheels = [[-0.96, 0.39, 1.22], [0.96, 0.39, 1.22], [-0.96, 0.39, -1.22], [0.96, 0.39, -1.22]];
+                addWheelArches(wheels, 0.39);
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.39, 0.3, ...p, 5, colorHex)));
+
+            } else if (modelId === 'cyber_hypercar') {
+                const bodyPts = [[-1.96, 0.22], [1.96, 0.22], [2.05, 0.42], [1.0, 0.66], [0.35, 1.04], [-0.75, 1.04], [-1.65, 0.72], [-2.02, 0.56]];
+                playerCar.add(createSmoothBody(bodyPts, 1.78, paintMat, 0.16));
+                const cabinPts = [[-0.72, 0.68], [0.35, 0.68], [-0.05, 1.01], [-0.62, 1.01]];
+                playerCar.add(createSmoothBody(cabinPts, 1.42, glassMat, 0.09));
+
+                const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.95), carbonBlackMat);
+                dorsalFin.position.set(0, 1.05, 1.15);
+                const rearBar = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.06, 0.08), tailLightMat);
+                rearBar.position.set(0, 0.62, 2.04);
+                playerCar.add(dorsalFin, rearBar);
+
+                addBlackAeroKit(1.82, -2.06, 2.03, 0.2);
+                addLightsAndMirrors(-2.05, 2.03, 0.42, 0.66, 0.76);
+                const wheels = [[-0.98, 0.38, 1.24], [0.98, 0.38, 1.24], [-0.98, 0.38, -1.24], [0.98, 0.38, -1.24]];
+                addWheelArches(wheels, 0.38);
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.38, 0.3, ...p, 7, colorHex)));
+
+            } else if (modelId === 'police_cruiser') {
+                const bodyPts = [[-1.92, 0.26], [1.92, 0.26], [1.98, 0.58], [1.05, 0.74], [0.42, 1.16], [-0.88, 1.16], [-1.6, 0.78], [-1.96, 0.64]];
+                playerCar.add(createSmoothBody(bodyPts, 1.7, paintMat, 0.11));
+                const cabinPts = [[-0.84, 0.78], [0.4, 0.78], [-0.02, 1.13], [-0.74, 1.13]];
+                playerCar.add(createSmoothBody(cabinPts, 1.44, glassMat, 0.06));
+
+                const pushBar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.34, 0.16), matteBlackMat);
+                pushBar.position.set(0, 0.44, -2.02);
+                const lightBarBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.24), carbonBlackMat);
+                lightBarBase.position.set(0, 1.22, -0.1);
+                const blueBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                blueBeacon.position.set(-0.32, 1.28, -0.1);
+                const redBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+                redBeacon.position.set(0.32, 1.28, -0.1);
+                policeBeacons.push(blueBeacon, redBeacon);
+                playerCar.add(pushBar, lightBarBase, blueBeacon, redBeacon);
+
+                addBlackAeroKit(1.72, -1.98, 1.96, 0.23);
+                addLightsAndMirrors(-1.98, 1.96, 0.52, 0.64, 0.84);
+                const wheels = [[-0.94, 0.37, 1.2], [0.94, 0.37, 1.2], [-0.94, 0.37, -1.2], [0.94, 0.37, -1.2]];
+                addWheelArches(wheels, 0.37);
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.37, 0.28, ...p, 5, 0x38bdf8)));
+
+            } else if (modelId === 'rally_buggy') {
+                const bodyPts = [[-1.65, 0.46], [1.65, 0.46], [1.82, 0.78], [0.85, 0.94], [0.35, 1.38], [-0.65, 1.38], [-1.15, 0.96], [-1.75, 0.82]];
+                playerCar.add(createSmoothBody(bodyPts, 1.48, paintMat, 0.12));
+
+                const cageMat = matteBlackMat;
+                [-0.58, 0.58].forEach(cx => {
+                    const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.35, 10), cageMat);
+                    topBar.rotation.x = Math.PI / 2;
+                    topBar.position.set(cx, 1.42, -0.15);
+                    const aPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 10), cageMat);
+                    aPillar.rotation.x = -0.65;
+                    aPillar.position.set(cx, 1.15, -0.95);
+                    playerCar.add(topBar, aPillar);
+                });
+                const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 0.25), carbonBlackMat);
+                roofRack.position.set(0, 1.48, -0.55);
+                [-0.38, -0.13, 0.13, 0.38].forEach(lx => {
+                    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), headLightMat);
+                    lamp.position.set(lx, 1.5, -0.68);
+                    playerCar.add(lamp);
+                });
+                const spareTire = createDetailedWheel(0.38, 0.26, 0, 1.05, 1.62, 5, colorHex);
+                spareTire.rotation.z = Math.PI / 2;
+                spareTire.rotation.x = 0.45;
+                carWheels.pop();
+                playerCar.add(roofRack, spareTire);
+
+                addLightsAndMirrors(-1.82, 1.75, 0.72, 0.56, 0.98);
+                const wheels = [[-1.02, 0.46, 1.18], [1.02, 0.46, 1.18], [-1.02, 0.46, -1.18], [1.02, 0.46, -1.18]];
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.46, 0.34, ...p, 6, colorHex)));
+
+            } else if (modelId === 'f1_racer') {
+                const nosePts = [[-2.15, 0.22], [1.95, 0.22], [1.9, 0.62], [0.5, 0.74], [-0.4, 0.62], [-2.18, 0.32]];
+                playerCar.add(createSmoothBody(nosePts, 0.62, paintMat, 0.1));
+
+                [-0.56, 0.56].forEach(sx => {
+                    const pod = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.36, 1.45), paintMat);
+                    pod.position.set(sx, 0.38, 0.25);
+                    const intake = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.12), carbonBlackMat);
+                    intake.position.set(sx, 0.4, -0.48);
+                    playerCar.add(pod, intake);
+                });
+
+                const floorPlate = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.05, 2.7), carbonBlackMat);
+                floorPlate.position.set(0, 0.18, 0.15);
+                const frontWing = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.06, 0.45), carbonBlackMat);
+                frontWing.position.set(0, 0.22, -2.02);
+                const fWingAccent = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.03, 0.14), paintMat);
+                fWingAccent.position.set(0, 0.25, -2.14);
+
+                const halo = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 10, 20, Math.PI), carbonBlackMat);
+                halo.rotation.x = Math.PI / 2;
+                halo.position.set(0, 0.78, -0.15);
+                const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), chromeMat);
+                helmet.position.set(0, 0.76, 0.05);
+
+                const rearWing = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.08, 0.36), carbonBlackMat);
+                rearWing.position.set(0, 1.06, 1.85);
+                const rearWingTop = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.04, 0.18), paintMat);
+                rearWingTop.position.set(0, 1.12, 1.92);
+                const rearPillar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.25), carbonBlackMat);
+                rearPillar.position.set(0, 0.82, 1.82);
+
+                playerCar.add(floorPlate, frontWing, fWingAccent, halo, helmet, rearWing, rearWingTop, rearPillar);
+                const wheels = [[-1.04, 0.38, 1.35], [1.04, 0.38, 1.35], [-1.02, 0.36, -1.35], [1.02, 0.36, -1.35]];
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.38, 0.38, ...p, 8, colorHex)));
+
+            } else if (modelId === 'monster_truck') {
+                const bodyPts = [[-1.75, 0.72], [1.75, 0.72], [1.82, 1.18], [0.75, 1.28], [0.32, 1.78], [-0.88, 1.78], [-1.15, 1.28], [-1.82, 1.24]];
+                playerCar.add(createSmoothBody(bodyPts, 1.72, paintMat, 0.12));
+                const cabinPts = [[-0.82, 1.3], [0.7, 1.3], [0.3, 1.73], [-0.76, 1.73]];
+                playerCar.add(createSmoothBody(cabinPts, 1.48, glassMat, 0.07));
+
+                const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.28, 2.75), matteBlackMat);
+                chassis.position.set(0, 0.58, 0);
+                const bullbar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.38, 0.18), carbonBlackMat);
+                bullbar.position.set(0, 0.92, -1.88);
+                playerCar.add(chassis, bullbar);
+
+                addLightsAndMirrors(-1.85, 1.84, 1.06, 0.65, 1.4);
+                const wheels = [[-1.14, 0.58, 1.2], [1.14, 0.58, 1.2], [-1.14, 0.58, -1.2], [1.14, 0.58, -1.2]];
+                addWheelArches(wheels, 0.58);
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.58, 0.46, ...p, 6, colorHex)));
+
+            } else {
+                const bodyPts = [[-1.92, 0.24], [1.92, 0.24], [2.0, 0.48], [1.05, 0.68], [0.4, 0.74], [-0.12, 1.06], [-0.95, 1.06], [-1.75, 0.7], [-1.98, 0.56]];
+                playerCar.add(createSmoothBody(bodyPts, 1.7, paintMat, 0.14));
+                const cabinPts = [[-0.9, 0.72], [0.4, 0.72], [-0.12, 1.03], [-0.78, 1.03]];
+                playerCar.add(createSmoothBody(cabinPts, 1.38, glassMat, 0.08));
+
+                const roofScoop = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.65), carbonBlackMat);
+                roofScoop.position.set(0, 1.09, 0.25);
+                const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.07, 0.28), carbonBlackMat);
+                spoiler.position.set(0, 0.98, 1.74);
+                [-0.55, 0.55].forEach(sx => {
+                    const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.16), carbonBlackMat);
+                    st.position.set(sx, 0.86, 1.74);
+                    playerCar.add(st);
+                });
+                playerCar.add(roofScoop, spoiler);
+
+                addBlackAeroKit(1.72, -2.01, 1.98, 0.21);
+                addLightsAndMirrors(-2.0, 1.98, 0.45, 0.64, 0.78);
+                const wheels = [[-0.95, 0.37, 1.2], [0.95, 0.37, 1.2], [-0.95, 0.37, -1.2], [0.95, 0.37, -1.2]];
+                addWheelArches(wheels, 0.37);
+                wheels.forEach(p => playerCar.add(createDetailedWheel(0.37, 0.28, ...p, 5, colorHex)));
+            }
+
+            playerCar.position.set(targetX, 0, 0);
+            scene.add(playerCar);
+        }
+
+        // ==========================================
+        // 4. REALISTIC OBSTACLES, COINS & FLOATING SCORE
+        // ==========================================
+        function spawnObstacle() {
+            const laneIdx = Math.floor(Math.random() * 3);
+            const r = Math.random();
+            const obsGroup = new THREE.Group();
+
+            if (r < 0.26) {
+                // 1. REALISTISCHE VERKEERSPIONNEN (LAAG - OVERHEEN SPRINGEN)
+                const coneOrangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 });
+                const coneWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0.15 });
+                const rubberBaseMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
+
+                [-0.62, 0, 0.62].forEach(offsetX => {
+                    const cone = new THREE.Group();
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.08, 0.52), rubberBaseMat);
+                    base.position.y = 0.04;
+                    base.castShadow = true;
+
+                    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 0.78, 16), coneOrangeMat);
+                    body.position.y = 0.45;
+                    body.castShadow = true;
+
+                    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.175, 0.24, 16), coneWhiteMat);
+                    stripe.position.y = 0.48;
+
+                    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), coneOrangeMat);
+                    tip.position.y = 0.84;
+
+                    cone.add(base, body, stripe, tip);
+                    cone.position.x = offsetX;
+                    obsGroup.add(cone);
+                });
+
+                obsGroup.userData = { type: 'low', height: 0.88, halfW: 0.95, halfD: 0.4, scored: false };
+
+            } else if (r < 0.52) {
+                // 2. REALISTISCHE BOOMSTAM MET SCHORS & JAARRINGEN (LAAG - OVERHEEN SPRINGEN)
+                const barkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.92 });
+                const darkBarkMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.95 });
+                const woodEndMat = new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: 0.7 });
+                const ringMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.8 });
+
+                const log = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.43, 2.35, 18), barkMat);
+                log.rotation.z = Math.PI / 2;
+                log.position.y = 0.41;
+                log.castShadow = true;
+                obsGroup.add(log);
+
+                for (let i = 0; i < 6; i++) {
+                    const ridge = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.05, 0.07), darkBarkMat);
+                    const ang = (Math.PI * 2 / 6) * i;
+                    ridge.position.set(0, 0.41 + Math.sin(ang) * 0.41, Math.cos(ang) * 0.41);
+                    obsGroup.add(ridge);
+                }
+
+                [-1.18, 1.18].forEach(ex => {
+                    const cap = new THREE.Mesh(new THREE.CircleGeometry(0.39, 18), woodEndMat);
+                    cap.rotation.y = ex > 0 ? Math.PI / 2 : -Math.PI / 2;
+                    cap.position.set(ex, 0.41, 0);
+
+                    const innerRing = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.21, 18), ringMat);
+                    innerRing.rotation.y = ex > 0 ? Math.PI / 2 : -Math.PI / 2;
+                    innerRing.position.set(ex + (ex > 0 ? 0.005 : -0.005), 0.41, 0);
+                    obsGroup.add(cap, innerRing);
+                });
+
+                const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.42, 10), barkMat);
+                branch.position.set(-0.35, 0.82, 0.12);
+                branch.rotation.set(0.35, 0, -0.45);
+                obsGroup.add(branch);
+
+                obsGroup.userData = { type: 'low', height: 0.86, halfW: 1.05, halfD: 0.45, scored: false };
+
+            } else if (r < 0.76) {
+                // 3. REALISTISCH STOPLICHT OP PAAL (HOOG - ONTWIJKEN)
+                const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 });
+                const housingMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.4, roughness: 0.5 });
+
+                const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.22, 16), metalMat);
+                foot.position.y = 0.11;
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.75, 14), metalMat);
+                pole.position.y = 1.4;
+                pole.castShadow = true;
+
+                const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.45, 0.52), housingMat);
+                box.position.set(0, 2.25, 0);
+                box.castShadow = true;
+
+                const border = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.68, 1.51, 0.46),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+                );
+                border.position.set(0, 2.25, 0);
+
+                const lights = [
+                    { y: 2.68, color: 0xff1e42, active: true },
+                    { y: 2.25, color: 0x451a03, active: false },
+                    { y: 1.82, color: 0x052e16, active: false }
+                ];
+                lights.forEach(l => {
+                    const lensMat = l.active
+                        ? new THREE.MeshBasicMaterial({ color: l.color })
+                        : new THREE.MeshStandardMaterial({ color: l.color, roughness: 0.4 });
+                    const lens = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 14), lensMat);
+                    lens.position.set(0, l.y, 0.23);
+
+                    const visor = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.17, 0.17, 0.18, 14, 1, true, 0, Math.PI),
+                        housingMat
+                    );
+                    visor.rotation.z = Math.PI / 2;
+                    visor.rotation.y = Math.PI / 2;
+                    visor.position.set(0, l.y + 0.02, 0.3);
+
+                    obsGroup.add(lens, visor);
+                });
+
+                obsGroup.add(foot, pole, border, box);
+                obsGroup.userData = { type: 'high', height: 2.95, halfW: 0.65, halfD: 0.5, scored: false };
+
+            } else {
+                // 4. REALISTISCH VERKEERSBORD (VERBODEN IN TE RIJDEN - HOOG)
+                const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.22 });
+                const redSignMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
+                const whiteSignMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.18, 16), metalMat);
+                base.position.y = 0.09;
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 2.35, 14), metalMat);
+                pole.position.y = 1.2;
+                pole.castShadow = true;
+
+                const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.07, 28), redSignMat);
+                disc.rotation.x = Math.PI / 2;
+                disc.position.set(0, 2.15, 0);
+                disc.castShadow = true;
+
+                const rim = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.035, 10, 28), whiteSignMat);
+                rim.position.set(0, 2.15, 0.035);
+
+                const bar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.22, 0.085), whiteSignMat);
+                bar.position.set(0, 2.15, 0.01);
+
+                const backPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.03, 24), metalMat);
+                backPlate.rotation.x = Math.PI / 2;
+                backPlate.position.set(0, 2.15, -0.03);
+
+                obsGroup.add(base, pole, disc, rim, bar, backPlate);
+                obsGroup.userData = { type: 'high', height: 2.8, halfW: 0.72, halfD: 0.45, scored: false };
+            }
+
+            obsGroup.position.set(LANES[laneIdx], 0, -135);
+            scene.add(obsGroup);
+            obstacles.push(obsGroup);
+        }
+
+        function spawnCoinLine() {
+            const laneIdx = Math.floor(Math.random() * 3);
+            const count = 3 + Math.floor(Math.random() * 3);
+            const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 24);
+            coinGeo.rotateX(Math.PI / 2);
+            const coinMat = new THREE.MeshStandardMaterial({
+                color: 0xfacc15,
+                metalness: 0.85,
+                roughness: 0.18,
+                emissive: 0x854d0e,
+                emissiveIntensity: 0.35
+            });
+
+            for (let i = 0; i < count; i++) {
+                const coin = new THREE.Mesh(coinGeo, coinMat);
+                coin.position.set(LANES[laneIdx], 0.75, -135 - i * 3.2);
+                coin.castShadow = true;
+                scene.add(coin);
+                coins.push(coin);
+            }
+        }
+
+        function spawnCrashParticles(x, y, z) {
+            const colors = [0xff4d4d, 0xffaa00, 0xffffff, 0x38bdf8];
+            for (let i = 0; i < 28; i++) {
+                const p = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.16, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
+                );
+                p.position.set(x, y + 0.6, z);
+                p.userData = {
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: 0.15 + Math.random() * 0.35,
+                    vz: (Math.random() - 0.5) * 0.45,
+                    life: 1.0
+                };
+                scene.add(p);
+                particles.push(p);
+            }
+        }
+
+        function showFloatingScorePopup(pointsGained) {
+            const container = document.getElementById('score-popup-container');
+            if (!container) return;
+
+            const popup = document.createElement('div');
+            popup.textContent = `+${pointsGained}`;
+            popup.className = 'score-popup fixed font-arcade text-3xl sm:text-4xl font-black text-cyan-300 pointer-events-none select-none';
+            const randomOffsetX = (Math.random() - 0.5) * 70;
+            popup.style.left = `calc(50% + ${randomOffsetX}px)`;
+            popup.style.top = '34%';
+
+            container.appendChild(popup);
+            setTimeout(() => {
+                if (popup.parentNode) popup.parentNode.removeChild(popup);
+            }, 1000);
+        }
+
+        // ==========================================
+        // 5. GAME FLOW & CONTROLS
+        // ==========================================
+        function updateUIStats() {
+            document.getElementById('start-highscore').textContent = Math.floor(saveData.highScore);
+            document.getElementById('start-coins').textContent = saveData.coins;
+            highscoreHud.textContent = Math.floor(saveData.highScore);
+            coinsDisplay.textContent = saveData.coins;
+
+            const car = getSelectedCarModel();
+            document.getElementById('hud-multiplier-badge').textContent = `${car.multiplier}x Punten`;
+        }
+
+        function updateAccountStatusUI() {
+            const dot = document.getElementById('account-status-dot');
+            const nameEl = document.getElementById('account-status-name');
+            const syncBadge = document.getElementById('sync-mode-badge');
+            if (saveData.accountUsername) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                nameEl.textContent = saveData.accountUsername;
+                if (syncBadge) {
+                    syncBadge.textContent = isLocalAccountMode ? 'LOKAAL OPGESLAGEN' : 'CLOUD SYNC';
+                }
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                nameEl.textContent = 'Gast (Lokaal)';
+            }
+        }
+
+        function resetEntities() {
+            obstacles.forEach(o => scene.remove(o));
+            coins.forEach(c => scene.remove(c));
+            particles.forEach(p => scene.remove(p));
+            obstacles = [];
+            coins = [];
+            particles = [];
+            document.getElementById('score-popup-container').innerHTML = '';
+        }
+
+        function startGame(duelConfig = null) {
+            activeDuel = duelConfig;
+            resetEntities();
+            score = 0;
+            runCoins = 0;
+            currentLane = 1;
+            targetX = LANES[1];
+            isJumping = false;
+            velocityY = 0;
+            currentSpeed = baseSpeed;
+            spawnTimer = 0;
+            coinSpawnTimer = 0;
+
+            scoreDisplay.textContent = '0';
+
+            const duelBanner = document.getElementById('duel-hud-banner');
+            if (activeDuel) {
+                duelBanner.classList.remove('hidden');
+                document.getElementById('duel-hud-target').textContent = activeDuel.isChallenger
+                    ? `Uitdaging aan ${activeDuel.opponentName}`
+                    : `VS ${activeDuel.opponentName} (Doel: ${activeDuel.targetScore})`;
+            } else {
+                duelBanner.classList.add('hidden');
+            }
+
+            showroomFloor.visible = false;
+            buildRoad(getSelectedTheme());
+            applyTheme(getSelectedTheme());
+            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+            playerCar.position.set(0, 0, 0);
+            playerCar.rotation.set(0, 0, 0);
+
+            camera.position.set(0, 3.6, 7.2);
+            camera.lookAt(0, 1.0, -10);
+
+            startScreen.classList.add('hidden');
+            gameoverScreen.classList.add('hidden');
+            shopModal.classList.add('hidden');
+            document.getElementById('social-modal').classList.add('hidden');
+            hud.classList.remove('hidden');
+
+            updateUIStats();
+            gameState = 'PLAYING';
+        }
+
+        async function triggerGameOver() {
+            gameState = 'GAMEOVER';
+            shakeTime = 18;
+            spawnCrashParticles(playerCar.position.x, playerCar.position.y, playerCar.position.z);
+
+            const finalScore = Math.floor(score);
+            const isNewRecord = finalScore > saveData.highScore;
+            if (isNewRecord) {
+                saveData.highScore = finalScore;
+            }
+
+            const duelResultBox = document.getElementById('duel-result-box');
+            duelResultBox.classList.add('hidden');
+
+            if (activeDuel && saveData.accountUsername) {
+                try {
+                    if (isLocalAccountMode) {
+                        const duels = getLocalDuels();
+                        if (activeDuel.isChallenger) {
+                            const oppProf = allProfilesCache.find(p => p.username === activeDuel.opponentName);
+                            const botScore = Math.max(8, Math.round((oppProf?.highScore || 35) * (0.65 + Math.random() * 0.55)));
+                            const won = finalScore > botScore;
+                            const tie = finalScore === botScore;
+                            duels.push({
+                                id: 'local_' + Date.now(),
+                                challengerName: saveData.accountUsername,
+                                challengerLower: normalizeUsername(saveData.accountUsername),
+                                challengerScore: finalScore,
+                                targetName: activeDuel.opponentName,
+                                targetLower: normalizeUsername(activeDuel.opponentName),
+                                targetScore: botScore,
+                                status: 'COMPLETED',
+                                winnerLower: tie ? 'TIE' : (won ? normalizeUsername(saveData.accountUsername) : normalizeUsername(activeDuel.opponentName)),
+                                createdAt: Date.now()
+                            });
+                            saveLocalDuels(duels);
+                            if (won) {
+                                saveData.duelWins = (saveData.duelWins || 0) + 1;
+                                saveData.coins += 50;
+                                runCoins += 50;
+                                duelResultBox.textContent = `GEWONNEN! Jouw ${finalScore} verslaat ${activeDuel.opponentName} (${botScore})! +50 Bonusmunten!`;
+                            } else if (tie) {
+                                duelResultBox.textContent = `GELIJKSPEL! Beide ${finalScore} punten tegen ${activeDuel.opponentName}!`;
+                            } else {
+                                saveData.duelLosses = (saveData.duelLosses || 0) + 1;
+                                duelResultBox.textContent = `VERLOREN! ${activeDuel.opponentName} haalde ${botScore} punten (jij ${finalScore}).`;
+                            }
+                            duelResultBox.classList.remove('hidden');
+                        }
+                    } else if (db && fbUser) {
+                        if (activeDuel.isChallenger) {
+                            const duelsCol = collection(db, 'artifacts', appId, 'public', 'data', 'duel_challenges');
+                            await addDoc(duelsCol, {
+                                challengerName: saveData.accountUsername,
+                                challengerLower: normalizeUsername(saveData.accountUsername),
+                                challengerScore: finalScore,
+                                targetName: activeDuel.opponentName,
+                                targetLower: normalizeUsername(activeDuel.opponentName),
+                                targetScore: null,
+                                status: 'PENDING',
+                                createdAt: Date.now()
+                            });
+                            duelResultBox.textContent = `1v1 Uitdaging verstuurd naar ${activeDuel.opponentName} met jouw score van ${finalScore}!`;
+                            duelResultBox.classList.remove('hidden');
+                        } else if (activeDuel.duelId) {
+                            const duelRef = doc(db, 'artifacts', appId, 'public', 'data', 'duel_challenges', activeDuel.duelId);
+                            const won = finalScore > activeDuel.targetScore;
+                            const tie = finalScore === activeDuel.targetScore;
+                            await updateDoc(duelRef, {
+                                targetScore: finalScore,
+                                status: 'COMPLETED',
+                                winnerLower: tie ? 'TIE' : (won ? normalizeUsername(saveData.accountUsername) : normalizeUsername(activeDuel.opponentName))
+                            });
+                            if (won) {
+                                saveData.duelWins = (saveData.duelWins || 0) + 1;
+                                saveData.coins += 50;
+                                runCoins += 50;
+                                duelResultBox.textContent = `GEWONNEN! Jouw ${finalScore} verslaat ${activeDuel.opponentName} (${activeDuel.targetScore})! +50 Bonusmunten!`;
+                            } else if (tie) {
+                                duelResultBox.textContent = `GELIJKSPEL! Beide ${finalScore} punten tegen ${activeDuel.opponentName}!`;
+                            } else {
+                                saveData.duelLosses = (saveData.duelLosses || 0) + 1;
+                                duelResultBox.textContent = `VERLOREN! ${activeDuel.opponentName} had ${activeDuel.targetScore} punten (jij ${finalScore}).`;
+                            }
+                            duelResultBox.classList.remove('hidden');
+                        }
+                    }
+                } catch (err) {
+                    console.warn('1v1 opslaan fout:', err);
+                }
+            }
+            activeDuel = null;
+
+            writeSaveData();
+            updateUIStats();
+
+            document.getElementById('gameover-score').textContent = finalScore;
+            document.getElementById('gameover-highscore').textContent = Math.floor(saveData.highScore);
+            document.getElementById('gameover-coins-earned').textContent = `+${runCoins}`;
+
+            const badge = document.getElementById('new-record-badge');
+            if (isNewRecord && finalScore > 0) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+
+            hud.classList.add('hidden');
+            gameoverScreen.classList.remove('hidden');
+        }
+
+        function moveLeft() {
+            if (gameState !== 'PLAYING') return;
+            if (currentLane > 0) {
+                currentLane--;
+                targetX = LANES[currentLane];
+            }
+        }
+
+        function moveRight() {
+            if (gameState !== 'PLAYING') return;
+            if (currentLane < 2) {
+                currentLane++;
+                targetX = LANES[currentLane];
+            }
+        }
+
+        function jump() {
+            if (gameState !== 'PLAYING') return;
+            if (!isJumping) {
+                isJumping = true;
+                velocityY = JUMP_FORCE;
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft();
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight();
+            if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        window.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+            if (gameState !== 'PLAYING') return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx < -30) moveLeft();
+                else if (dx > 30) moveRight();
+            } else if (dy < -30) {
+                jump();
+            }
+        }, { passive: true });
+
+        // ==========================================
+        // 6. GARAGE & SHOP (CARS + WORLDS)
+        // ==========================================
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2200);
+        }
+
+        function openShop(fromScreen) {
+            shopReturnScreen = fromScreen;
+            gameState = 'SHOP';
+            shopMode = 'CARS';
+            startScreen.classList.add('hidden');
+            gameoverScreen.classList.add('hidden');
+            hud.classList.add('hidden');
+            shopModal.classList.remove('hidden');
+
+            shopPreviewIndex = Math.max(0, CAR_MODELS.findIndex(c => c.id === saveData.selectedCar));
+            shopWorldIndex = Math.max(0, THEMES.findIndex(t => t.id === saveData.selectedTheme));
+
+            setShopMode('CARS');
+        }
+
+        function setShopMode(mode) {
+            shopMode = mode;
+            resetEntities();
+
+            const tabCars = document.getElementById('tab-cars');
+            const tabWorlds = document.getElementById('tab-worlds');
+            const swatchesEl = document.getElementById('shop-color-swatches');
+
+            if (mode === 'CARS') {
+                tabCars.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase bg-slate-900 text-white cursor-pointer transition';
+                tabWorlds.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase text-slate-700 hover:bg-slate-200 cursor-pointer transition';
+                swatchesEl.classList.remove('hidden');
+
+                roadGroup.visible = false;
+                showroomFloor.visible = true;
+                scene.background = new THREE.Color(0xf4b6e0);
+                scene.fog = new THREE.FogExp2(0xf7d6ec, 0.014);
+
+                camera.position.set(0, 2.3, 5.4);
+                camera.lookAt(0, 0.7, 0);
+            } else {
+                tabWorlds.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase bg-slate-900 text-white cursor-pointer transition';
+                tabCars.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase text-slate-700 hover:bg-slate-200 cursor-pointer transition';
+                swatchesEl.classList.add('hidden');
+
+                showroomFloor.visible = false;
+                const previewTheme = THEMES[shopWorldIndex];
+                buildRoad(previewTheme);
+                applyTheme(previewTheme);
+
+                buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+                playerCar.position.set(0, 0, 0);
+                playerCar.rotation.set(0, 0, 0);
+
+                camera.position.set(0, 3.6, 7.2);
+                camera.lookAt(0, 1.0, -10);
+            }
+
+            renderShopUI();
+        }
+
+        function closeShop() {
+            shopModal.classList.add('hidden');
+            showroomFloor.visible = false;
+            const activeTheme = getSelectedTheme();
+            buildRoad(activeTheme);
+            applyTheme(activeTheme);
+            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+            playerCar.position.set(0, 0, 0);
+            playerCar.rotation.set(0, 0, 0);
+            camera.position.set(0, 3.6, 7.2);
+            camera.lookAt(0, 1.0, -10);
+
+            updateUIStats();
+            if (shopReturnScreen === 'GAMEOVER') {
+                gameState = 'GAMEOVER';
+                gameoverScreen.classList.remove('hidden');
+            } else {
+                gameState = 'START';
+                startScreen.classList.remove('hidden');
+            }
+        }
+
+        function renderShopUI() {
+            document.getElementById('shop-coins').textContent = saveData.coins;
+            const actionBtn = document.getElementById('btn-car-action');
+            const stripEl = document.getElementById('shop-cars-strip');
+            stripEl.innerHTML = '';
+
+            if (shopMode === 'CARS') {
+                const previewCar = CAR_MODELS[shopPreviewIndex];
+                const isCarUnlocked = saveData.unlockedCars.includes(previewCar.id);
+                const isCarSelected = saveData.selectedCar === previewCar.id;
+
+                document.getElementById('shop-car-title').textContent = `${previewCar.name.toUpperCase()} (${previewCar.multiplier}X PUNTEN)`;
+                document.getElementById('shop-car-subtitle').textContent = previewCar.desc;
+
+                buildCarMesh(previewCar.id, getSelectedPaint().hexNum);
+                playerCar.position.set(0, 0, 0);
+
+                if (isCarSelected) actionBtn.textContent = 'Geselecteerd';
+                else if (isCarUnlocked) actionBtn.textContent = 'Selecteer Auto';
+                else actionBtn.textContent = `Koop voor €${previewCar.price}`;
+
+                const swatchesEl = document.getElementById('shop-color-swatches');
+                swatchesEl.innerHTML = '';
+                PAINT_COLORS.forEach(color => {
+                    const unlocked = saveData.unlockedColors.includes(color.id);
+                    const active = saveData.selectedColor === color.id;
+                    const btn = document.createElement('button');
+                    btn.className = `swatch-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-slate-900 flex items-center justify-center text-[10px] font-black cursor-pointer ${active ? 'swatch-active' : ''}`;
+                    btn.style.backgroundColor = color.hex;
+                    btn.title = unlocked ? color.name : `${color.name} (€${color.price})`;
+                    if (!unlocked) {
+                        btn.innerHTML = `<span class="bg-slate-900/80 text-white px-1 rounded text-[9px]">€${color.price}</span>`;
+                    }
+                    btn.onclick = () => {
+                        if (unlocked) {
+                            saveData.selectedColor = color.id;
+                            writeSaveData();
+                            renderShopUI();
+                        } else if (saveData.coins >= color.price) {
+                            saveData.coins -= color.price;
+                            saveData.unlockedColors.push(color.id);
+                            saveData.selectedColor = color.id;
+                            writeSaveData();
+                            showToast(`Kleur ${color.name} vrijgespeeld!`);
+                            renderShopUI();
+                        } else {
+                            showToast(`Niet genoeg munten (€${color.price} nodig)`);
+                        }
+                    };
+                    swatchesEl.appendChild(btn);
+                });
+
+                CAR_MODELS.forEach((car, idx) => {
+                    const unlocked = saveData.unlockedCars.includes(car.id);
+                    const selected = idx === shopPreviewIndex;
+                    const card = document.createElement('button');
+                    card.className = `flex-shrink-0 bg-white/95 border-2 border-slate-800 rounded-2xl px-3.5 py-2 text-left cursor-pointer transition ${unlocked ? 'car-thumb-unlocked' : 'car-thumb-locked'} ${selected ? 'car-thumb-selected' : ''}`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-arcade text-xs font-black text-slate-900">${car.badge}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 font-arcade text-[10px] font-black">${car.multiplier}x</span>
+                            <span class="text-[11px] font-bold ${unlocked ? 'text-emerald-600' : 'text-amber-600'}">${unlocked ? 'Vrij' : '€' + car.price}</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-800 mt-0.5">${car.name}</div>
+                    `;
+                    card.onclick = () => {
+                        shopPreviewIndex = idx;
+                        renderShopUI();
+                    };
+                    stripEl.appendChild(card);
+                });
+            } else {
+                const previewTheme = THEMES[shopWorldIndex];
+                const isUnlocked = saveData.unlockedThemes.includes(previewTheme.id);
+                const isSelected = saveData.selectedTheme === previewTheme.id;
+
+                document.getElementById('shop-car-title').textContent = previewTheme.name.toUpperCase();
+                document.getElementById('shop-car-subtitle').textContent = previewTheme.desc;
+
+                buildRoad(previewTheme);
+                applyTheme(previewTheme);
+
+                if (isSelected) actionBtn.textContent = 'Actieve Wereld';
+                else if (isUnlocked) actionBtn.textContent = 'Kies Wereld';
+                else actionBtn.textContent = `Koop voor €${previewTheme.price}`;
+
+                THEMES.forEach((theme, idx) => {
+                    const unlocked = saveData.unlockedThemes.includes(theme.id);
+                    const selected = idx === shopWorldIndex;
+                    const card = document.createElement('button');
+                    card.className = `flex-shrink-0 bg-white/95 border-2 border-slate-800 rounded-2xl px-3.5 py-2 text-left cursor-pointer transition ${unlocked ? 'car-thumb-unlocked' : 'car-thumb-locked'} ${selected ? 'car-thumb-selected' : ''}`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="font-arcade text-xs font-black text-slate-900">${theme.badge}</span>
+                            <span class="text-[11px] font-bold ${unlocked ? 'text-emerald-600' : 'text-amber-600'}">${unlocked ? 'Vrij' : '€' + theme.price}</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-800 mt-0.5">${theme.name}</div>
+                    `;
+                    card.onclick = () => {
+                        shopWorldIndex = idx;
+                        renderShopUI();
+                    };
+                    stripEl.appendChild(card);
+                });
+            }
+        }
+
+        document.getElementById('tab-cars').onclick = () => setShopMode('CARS');
+        document.getElementById('tab-worlds').onclick = () => setShopMode('WORLDS');
+
+        document.getElementById('btn-prev-car').onclick = () => {
+            if (shopMode === 'CARS') shopPreviewIndex = (shopPreviewIndex - 1 + CAR_MODELS.length) % CAR_MODELS.length;
+            else shopWorldIndex = (shopWorldIndex - 1 + THEMES.length) % THEMES.length;
+            renderShopUI();
+        };
+        document.getElementById('btn-next-car').onclick = () => {
+            if (shopMode === 'CARS') shopPreviewIndex = (shopPreviewIndex + 1) % CAR_MODELS.length;
+            else shopWorldIndex = (shopWorldIndex + 1) % THEMES.length;
+            renderShopUI();
+        };
+        document.getElementById('btn-car-action').onclick = () => {
+            if (shopMode === 'CARS') {
+                const car = CAR_MODELS[shopPreviewIndex];
+                if (saveData.unlockedCars.includes(car.id)) {
+                    saveData.selectedCar = car.id;
+                    writeSaveData();
+                    showToast(`${car.name} (${car.multiplier}x punten) geselecteerd!`);
+                    renderShopUI();
+                } else if (saveData.coins >= car.price) {
+                    saveData.coins -= car.price;
+                    saveData.unlockedCars.push(car.id);
+                    saveData.selectedCar = car.id;
+                    writeSaveData();
+                    showToast(`${car.name} gekocht!`);
+                    renderShopUI();
+                } else {
+                    showToast(`Je hebt €${car.price} munten nodig!`);
+                }
+            } else {
+                const theme = THEMES[shopWorldIndex];
+                if (saveData.unlockedThemes.includes(theme.id)) {
+                    saveData.selectedTheme = theme.id;
+                    writeSaveData();
+                    showToast(`${theme.name} ingesteld!`);
+                    renderShopUI();
+                } else if (saveData.coins >= theme.price) {
+                    saveData.coins -= theme.price;
+                    saveData.unlockedThemes.push(theme.id);
+                    saveData.selectedTheme = theme.id;
+                    writeSaveData();
+                    showToast(`${theme.name} vrijgespeeld!`);
+                    renderShopUI();
+                } else {
+                    showToast(`Je hebt €${theme.price} munten nodig!`);
+                }
+            }
+        };
+
+        // ==========================================
+        // 7. SOCIAL, ACCOUNTS, PROFILES & 1v1 DUELS
+        // ==========================================
+        function openSocialModal() {
+            const modal = document.getElementById('social-modal');
+            modal.classList.remove('hidden');
+            document.getElementById('auth-feedback').textContent = '';
+
+            if (!saveData.accountUsername) {
+                document.getElementById('social-auth-view').classList.remove('hidden');
+                document.getElementById('social-dashboard-view').classList.add('hidden');
+            } else {
+                document.getElementById('social-auth-view').classList.add('hidden');
+                document.getElementById('social-dashboard-view').classList.remove('hidden');
+                setSocialTab('FRIENDS');
+                renderSocialDashboard();
+            }
+        }
+
+        function setSocialTab(tab) {
+            ['panel-friends', 'panel-search', 'panel-duels', 'panel-profile'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            ['social-tab-friends', 'social-tab-search', 'social-tab-duels'].forEach(id => {
+                document.getElementById(id).className = 'py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer';
+            });
+
+            if (tab === 'FRIENDS') {
+                document.getElementById('panel-friends').classList.remove('hidden');
+                document.getElementById('social-tab-friends').className = 'py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer';
+            } else if (tab === 'SEARCH') {
+                document.getElementById('panel-search').classList.remove('hidden');
+                document.getElementById('social-tab-search').className = 'py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer';
+                renderSearchResults();
+            } else if (tab === 'DUELS') {
+                document.getElementById('panel-duels').classList.remove('hidden');
+                document.getElementById('social-tab-duels').className = 'py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer';
+            } else if (tab === 'PROFILE') {
+                document.getElementById('panel-profile').classList.remove('hidden');
+            }
+        }
+
+        async function handleAuth(isRegister) {
+            const feedback = document.getElementById('auth-feedback');
+            const rawName = document.getElementById('auth-username-input').value.trim();
+            const pin = document.getElementById('auth-pin-input').value.trim();
+            const unameKey = normalizeUsername(rawName);
+
+            if (unameKey.length < 3) {
+                feedback.textContent = 'Gebruikersnaam moet minimaal 3 letters/cijfers zijn.';
+                return;
+            }
+            if (pin.length < 4) {
+                feedback.textContent = 'Kies een pincode/wachtwoord van minimaal 4 tekens.';
+                return;
+            }
+
+            if (!db && !isLocalAccountMode) {
+                await initFirebase();
+            }
+
+            if (isLocalAccountMode || !db || !fbUser) {
+                const list = getLocalProfiles();
+                const existingIdx = list.findIndex(p => p.usernameLower === unameKey);
+
+                if (isRegister) {
+                    if (existingIdx >= 0) {
+                        feedback.textContent = 'Deze gebruikersnaam bestaat al! Kies een andere of log in.';
+                        return;
+                    }
+                    saveData.accountUsername = rawName;
+                    const newProf = {
+                        username: rawName,
+                        usernameLower: unameKey,
+                        pinCode: pin,
+                        highScore: Math.floor(saveData.highScore),
+                        coins: saveData.coins,
+                        unlockedCars: saveData.unlockedCars,
+                        unlockedColors: saveData.unlockedColors,
+                        unlockedThemes: saveData.unlockedThemes,
+                        selectedCar: saveData.selectedCar,
+                        selectedColor: saveData.selectedColor,
+                        selectedTheme: saveData.selectedTheme,
+                        duelWins: 0,
+                        duelLosses: 0,
+                        friends: ['maxracer', 'lunadrift'],
+                        incomingRequests: [],
+                        lastSeen: Date.now()
+                    };
+                    list.push(newProf);
+                    saveLocalProfiles(list);
+                    writeSaveData(false);
+                    updateUIStats();
+                    updateAccountStatusUI();
+                    showToast(`Welkom ${rawName}! Account aangemaakt.`);
+                    openSocialModal();
+                    return;
+                } else {
+                    if (existingIdx < 0) {
+                        feedback.textContent = 'Account niet gevonden. Klik op "Account Maken".';
+                        return;
+                    }
+                    const data = list[existingIdx];
+                    if (data.pinCode !== pin) {
+                        feedback.textContent = 'Verkeerde pincode / wachtwoord!';
+                        return;
+                    }
+                    saveData.accountUsername = data.username;
+                    syncFromLocal(data.username);
+                    showToast(`Ingelogd als ${data.username}!`);
+                    openSocialModal();
+                    return;
+                }
+            }
+
+            feedback.textContent = 'Bezig met verbinden...';
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
+                const snap = await getDoc(profileRef);
+
+                if (isRegister) {
+                    if (snap.exists()) {
+                        feedback.textContent = 'Deze gebruikersnaam bestaat al! Kies een andere of log in.';
+                        return;
+                    }
+                    saveData.accountUsername = rawName;
+                    await setDoc(profileRef, {
+                        username: rawName,
+                        usernameLower: unameKey,
+                        pinCode: pin,
+                        highScore: Math.floor(saveData.highScore),
+                        coins: saveData.coins,
+                        unlockedCars: saveData.unlockedCars,
+                        unlockedColors: saveData.unlockedColors,
+                        unlockedThemes: saveData.unlockedThemes,
+                        selectedCar: saveData.selectedCar,
+                        selectedColor: saveData.selectedColor,
+                        selectedTheme: saveData.selectedTheme,
+                        duelWins: 0,
+                        duelLosses: 0,
+                        friends: [],
+                        incomingRequests: [],
+                        lastSeen: Date.now()
+                    });
+                    writeSaveData(false);
+                    updateAccountStatusUI();
+                    showToast(`Welkom ${rawName}! Account aangemaakt.`);
+                    openSocialModal();
+                } else {
+                    if (!snap.exists()) {
+                        feedback.textContent = 'Account niet gevonden. Klik op "Account Maken".';
+                        return;
+                    }
+                    const data = snap.data();
+                    if (data.pinCode !== pin) {
+                        feedback.textContent = 'Verkeerde pincode / wachtwoord!';
+                        return;
+                    }
+                    saveData.accountUsername = data.username;
+                    await syncFromCloud(data.username);
+                    showToast(`Ingelogd als ${data.username}!`);
+                    openSocialModal();
+                }
+            } catch (err) {
+                console.warn(err);
+                feedback.textContent = 'Er ging iets mis. Probeer het opnieuw.';
+            }
+        }
+
+        function getMyProfileDoc() {
+            if (!saveData.accountUsername) return null;
+            const myKey = normalizeUsername(saveData.accountUsername);
+            return allProfilesCache.find(p => p.usernameLower === myKey) || null;
+        }
+
+        function updateSocialNotifBadge() {
+            const badge = document.getElementById('social-notif-badge');
+            const myProf = getMyProfileDoc();
+            if (!myProf) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const reqCount = (myProf.incomingRequests || []).length;
+            const myKey = normalizeUsername(saveData.accountUsername);
+            const pendingDuels = allDuelsCache.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
+            const total = reqCount + pendingDuels;
+            if (total > 0) {
+                badge.textContent = total;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderSocialDashboard() {
+            if (!saveData.accountUsername) return;
+            const myKey = normalizeUsername(saveData.accountUsername);
+            const myProf = getMyProfileDoc();
+
+            document.getElementById('my-username-display').textContent = saveData.accountUsername;
+            document.getElementById('my-avatar-letter').textContent = saveData.accountUsername.charAt(0).toUpperCase();
+            document.getElementById('my-duel-stats').textContent = `${saveData.duelWins || 0}W - ${saveData.duelLosses || 0}L`;
+
+            const reqSection = document.getElementById('friend-requests-section');
+            const reqList = document.getElementById('friend-requests-list');
+            reqList.innerHTML = '';
+            const reqs = myProf?.incomingRequests || [];
+            if (reqs.length > 0) {
+                reqSection.classList.remove('hidden');
+                reqs.forEach(senderKey => {
+                    const senderProf = allProfilesCache.find(p => p.usernameLower === senderKey);
+                    const senderName = senderProf ? senderProf.username : senderKey;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between bg-amber-500/10 border border-amber-400/30 rounded-xl px-3.5 py-2.5';
+                    row.innerHTML = `
+                        <span class="font-bold text-sm text-amber-200">${senderName}</span>
+                        <button class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-arcade text-xs font-black cursor-pointer">Accepteren</button>
+                    `;
+                    row.querySelector('button').onclick = () => acceptFriendRequest(senderKey);
+                    reqList.appendChild(row);
+                });
+            } else {
+                reqSection.classList.add('hidden');
+            }
+
+            const friendsList = document.getElementById('friends-list');
+            friendsList.innerHTML = '';
+            const friendKeys = myProf?.friends || [];
+            document.getElementById('friends-count').textContent = friendKeys.length;
+
+            if (friendKeys.length === 0) {
+                friendsList.innerHTML = `<div class="text-xs text-slate-400 bg-slate-800/50 rounded-xl p-4 text-center">Je hebt nog geen vrienden toegevoegd. Ga naar <strong>Zoeken</strong> om klasgenoten te vinden!</div>`;
+            } else {
+                friendKeys.forEach(fKey => {
+                    const fProf = allProfilesCache.find(p => p.usernameLower === fKey);
+                    if (!fProf) return;
+                    const carObj = CAR_MODELS.find(c => c.id === fProf.selectedCar) || CAR_MODELS[0];
+                    const card = document.createElement('div');
+                    card.className = 'flex items-center justify-between bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3 transition';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 cursor-pointer flex-1">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center font-arcade font-bold text-cyan-300">
+                                ${fProf.username.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-white">${fProf.username}</div>
+                                <div class="text-[11px] text-slate-400">Record: <span class="text-cyan-400 font-bold">${fProf.highScore || 0}</span> • ${carObj.name}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button class="btn-view-prof px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white cursor-pointer">Profiel</button>
+                            <button class="btn-1v1 px-2.5 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 font-arcade text-xs font-bold text-white cursor-pointer">1v1</button>
+                        </div>
+                    `;
+                    card.querySelector('.btn-view-prof').onclick = () => openFriendProfile(fProf);
+                    card.querySelector('.btn-1v1').onclick = () => {
+                        startGame({ isChallenger: true, opponentName: fProf.username });
+                    };
+                    friendsList.appendChild(card);
+                });
+            }
+
+            const duelsList = document.getElementById('duels-list');
+            duelsList.innerHTML = '';
+            const myDuels = allDuelsCache
+                .filter(d => d.challengerLower === myKey || d.targetLower === myKey)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            document.getElementById('duels-count').textContent = myDuels.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
+
+            if (myDuels.length === 0) {
+                duelsList.innerHTML = `<div class="text-xs text-slate-400 bg-slate-800/50 rounded-xl p-4 text-center">Nog geen 1v1 duels gespeeld. Daag een vriend uit vanuit je vriendenlijst!</div>`;
+            } else {
+                myDuels.slice(0, 15).forEach(duel => {
+                    const isTarget = duel.targetLower === myKey;
+                    const item = document.createElement('div');
+                    item.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2';
+
+                    if (duel.status === 'PENDING' && isTarget) {
+                        item.innerHTML = `
+                            <div>
+                                <div class="text-xs font-bold text-fuchsia-300">${duel.challengerName} daagt je uit!</div>
+                                <div class="text-[11px] text-slate-400">Te verslaan score: <span class="text-white font-bold">${duel.challengerScore}</span></div>
+                            </div>
+                            <button class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-xs font-black text-white uppercase cursor-pointer">
+                                Race Nu!
+                            </button>
+                        `;
+                        item.querySelector('button').onclick = () => {
+                            startGame({
+                                isChallenger: false,
+                                duelId: duel.id,
+                                opponentName: duel.challengerName,
+                                targetScore: duel.challengerScore
+                            });
+                        };
+                    } else if (duel.status === 'PENDING') {
+                        item.innerHTML = `
+                            <div>
+                                <div class="text-xs font-bold text-slate-200">Wachten op ${duel.targetName}...</div>
+                                <div class="text-[11px] text-slate-400">Jouw gezette score: <span class="text-cyan-400 font-bold">${duel.challengerScore}</span></div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-bold">In afwachting</span>
+                        `;
+                    } else {
+                        const iWon = duel.winnerLower === myKey;
+                        const isTie = duel.winnerLower === 'TIE';
+                        const oppName = isTarget ? duel.challengerName : duel.targetName;
+                        const mySc = isTarget ? duel.targetScore : duel.challengerScore;
+                        const oppSc = isTarget ? duel.challengerScore : duel.targetScore;
+                        item.innerHTML = `
+                            <div>
+                                <div class="text-xs font-bold text-white">VS ${oppName}</div>
+                                <div class="text-[11px] text-slate-400">Jij: <span class="text-white font-bold">${mySc}</span> — ${oppName}: <span class="text-white font-bold">${oppSc}</span></div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg font-arcade text-xs font-black ${isTie ? 'bg-slate-700 text-slate-200' : iWon ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                                ${isTie ? 'GELIJK' : iWon ? 'GEWONNEN' : 'VERLOREN'}
+                            </span>
+                        `;
+                    }
+                    duelsList.appendChild(item);
+                });
+            }
+        }
+
+        function renderSearchResults() {
+            const query = normalizeUsername(document.getElementById('search-player-input').value);
+            const listEl = document.getElementById('search-results-list');
+            listEl.innerHTML = '';
+            const myKey = normalizeUsername(saveData.accountUsername);
+            const myProf = getMyProfileDoc();
+            const myFriends = myProf?.friends || [];
+
+            const matches = allProfilesCache
+                .filter(p => p.usernameLower !== myKey && (!query || p.usernameLower.includes(query)))
+                .slice(0, 12);
+
+            if (matches.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Geen andere spelers gevonden. Vraag je klasgenoten om ook een account te maken!</div>`;
+                return;
+            }
+
+            matches.forEach(p => {
+                const isAlreadyFriend = myFriends.includes(p.usernameLower);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-2xl px-4 py-2.5';
+                row.innerHTML = `
+                    <div>
+                        <div class="font-bold text-sm text-white">${p.username}</div>
+                        <div class="text-[11px] text-slate-400">Highscore: <span class="text-cyan-400 font-bold">${p.highScore || 0}</span></div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button class="btn-p px-2.5 py-1.5 rounded-xl bg-slate-700 text-xs font-bold text-white cursor-pointer">Profiel</button>
+                        ${isAlreadyFriend
+                            ? `<span class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">Vriend</span>`
+                            : `<button class="btn-add px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-arcade text-xs font-bold text-white cursor-pointer">+ Vriend</button>`
+                        }
+                    </div>
+                `;
+                row.querySelector('.btn-p').onclick = () => openFriendProfile(p);
+                const addBtn = row.querySelector('.btn-add');
+                if (addBtn) {
+                    addBtn.onclick = () => sendFriendRequest(p.usernameLower, p.username);
+                }
+                listEl.appendChild(row);
+            });
+        }
+
+        async function sendFriendRequest(targetKey, targetDisplayName) {
+            if (!saveData.accountUsername) return;
+            const myKey = normalizeUsername(saveData.accountUsername);
+            if (isLocalAccountMode || !db || !fbUser) {
+                const list = getLocalProfiles();
+                const me = list.find(p => p.usernameLower === myKey);
+                if (me) {
+                    me.friends = Array.from(new Set([...(me.friends || []), targetKey]));
+                    saveLocalProfiles(list);
+                    renderSocialDashboard();
+                    renderSearchResults();
+                }
+                showToast(`${targetDisplayName} toegevoegd als vriend!`);
+                return;
+            }
+            try {
+                const targetRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
+                const snap = await getDoc(targetRef);
+                if (!snap.exists()) return;
+                const data = snap.data();
+                const reqs = Array.isArray(data.incomingRequests) ? [...data.incomingRequests] : [];
+                if (!reqs.includes(myKey)) {
+                    reqs.push(myKey);
+                    await updateDoc(targetRef, { incomingRequests: reqs });
+                }
+                showToast(`Vriendschapsverzoek verstuurd naar ${targetDisplayName}!`);
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+
+        async function acceptFriendRequest(senderKey) {
+            if (!saveData.accountUsername) return;
+            const myKey = normalizeUsername(saveData.accountUsername);
+            if (isLocalAccountMode || !db || !fbUser) {
+                const list = getLocalProfiles();
+                const me = list.find(p => p.usernameLower === myKey);
+                if (me) {
+                    me.friends = Array.from(new Set([...(me.friends || []), senderKey]));
+                    me.incomingRequests = (me.incomingRequests || []).filter(k => k !== senderKey);
+                    saveLocalProfiles(list);
+                    renderSocialDashboard();
+                }
+                showToast('Vriend toegevoegd!');
+                return;
+            }
+            try {
+                const myRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myKey);
+                const senderRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', senderKey);
+                const [mySnap, senderSnap] = await Promise.all([getDoc(myRef), getDoc(senderRef)]);
+                if (mySnap.exists()) {
+                    const mData = mySnap.data();
+                    const newFriends = Array.from(new Set([...(mData.friends || []), senderKey]));
+                    const newReqs = (mData.incomingRequests || []).filter(k => k !== senderKey);
+                    await updateDoc(myRef, { friends: newFriends, incomingRequests: newReqs });
+                }
+                if (senderSnap.exists()) {
+                    const sData = senderSnap.data();
+                    const sFriends = Array.from(new Set([...(sData.friends || []), myKey]));
+                    await updateDoc(senderRef, { friends: sFriends });
+                }
+                showToast('Vriend toegevoegd!');
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+
+        function openFriendProfile(profile) {
+            selectedFriendProfile = profile;
+            const carObj = CAR_MODELS.find(c => c.id === profile.selectedCar) || CAR_MODELS[0];
+            const paintObj = PAINT_COLORS.find(c => c.id === profile.selectedColor) || PAINT_COLORS[0];
+
+            document.getElementById('prof-avatar').textContent = profile.username.charAt(0).toUpperCase();
+            document.getElementById('prof-username').textContent = profile.username;
+            document.getElementById('prof-duels').textContent = `${profile.duelWins || 0}W - ${profile.duelLosses || 0}L`;
+            document.getElementById('prof-highscore').textContent = profile.highScore || 0;
+            document.getElementById('prof-cars-count').textContent = `${(profile.unlockedCars || ['supercar_gt']).length}/${CAR_MODELS.length}`;
+            document.getElementById('prof-coins').textContent = profile.coins || 0;
+            document.getElementById('prof-current-car').textContent = carObj.name;
+            document.getElementById('prof-car-mult').textContent = `${carObj.multiplier}x`;
+            document.getElementById('prof-car-color').style.backgroundColor = paintObj.hex;
+
+            setSocialTab('PROFILE');
+        }
+
+        // Event Listeners voor Social & Buttons
+        document.getElementById('btn-open-social-start').onclick = openSocialModal;
+        document.getElementById('btn-open-social-gameover').onclick = openSocialModal;
+        document.getElementById('btn-close-social').onclick = () => document.getElementById('social-modal').classList.add('hidden');
+        document.getElementById('btn-auth-login').onclick = () => handleAuth(false);
+        document.getElementById('btn-auth-register').onclick = () => handleAuth(true);
+        document.getElementById('btn-auth-logout').onclick = () => {
+            saveData.accountUsername = null;
+            writeSaveData(false);
+            updateAccountStatusUI();
+            openSocialModal();
+        };
+
+        document.getElementById('social-tab-friends').onclick = () => { setSocialTab('FRIENDS'); renderSocialDashboard(); };
+        document.getElementById('social-tab-search').onclick = () => setSocialTab('SEARCH');
+        document.getElementById('social-tab-duels').onclick = () => { setSocialTab('DUELS'); renderSocialDashboard(); };
+        document.getElementById('btn-search-player').onclick = renderSearchResults;
+        document.getElementById('search-player-input').oninput = renderSearchResults;
+        document.getElementById('btn-back-to-friends').onclick = () => setSocialTab('FRIENDS');
+        document.getElementById('btn-challenge-profile-friend').onclick = () => {
+            if (selectedFriendProfile) {
+                startGame({ isChallenger: true, opponentName: selectedFriendProfile.username });
+            }
+        };
+
+        document.getElementById('btn-start').onclick = () => startGame(null);
+        document.getElementById('btn-restart').onclick = () => startGame(null);
+        document.getElementById('btn-open-shop-start').onclick = () => openShop('START');
+        document.getElementById('btn-open-shop-gameover').onclick = () => openShop('GAMEOVER');
+        document.getElementById('btn-close-shop').onclick = closeShop;
+
+        // ==========================================
+        // 8. MAIN ANIMATION LOOP
+        // ==========================================
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (policeBeacons.length === 2) {
+                const flash = Math.floor(Date.now() / 180) % 2 === 0;
+                policeBeacons[0].visible = flash;
+                policeBeacons[1].visible = !flash;
+            }
+
+            if (gameState === 'SHOP') {
+                if (shopMode === 'CARS') {
+                    if (playerCar) playerCar.rotation.y += 0.012;
+                } else {
+                    roadSegments.forEach(seg => {
+                        seg.position.z += 0.25;
+                        if (seg.position.z > 20) seg.position.z -= 224;
+                    });
+                    carWheels.forEach(w => { w.rotation.x -= 0.25; });
+                }
+                renderer.render(scene, camera);
+                return;
+            }
+
+            if (gameState === 'START') {
+                const t = Date.now() * 0.001;
+                camera.position.x = Math.sin(t * 0.6) * 1.4;
+                camera.lookAt(0, 1.0, -10);
+                renderer.render(scene, camera);
+                return;
+            }
+
+            if (gameState === 'PLAYING') {
+                currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00012);
+                speedDisplay.textContent = Math.round(80 + currentSpeed * 160);
+
+                roadSegments.forEach(seg => {
+                    seg.position.z += currentSpeed;
+                    if (seg.position.z > 20) seg.position.z -= 224;
+                });
+
+                const dx = targetX - playerCar.position.x;
+                playerCar.position.x += dx * 0.16;
+                playerCar.rotation.z = -dx * 0.14;
+                playerCar.rotation.y = -dx * 0.08;
+
+                if (isJumping) {
+                    playerCar.position.y += velocityY;
+                    velocityY -= GRAVITY;
+                    if (playerCar.position.y <= 0) {
+                        playerCar.position.y = 0;
+                        isJumping = false;
+                        velocityY = 0;
+                    }
+                }
+
+                carWheels.forEach(w => { w.rotation.x -= currentSpeed * 0.9; });
+
+                spawnTimer -= currentSpeed;
+                if (spawnTimer <= 0) {
+                    spawnObstacle();
+                    spawnTimer = 26 + Math.random() * 18;
+                }
+
+                const activeMultiplier = getSelectedCarModel().multiplier || 1;
+
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const obs = obstacles[i];
+                    obs.position.z += currentSpeed;
+
+                    const hitX = Math.abs(playerCar.position.x - obs.position.x) < (obs.userData.halfW + 0.65);
+                    const hitZ = Math.abs(playerCar.position.z - obs.position.z) < (obs.userData.halfD + 1.45);
+                    const hitY = playerCar.position.y < obs.userData.height;
+
+                    if (hitX && hitZ && hitY) {
+                        triggerGameOver();
+                        break;
+                    }
+
+                    if (!obs.userData.scored && obs.position.z > 2.2) {
+                        obs.userData.scored = true;
+                        score += activeMultiplier;
+                        scoreDisplay.textContent = Math.floor(score);
+                        showFloatingScorePopup(activeMultiplier);
+                    }
+
+                    if (obs.position.z > 15) {
+                        scene.remove(obs);
+                        obstacles.splice(i, 1);
+                    }
+                }
+
+                coinSpawnTimer -= currentSpeed;
+                if (coinSpawnTimer <= 0) {
+                    spawnCoinLine();
+                    coinSpawnTimer = 38 + Math.random() * 22;
+                }
+
+                for (let i = coins.length - 1; i >= 0; i--) {
+                    const coin = coins[i];
+                    coin.position.z += currentSpeed;
+                    coin.rotation.y += 0.06;
+
+                    const distX = Math.abs(playerCar.position.x - coin.position.x);
+                    const distZ = Math.abs(playerCar.position.z - coin.position.z);
+                    const distY = Math.abs((playerCar.position.y + 0.6) - coin.position.y);
+
+                    if (distX < 1.25 && distZ < 1.6 && distY < 1.3) {
+                        saveData.coins += 1;
+                        runCoins += 1;
+                        coinsDisplay.textContent = saveData.coins;
+                        coinHudBox.classList.remove('coin-pop');
+                        void coinHudBox.offsetWidth;
+                        coinHudBox.classList.add('coin-pop');
+
+                        scene.remove(coin);
+                        coins.splice(i, 1);
+                        continue;
+                    }
+
+                    if (coin.position.z > 15) {
+                        scene.remove(coin);
+                        coins.splice(i, 1);
+                    }
+                }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.position.x += p.userData.vx;
+                p.position.y += p.userData.vy;
+                p.position.z += p.userData.vz;
+                p.userData.vy -= 0.015;
+                p.rotation.x += 0.1;
+                p.rotation.y += 0.1;
+                p.userData.life -= 0.025;
+                if (p.userData.life <= 0) {
+                    scene.remove(p);
+                    particles.splice(i, 1);
+                }
+            }
+
+            if (shakeTime > 0) {
+                shakeTime--;
+                camera.position.x = (Math.random() - 0.5) * 0.45;
+                camera.position.y = 3.6 + (Math.random() - 0.5) * 0.45;
+            } else if (gameState === 'GAMEOVER') {
+                camera.position.set(0, 3.6, 7.2);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Start de game op
+        loadSaveData();
+        updateUIStats();
+        updateAccountStatusUI();
+        initThree();
+        initFirebase();
+        animate();
+    </script>
+</body>
+</html>
