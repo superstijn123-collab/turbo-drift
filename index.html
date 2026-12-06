@@ -6,6 +6,7 @@
     <title>Turbo Drift 3D - Endless Runner</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -171,9 +172,14 @@
         </div>
 
         <div class="flex flex-col items-end gap-2">
-            <div id="coin-hud-box" class="bg-slate-900/75 backdrop-blur-md border border-yellow-400/40 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-lg">
-                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-yellow-100 flex items-center justify-center text-slate-900 font-black text-xs shadow">€</div>
-                <span id="coins-display" class="font-arcade text-xl sm:text-2xl font-bold text-yellow-300">0</span>
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="btn-toggle-sound" aria-label="Geluid aan of uit" class="bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-slate-600/60 rounded-2xl w-10 h-10 flex items-center justify-center text-base shadow-lg cursor-pointer transition">
+                    &#128266;
+                </button>
+                <div id="coin-hud-box" class="bg-slate-900/75 backdrop-blur-md border border-yellow-400/40 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-lg">
+                    <div class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 border-2 border-yellow-100 flex items-center justify-center text-slate-900 font-black text-xs shadow">€</div>
+                    <span id="coins-display" class="font-arcade text-xl sm:text-2xl font-bold text-yellow-300">0</span>
+                </div>
             </div>
             <div class="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 rounded-xl px-3 py-1 text-xs text-slate-300 font-semibold">
                 Snelheid: <span id="speed-display" class="text-emerald-400 font-arcade">100</span> km/u
@@ -266,8 +272,8 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Geheime Creator Code</label>
-                    <input id="creator-pin-input" type="password" placeholder="Typ je maker-code..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400">
-                    <p class="text-[11px] text-slate-400 mt-1.5">Standaard maker-code: <span class="text-amber-300 font-mono font-bold">TURBO2026</span> (je kunt hem hierna wijzigen)</p>
+                    <input id="creator-pin-input" type="password" placeholder="Typ jouw geheime maker-code..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400">
+                    <p class="text-[11px] text-slate-400 mt-1.5">Alleen de maker kent de ingestelde code. Zodra je hem wijzigt geldt hij direct voor iedereen!</p>
                 </div>
                 <button id="btn-unlock-creator" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 font-arcade text-sm font-black text-slate-950 uppercase tracking-wider cursor-pointer shadow-lg">
                     Ontgrendel Maker Panel
@@ -793,12 +799,87 @@
 
         let activeGlobalEvent = null;
         let isCreatorUnlocked = false;
+        let cloudCreatorPin = null;
         const CREATOR_PIN_KEY = 'turbo_drift_creator_pin_v1';
         const LOCAL_EVENT_KEY = 'turbo_drift_local_event_v1';
 
-        function getCreatorPin() {
+        function getEffectiveCreatorPin() {
+            if (cloudCreatorPin) return cloudCreatorPin;
             return localStorage.getItem(CREATOR_PIN_KEY) || 'TURBO2026';
         }
+
+        // ==========================================
+        // ARCADE GELUIDSEFFECTEN (TONE.JS SYNTH)
+        // ==========================================
+        let soundEnabled = true;
+        let audioInitialized = false;
+        let sfxSynth = null;
+        let coinSynth = null;
+        let noiseSynth = null;
+
+        async function ensureAudioReady() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                if (!audioInitialized) {
+                    sfxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.15 }
+                    }).toDestination();
+                    sfxSynth.volume.value = -10;
+
+                    coinSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.15, sustain: 0, release: 0.12 }
+                    }).toDestination();
+                    coinSynth.volume.value = -8;
+
+                    noiseSynth = new Tone.NoiseSynth({
+                        noise: { type: 'brown' },
+                        envelope: { attack: 0.01, decay: 0.35, sustain: 0, release: 0.2 }
+                    }).toDestination();
+                    noiseSynth.volume.value = -6;
+
+                    audioInitialized = true;
+                }
+            } catch (e) {}
+        }
+
+        function playSound(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            ensureAudioReady().then(() => {
+                if (!audioInitialized) return;
+                const now = Tone.now();
+                if (type === 'steer') {
+                    sfxSynth.triggerAttackRelease('C4', '32n', now);
+                } else if (type === 'jump') {
+                    sfxSynth.triggerAttackRelease(['C4', 'G4'], '16n', now);
+                } else if (type === 'drop') {
+                    sfxSynth.triggerAttackRelease('G3', '16n', now);
+                } else if (type === 'coin') {
+                    coinSynth.triggerAttackRelease('B5', '32n', now);
+                    coinSynth.triggerAttackRelease('E6', '16n', now + 0.055);
+                } else if (type === 'score') {
+                    sfxSynth.triggerAttackRelease('G5', '32n', now);
+                } else if (type === 'crash') {
+                    noiseSynth.triggerAttackRelease('8n', now);
+                    sfxSynth.triggerAttackRelease(['C2', 'F#2'], '4n', now);
+                } else if (type === 'gift') {
+                    sfxSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '16n', now);
+                }
+            });
+        }
+
+        document.getElementById('btn-toggle-sound').onclick = () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-toggle-sound').innerHTML = soundEnabled ? '&#128266;' : '&#128263;';
+            if (soundEnabled) {
+                ensureAudioReady();
+                playSound('coin');
+            }
+        };
 
         let shopMode = 'CARS';
         let shopPreviewIndex = 0;
@@ -966,7 +1047,11 @@
             const eventDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_events', 'active_event');
             onSnapshot(eventDocRef, (snap) => {
                 if (snap.exists()) {
-                    applyGlobalEventState(snap.data());
+                    const data = snap.data();
+                    if (data.creatorPin) {
+                        cloudCreatorPin = data.creatorPin;
+                    }
+                    applyGlobalEventState(data);
                 } else {
                     applyGlobalEventState(null);
                 }
@@ -1008,6 +1093,7 @@
                     saveData.coins += giftAmount;
                     writeSaveData();
                     updateUIStats();
+                    playSound('gift');
                     claimBtn.classList.add('hidden');
                     showToast(`Je hebt +${giftAmount} event-munten geclaimd!`);
                 };
@@ -1222,7 +1308,7 @@
         }
 
         // ==========================================
-        // 2. THREE.JS SCENE & GAME VARIABLES
+        // 3. THREE.JS SCENE, ROAD & CAR BUILDERS
         // ==========================================
         let scene, camera, renderer;
         let playerCar;
@@ -1265,9 +1351,6 @@
         const speedDisplay = document.getElementById('speed-display');
         const coinHudBox = document.getElementById('coin-hud-box');
 
-        // ==========================================
-        // 3. INITIALIZATION & ROUNDED 3D WORLD/CARS
-        // ==========================================
         function initThree() {
             const container = document.getElementById('game-container');
 
@@ -1330,6 +1413,7 @@
         }
 
         function applyTheme(theme) {
+            if (!scene) return;
             scene.background = new THREE.Color(theme.sky);
             scene.fog = new THREE.FogExp2(theme.fog, 0.011);
         }
@@ -1395,6 +1479,7 @@
         }
 
         function buildRoad(theme = getSelectedTheme()) {
+            if (!scene) return;
             if (roadGroup) scene.remove(roadGroup);
             roadGroup = new THREE.Group();
             roadSegments = [];
@@ -1497,6 +1582,7 @@
         }
 
         function buildCarMesh(modelId, colorHex) {
+            if (!scene) return;
             if (playerCar) scene.remove(playerCar);
             playerCar = new THREE.Group();
             carWheels = [];
@@ -1819,14 +1905,125 @@
         }
 
         // ==========================================
-        // 4. REALISTIC OBSTACLES, COINS & FLOATING SCORE
+        // 4. REALISTIC OBSTACLES, ONCOMING TRAFFIC & COINS
         // ==========================================
+        function createOncomingTrafficVehicle() {
+            const trafficGroup = new THREE.Group();
+            const vehicleColors = [0xef4444, 0x3b82f6, 0xfacc15, 0x10b981, 0xa855f7, 0xf97316, 0xf8fafc, 0x06b6d4];
+            const bodyColor = vehicleColors[Math.floor(Math.random() * vehicleColors.length)];
+            const paintMat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.6, roughness: 0.25 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.1 });
+            const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            const taillightMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
+
+            const variant = Math.random();
+            let height = 1.25;
+            let halfD = 1.75;
+            let extraSpeed = 0.22 + Math.random() * 0.14;
+
+            if (variant < 0.45) {
+                // Sportieve tegenligger (sedan / coupé)
+                const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.55, 3.6), paintMat);
+                chassis.position.y = 0.52;
+                chassis.castShadow = true;
+
+                const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.48, 1.85), glassMat);
+                cabin.position.set(0, 0.98, -0.1);
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.08, 1.65), paintMat);
+                roof.position.set(0, 1.23, -0.1);
+
+                const bumperFront = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.22, 0.2), darkMat);
+                bumperFront.position.set(0, 0.34, 1.82);
+
+                [-0.6, 0.6].forEach(lx => {
+                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.1), headlightMat);
+                    hl.position.set(lx, 0.58, 1.81);
+                    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.1), taillightMat);
+                    tl.position.set(lx, 0.6, -1.81);
+                    trafficGroup.add(hl, tl);
+                });
+
+                trafficGroup.add(chassis, cabin, roof, bumperFront);
+                height = 1.25;
+                halfD = 1.8;
+            } else if (variant < 0.78) {
+                // Snelle SUV / Pick-up tegenligger
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.72, 3.9), paintMat);
+                body.position.y = 0.65;
+                body.castShadow = true;
+
+                const topCabin = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.58, 2.55), glassMat);
+                topCabin.position.set(0, 1.26, -0.25);
+                const roof = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.1, 2.45), paintMat);
+                roof.position.set(0, 1.56, -0.25);
+
+                const grille = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.42, 0.12), darkMat);
+                grille.position.set(0, 0.66, 1.96);
+
+                [-0.68, 0.68].forEach(lx => {
+                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.1), headlightMat);
+                    hl.position.set(lx, 0.74, 1.96);
+                    trafficGroup.add(hl);
+                });
+
+                trafficGroup.add(body, topCabin, roof, grille);
+                height = 1.62;
+                halfD = 1.95;
+            } else {
+                // Grote bestelbus / vrachtwagen (hoog, dus sturen om te ontwijken!)
+                const cargo = new THREE.Mesh(new THREE.BoxGeometry(1.98, 1.75, 4.4), paintMat);
+                cargo.position.y = 1.25;
+                cargo.castShadow = true;
+
+                const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.65, 0.12), glassMat);
+                windshield.position.set(0, 1.52, 2.21);
+
+                const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.3, 0.22), darkMat);
+                bumper.position.set(0, 0.42, 2.22);
+
+                [-0.72, 0.72].forEach(lx => {
+                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.1), headlightMat);
+                    hl.position.set(lx, 0.72, 2.22);
+                    trafficGroup.add(hl);
+                });
+
+                trafficGroup.add(cargo, windshield, bumper);
+                height = 2.15;
+                halfD = 2.2;
+                extraSpeed = 0.18;
+            }
+
+            // 4 wielen toevoegen aan de tegenligger
+            const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 16);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const wheelPositions = [[-0.92, 0.36, 1.15], [0.92, 0.36, 1.15], [-0.92, 0.36, -1.15], [0.92, 0.36, -1.15]];
+            wheelPositions.forEach(([wx, wy, wz]) => {
+                const w = new THREE.Mesh(wheelGeo, darkMat);
+                w.position.set(wx, wy, wz);
+                trafficGroup.add(w);
+            });
+
+            trafficGroup.userData = {
+                type: 'traffic',
+                height: height,
+                halfW: 0.88,
+                halfD: halfD,
+                extraSpeed: extraSpeed,
+                scored: false
+            };
+            return trafficGroup;
+        }
+
         function spawnObstacle() {
             const laneIdx = Math.floor(Math.random() * 3);
             const r = Math.random();
-            const obsGroup = new THREE.Group();
+            let obsGroup = new THREE.Group();
 
-            if (r < 0.26) {
+            if (r < 0.36) {
+                // Andere auto die de tegenovergestelde richting op rijdt!
+                obsGroup = createOncomingTrafficVehicle();
+            } else if (r < 0.56) {
                 const coneOrangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 });
                 const coneWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0.15 });
                 const rubberBaseMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
@@ -1852,9 +2049,9 @@
                     obsGroup.add(cone);
                 });
 
-                obsGroup.userData = { type: 'low', height: 0.88, halfW: 0.95, halfD: 0.4, scored: false };
+                obsGroup.userData = { type: 'low', height: 0.88, halfW: 0.95, halfD: 0.4, extraSpeed: 0, scored: false };
 
-            } else if (r < 0.52) {
+            } else if (r < 0.74) {
                 const barkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.92 });
                 const darkBarkMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.95 });
                 const woodEndMat = new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: 0.7 });
@@ -1889,9 +2086,9 @@
                 branch.rotation.set(0.35, 0, -0.45);
                 obsGroup.add(branch);
 
-                obsGroup.userData = { type: 'low', height: 0.86, halfW: 1.05, halfD: 0.45, scored: false };
+                obsGroup.userData = { type: 'low', height: 0.86, halfW: 1.05, halfD: 0.45, extraSpeed: 0, scored: false };
 
-            } else if (r < 0.76) {
+            } else if (r < 0.88) {
                 const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 });
                 const housingMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.4, roughness: 0.5 });
 
@@ -1935,7 +2132,7 @@
                 });
 
                 obsGroup.add(foot, pole, border, box);
-                obsGroup.userData = { type: 'high', height: 2.95, halfW: 0.65, halfD: 0.5, scored: false };
+                obsGroup.userData = { type: 'high', height: 2.95, halfW: 0.65, halfD: 0.5, extraSpeed: 0, scored: false };
 
             } else {
                 const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.22 });
@@ -1964,7 +2161,7 @@
                 backPlate.position.set(0, 2.15, -0.03);
 
                 obsGroup.add(base, pole, disc, rim, bar, backPlate);
-                obsGroup.userData = { type: 'high', height: 2.8, halfW: 0.72, halfD: 0.45, scored: false };
+                obsGroup.userData = { type: 'high', height: 2.8, halfW: 0.72, halfD: 0.45, extraSpeed: 0, scored: false };
             }
 
             obsGroup.position.set(LANES[laneIdx], 0, -135);
@@ -2070,6 +2267,7 @@
         }
 
         function startGame(duelConfig = null) {
+            ensureAudioReady();
             activeDuel = duelConfig;
             resetEntities();
             score = 0;
@@ -2117,6 +2315,7 @@
         async function triggerGameOver() {
             gameState = 'GAMEOVER';
             shakeTime = 18;
+            playSound('crash');
             spawnCrashParticles(playerCar.position.x, playerCar.position.y, playerCar.position.z);
 
             const finalScore = Math.floor(score);
@@ -2250,6 +2449,7 @@
             if (!isJumping) {
                 isJumping = true;
                 velocityY = JUMP_FORCE;
+                playSound('jump');
             }
         }
 
@@ -2257,6 +2457,7 @@
             if (gameState !== 'PLAYING') return;
             if (isJumping && playerCar.position.y > 0) {
                 velocityY = -0.52;
+                playSound('drop');
             }
         }
 
@@ -3047,7 +3248,7 @@
 
         document.getElementById('btn-unlock-creator').onclick = () => {
             const entered = document.getElementById('creator-pin-input').value.trim();
-            if (entered === getCreatorPin()) {
+            if (entered === getEffectiveCreatorPin()) {
                 isCreatorUnlocked = true;
                 document.getElementById('creator-lock-view').classList.add('hidden');
                 document.getElementById('creator-controls-view').classList.remove('hidden');
@@ -3129,26 +3330,30 @@
                     showToast('Kon muntjes niet versturen.');
                 }
             } else {
-                const list = getLocalProfiles();
-                const p = list.find(x => x.usernameLower === targetKey);
-                if (!p) {
-                    showToast('Speler niet gevonden!');
-                    return;
-                }
-                p.coins = (p.coins || 0) + amount;
-                saveLocalProfiles(list);
-                showToast(`+${amount} muntjes gegeven aan ${p.username}!`);
+                showToast('Alleen beschikbaar met actieve online verbinding.');
             }
         };
 
-        document.getElementById('btn-change-creator-pin').onclick = () => {
+        document.getElementById('btn-change-creator-pin').onclick = async () => {
             const newPin = document.getElementById('new-creator-pin-input').value.trim();
             if (newPin.length < 4) {
                 showToast('Kies een code van minimaal 4 tekens.');
                 return;
             }
+            cloudCreatorPin = newPin;
             localStorage.setItem(CREATOR_PIN_KEY, newPin);
             document.getElementById('new-creator-pin-input').value = '';
+
+            if (!isLocalAccountMode && db && fbUser) {
+                try {
+                    const eventDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_events', 'active_event');
+                    await setDoc(eventDocRef, { creatorPin: newPin }, { merge: true });
+                    showToast('Nieuwe maker-code opgeslagen voor alle spelers!');
+                    return;
+                } catch (e) {
+                    console.warn('Creator pin opslaan fout:', e);
+                }
+            }
             showToast('Nieuwe maker-code opgeslagen!');
         };
 
@@ -3280,7 +3485,8 @@
 
                 for (let i = obstacles.length - 1; i >= 0; i--) {
                     const obs = obstacles[i];
-                    obs.position.z += currentSpeed;
+                    const obsMoveSpeed = currentSpeed + (obs.userData.extraSpeed || 0);
+                    obs.position.z += obsMoveSpeed;
 
                     const hitX = Math.abs(playerCar.position.x - obs.position.x) < (obs.userData.halfW + 0.65);
                     const hitZ = Math.abs(playerCar.position.z - obs.position.z) < (obs.userData.halfD + 1.45);
@@ -3296,6 +3502,7 @@
                         score += activeMultiplier;
                         scoreDisplay.textContent = Math.floor(score);
                         showFloatingScorePopup(activeMultiplier);
+                        playSound('score');
                     }
 
                     if (obs.position.z > 15) {
@@ -3323,6 +3530,7 @@
                         saveData.coins += 1;
                         runCoins += 1;
                         coinsDisplay.textContent = saveData.coins;
+                        playSound('coin');
                         coinHudBox.classList.remove('coin-pop');
                         void coinHudBox.offsetWidth;
                         coinHudBox.classList.add('coin-pop');
