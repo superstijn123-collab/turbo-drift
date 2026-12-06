@@ -161,16 +161,28 @@
 
     <!-- Top HUD tijdens Turbo Hole -->
     <div id="hole-hud" class="hidden absolute top-11 left-0 right-0 z-10 p-3 sm:p-5 flex justify-between items-start pointer-events-none">
-        <div class="bg-slate-900/80 backdrop-blur-md border border-emerald-400/40 rounded-2xl px-4 py-2.5 shadow-lg">
-            <div class="text-[11px] text-emerald-300 uppercase tracking-wider font-bold">Grootte</div>
-            <div id="hole-size-display" class="font-arcade text-2xl sm:text-3xl font-black text-white">1.0</div>
+        <div class="bg-slate-900/80 backdrop-blur-md border border-emerald-400/40 rounded-2xl px-4 py-2.5 shadow-lg max-w-[240px] sm:max-w-[280px]">
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] text-emerald-300 uppercase tracking-wider font-bold">Grootte</span>
+                <span id="hole-world-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-arcade font-bold text-emerald-200">Wereld 1</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+                <div id="hole-size-display" class="font-arcade text-2xl sm:text-3xl font-black text-white">1.0</div>
+                <span id="hole-goal-display" class="font-arcade text-xs font-bold text-amber-300">/ 20.0</span>
+            </div>
             <div id="hole-can-eat-label" class="text-[11px] text-slate-300 mt-0.5">Eetbaar: Pionnen &amp; Brandkranen</div>
+            <div id="hole-active-buffs" class="flex flex-wrap gap-1.5 mt-1.5"></div>
         </div>
 
-        <div class="bg-slate-900/80 backdrop-blur-md border border-cyan-400/40 rounded-2xl px-4 py-2 text-center shadow-lg">
-            <div class="text-[10px] font-arcade uppercase tracking-widest text-cyan-300">TURBO HOLE</div>
-            <div id="hole-timer-display" class="font-arcade text-xl sm:text-2xl font-black text-white">02:00</div>
-            <div id="hole-online-count" class="text-[10px] text-emerald-300 font-semibold">10 Bots + Online</div>
+        <div class="flex flex-col items-center gap-2">
+            <div class="bg-slate-900/80 backdrop-blur-md border border-cyan-400/40 rounded-2xl px-4 py-2 text-center shadow-lg">
+                <div class="text-[10px] font-arcade uppercase tracking-widest text-cyan-300">TURBO HOLE • LIVE</div>
+                <div id="hole-online-count" class="font-arcade text-lg sm:text-xl font-black text-emerald-300 mt-0.5">11 Online</div>
+                <div id="hole-next-powerup-label" class="text-[10px] text-amber-300 font-semibold">Power-up over 10s</div>
+            </div>
+            <button id="btn-hole-world2" class="hidden pointer-events-auto px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-fuchsia-600 border-2 border-yellow-200 font-arcade text-xs sm:text-sm font-black text-slate-950 uppercase cursor-pointer shadow-xl animate-bounce">
+                &#127757; Naar Mega-Stad (Wereld 2)!
+            </button>
         </div>
 
         <div class="flex flex-col items-end gap-2">
@@ -181,6 +193,34 @@
             <button id="btn-exit-hole-mode" class="pointer-events-auto px-3.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 border border-rose-400/50 font-arcade text-xs font-bold text-white uppercase cursor-pointer shadow">
                 Stoppen
             </button>
+        </div>
+    </div>
+
+    <!-- Overwinnings-Overlay bij Level 100 in de Mega-Stad -->
+    <div id="hole-win-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div class="max-w-md w-full bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+            <div class="text-5xl mb-2">&#127942;</div>
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-300 font-arcade text-xs font-black uppercase tracking-widest mb-2">
+                MEGA-STAD VOLTOOID
+            </div>
+            <h2 class="font-arcade text-3xl sm:text-4xl font-black bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 bg-clip-text text-transparent mb-2">
+                JE HEBT GEWONNEN!
+            </h2>
+            <p class="text-slate-300 text-sm mb-5">
+                Je hebt <strong class="text-white">Level 100</strong> bereikt en de hele Mega-Stad opgeslokt!
+            </p>
+            <div class="bg-slate-800/90 border border-yellow-400/40 rounded-2xl p-4 mb-6 flex items-center justify-between px-6">
+                <span class="text-sm font-bold text-slate-200">Overwinningsbeloning:</span>
+                <span class="font-arcade text-2xl font-black text-yellow-400">+150 &#8364;</span>
+            </div>
+            <div class="flex flex-col gap-2.5">
+                <button id="btn-hole-win-replay" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade text-sm sm:text-base font-black text-white uppercase cursor-pointer">
+                    Nog Een Keer Spelen
+                </button>
+                <button id="btn-hole-win-home" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-arcade text-xs sm:text-sm font-bold text-slate-200 uppercase cursor-pointer transition">
+                    Terug naar Home Screen
+                </button>
+            </div>
         </div>
     </div>
 
@@ -237,15 +277,15 @@
                     </div>
                 </button>
 
-                <!-- Rechthoek 2: Turbo Hole (Coming Soon) -->
-                <button id="btn-play-hole-mode" class="group relative overflow-hidden rounded-3xl bg-slate-800/80 border-2 border-slate-700 p-5 sm:p-6 text-left cursor-not-allowed shadow-2xl flex flex-col justify-between min-h-[155px] opacity-80">
+                <!-- Rechthoek 2: Turbo Hole -->
+                <button id="btn-play-hole-mode" class="btn-arcade group relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 border-2 border-emerald-300/70 p-5 sm:p-6 text-left cursor-pointer shadow-2xl flex flex-col justify-between min-h-[155px]">
                     <div class="flex items-center justify-between w-full">
-                        <span id="hole-mode-badge" class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-arcade text-[10px] font-black uppercase tracking-wider">&#9203; COMING SOON</span>
-                        <span id="hole-mode-icon" class="text-3xl grayscale opacity-75">&#128371;</span>
+                        <span id="hole-mode-badge" class="px-2.5 py-1 rounded-xl bg-slate-950/40 text-emerald-200 font-arcade text-[10px] font-black uppercase tracking-wider">MODE 2 • LIVE ARENA</span>
+                        <span id="hole-mode-icon" class="text-3xl">&#128371;</span>
                     </div>
                     <div class="mt-4">
-                        <div id="hole-mode-title" class="font-arcade text-2xl sm:text-3xl font-black text-slate-300 tracking-wide">TURBO HOLE</div>
-                        <p id="hole-mode-btn-label" class="text-xs sm:text-sm text-amber-200/80 font-semibold mt-1">Coming Soon • Binnenkort beschikbaar!</p>
+                        <div id="hole-mode-title" class="font-arcade text-2xl sm:text-3xl font-black text-white tracking-wide">TURBO HOLE</div>
+                        <p id="hole-mode-btn-label" class="text-xs sm:text-sm text-emerald-100 font-medium mt-1">Rijd door de stad en slok pionnen, auto's &amp; wolkenkrabbers op!</p>
                     </div>
                 </button>
             </div>
@@ -518,7 +558,7 @@
                                 </div>
                                 <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
                                     <div class="text-[10px] text-slate-400 uppercase">Auto's</div>
-                                    <div id="prof-cars-count" class="font-arcade text-base font-black text-amber-400">1/9</div>
+                                    <div id="prof-cars-count" class="font-arcade text-base font-black text-amber-400">1/19</div>
                                 </div>
                                 <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
                                     <div class="text-[10px] text-slate-400 uppercase">Munten</div>
@@ -609,7 +649,7 @@
         import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 0. TONE.JS ARCADE SOUND ENGINE
+        // 1. SOUND EFFECTS ENGINE (TONE.JS)
         // ==========================================
         let soundEnabled = true;
         let audioInitialized = false;
@@ -617,67 +657,61 @@
         let noiseSynth = null;
 
         async function ensureAudioReady() {
-            if (!soundEnabled || typeof Tone === 'undefined') return;
+            if (!soundEnabled) return;
             try {
-                if (!audioInitialized) {
+                if (!audioInitialized && typeof Tone !== 'undefined') {
                     await Tone.start();
                     sfxSynth = new Tone.PolySynth(Tone.Synth, {
                         oscillator: { type: 'triangle' },
-                        envelope: { attack: 0.008, decay: 0.14, sustain: 0.05, release: 0.18 }
+                        envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.2 }
                     }).toDestination();
                     sfxSynth.volume.value = -8;
 
                     noiseSynth = new Tone.NoiseSynth({
                         noise: { type: 'brown' },
-                        envelope: { attack: 0.01, decay: 0.35, sustain: 0, release: 0.2 }
+                        envelope: { attack: 0.01, decay: 0.28, sustain: 0, release: 0.15 }
                     }).toDestination();
                     noiseSynth.volume.value = -6;
                     audioInitialized = true;
-                } else if (Tone.context.state !== 'running') {
-                    await Tone.start();
                 }
             } catch (e) {}
         }
 
         function playSound(type) {
-            if (!soundEnabled || typeof Tone === 'undefined') return;
-            ensureAudioReady().then(() => {
-                if (!sfxSynth) return;
-                const now = Tone.now();
-                try {
-                    if (type === 'jump') {
-                        sfxSynth.triggerAttackRelease(['C4', 'G4'], '16n', now);
-                    } else if (type === 'drop') {
-                        sfxSynth.triggerAttackRelease(['G3', 'C3'], '16n', now);
-                    } else if (type === 'coin') {
-                        sfxSynth.triggerAttackRelease('B5', '32n', now);
-                        sfxSynth.triggerAttackRelease('E6', '16n', now + 0.05);
-                    } else if (type === 'score') {
-                        sfxSynth.triggerAttackRelease('G5', '32n', now);
-                    } else if (type === 'gift') {
-                        sfxSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '16n', now);
-                    } else if (type === 'crash') {
-                        if (noiseSynth) noiseSynth.triggerAttackRelease('8n', now);
-                        sfxSynth.triggerAttackRelease(['C2', 'F#2'], '8n', now);
-                    }
-                } catch (e) {}
-            });
+            if (!soundEnabled) return;
+            ensureAudioReady();
+            if (!sfxSynth) return;
+            const now = Tone.now();
+            try {
+                if (type === 'jump') {
+                    sfxSynth.triggerAttackRelease(['C4', 'G4'], '16n', now);
+                } else if (type === 'drop') {
+                    sfxSynth.triggerAttackRelease('G3', '16n', now);
+                } else if (type === 'coin') {
+                    sfxSynth.triggerAttackRelease('B5', '32n', now);
+                    sfxSynth.triggerAttackRelease('E6', '16n', now + 0.045);
+                } else if (type === 'score') {
+                    sfxSynth.triggerAttackRelease('A4', '32n', now);
+                } else if (type === 'gift') {
+                    sfxSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+                } else if (type === 'crash') {
+                    if (noiseSynth) noiseSynth.triggerAttackRelease('8n', now);
+                    sfxSynth.triggerAttackRelease(['C2', 'F#2'], '8n', now);
+                }
+            } catch (e) {}
         }
 
         document.getElementById('btn-toggle-sound').onclick = () => {
             soundEnabled = !soundEnabled;
             const btn = document.getElementById('btn-toggle-sound');
             btn.innerHTML = soundEnabled ? '&#128266; Geluid Aan' : '&#128263; Geluid Uit';
-            if (soundEnabled) {
-                ensureAudioReady();
-                playSound('coin');
-            }
+            if (soundEnabled) ensureAudioReady();
         };
 
         // ==========================================
-        // 1. GAME DATA, MULTIPLIERS & CLOUD STATE
+        // 2. GAME DATA, MULTIPLIERS & CLOUD STATE
         // ==========================================
-        const STORAGE_KEY = 'turbo_drift_3d_save_v5';
+        const STORAGE_KEY = 'turbo_drift_3d_save_v7';
 
         const CAR_MODELS = [
             { id: 'supercar_gt', name: 'Supercar GT', desc: 'Aerodynamische supercar met carbon splitter', badge: 'GT', price: 0, multiplier: 1 },
@@ -688,7 +722,17 @@
             { id: 'police_cruiser', name: 'Police Interceptor', desc: 'Snelle onderscheppingswagen met zwaailicht', badge: 'POL', price: 320, multiplier: 4 },
             { id: 'rally_buggy', name: 'Rally Buggy', desc: 'Off-road buggy met rolkooi en daklampen', badge: 'RLY', price: 400, multiplier: 5 },
             { id: 'f1_racer', name: 'Formula Pro', desc: 'Open-wheel racewagen met halo & vleugels', badge: 'F1', price: 500, multiplier: 5 },
-            { id: 'monster_truck', name: 'Monster Truck', desc: 'Enorme 4x4 monstertruck met vering', badge: '4X4', price: 620, multiplier: 6 }
+            { id: 'monster_truck', name: 'Monster Truck', desc: 'Enorme 4x4 monstertruck met vering', badge: '4X4', price: 620, multiplier: 6 },
+            { id: 'drift_coupe', name: 'Neon Drift Coupe', desc: 'Brede driftwagen met dubbele uitlaat & neon', badge: 'DRF', price: 750, multiplier: 6 },
+            { id: 'pickup_raptor', name: 'Turbo Pickup 4x4', desc: 'Stoere off-road pickup met bullbar & rolbeugel', badge: 'PCK', price: 900, multiplier: 7 },
+            { id: 'ambulance_pro', name: 'Turbo Ambulance', desc: 'Razendsnelle reddingswagen met zwaailichten', badge: 'AMB', price: 1050, multiplier: 7 },
+            { id: 'fire_engine', name: 'Brandweer Turbo', desc: 'Zware brandweertruck met ladder & sirene', badge: 'BRW', price: 1250, multiplier: 8 },
+            { id: 'cyber_truck', name: 'Cyber Wedge Truck', desc: 'Futuristische gepantserde pick-up met LED-balk', badge: 'CYB', price: 1500, multiplier: 8 },
+            { id: 'lux_limo', name: 'VIP Limousine', desc: 'Extra lange luxe limousine met panoramadak', badge: 'VIP', price: 1800, multiplier: 9 },
+            { id: 'le_mans_proto', name: 'Le Mans Prototype', desc: 'Endurance racewagen met haaienvin & aero', badge: 'LMP', price: 2200, multiplier: 9 },
+            { id: 'jet_dragster', name: 'Jet Dragster', desc: 'Straalmotor-dragster met achtervleugel & vlammen', badge: 'JET', price: 2700, multiplier: 10 },
+            { id: 'turbo_tank', name: 'Turbo Battle Tank', desc: 'Onverwoestbare rupsband-tank met geschutskoepel', badge: 'TNK', price: 3300, multiplier: 11 },
+            { id: 'ufo_hovercar', name: 'UFO Hovercar', desc: 'Buitenaardse zwevende schotel met plasmaring', badge: 'UFO', price: 4000, multiplier: 12 }
         ];
 
         const PAINT_COLORS = [
@@ -712,9 +756,9 @@
         ];
 
         const EVENT_THEMES = {
-            gold_party: { id: 'gold_party', sky: 0xfde047, fog: 0xfef08a, ground: 0xb45309, road: 0x18181b, line: 0xfacc15, accent: 0xf59e0b, curbA: 0xfef08a, curbB: 0xd97706, treeType: 'neon' },
-            galaxy_void: { id: 'galaxy_void', sky: 0x1e1b4b, fog: 0x312e81, ground: 0x090d16, road: 0x0f172a, line: 0xe879f9, accent: 0x8b5cf6, curbA: 0x38bdf8, curbB: 0xc084fc, treeType: 'neon' },
-            lava_inferno: { id: 'lava_inferno', sky: 0x7f1d1d, fog: 0x991b1b, ground: 0x450a0a, road: 0x1c1917, line: 0xf97316, accent: 0xef4444, curbA: 0xfacc15, curbB: 0xdc2626, treeType: 'cactus' }
+            gold_party: { sky: 0xfef08a, fog: 0xfde047, ground: 0xd97706, road: 0x18181b, line: 0xfacc15, accent: 0xf59e0b, curbA: 0xfacc15, curbB: 0xffffff, treeType: 'neon' },
+            galaxy_void: { sky: 0x1e1b4b, fog: 0x311042, ground: 0x090d16, road: 0x1e1b4b, line: 0xe879f9, accent: 0xa855f7, curbA: 0xc084fc, curbB: 0x38bdf8, treeType: 'neon' },
+            lava_inferno: { sky: 0x7f1d1d, fog: 0x991b1b, ground: 0x450a0a, road: 0x1c1917, line: 0xf97316, accent: 0xef4444, curbA: 0xf97316, curbB: 0xfacc15, treeType: 'cactus' }
         };
 
         let saveData = {
@@ -726,7 +770,6 @@
             selectedCar: 'supercar_gt',
             selectedColor: 'red',
             selectedTheme: 'forest_drive',
-            unlockedHoleMode: false,
             accountUsername: null,
             duelWins: 0,
             duelLosses: 0,
@@ -737,16 +780,9 @@
         let shopPreviewIndex = 0;
         let shopWorldIndex = 0;
 
-        // Live Event & Creator State (centraal in Firestore opgeslagen)
-        const DEFAULT_CREATOR_CODE = 'TURBO2026';
-        let serverCreatorCode = DEFAULT_CREATOR_CODE;
+        let serverCreatorCode = 'TURBO2026';
         let creatorUnlocked = false;
-        let liveEventState = {
-            announcement: '',
-            eventBg: 'normal',
-            giftId: '',
-            giftAmount: 0
-        };
+        let liveEventState = { announcement: '', eventBg: 'normal', giftId: '', giftAmount: 0 };
 
         const HARDCODED_FIREBASE_CONFIG = {
             apiKey: "AIzaSyCCcvCqnGSrGxrwoIpP0equzZXK9ofTW5I",
@@ -768,23 +804,6 @@
         let activeDuel = null;
         let selectedFriendProfile = null;
 
-        const LOCAL_PROFILES_KEY = 'turbo_drift_local_profiles_v2';
-        const LOCAL_DUELS_KEY = 'turbo_drift_local_duels_v2';
-
-        function getLocalProfiles() {
-            try { return JSON.parse(localStorage.getItem(LOCAL_PROFILES_KEY) || '[]'); } catch (e) { return []; }
-        }
-        function saveLocalProfiles(list) {
-            try { localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(list)); } catch (e) {}
-            allProfilesCache = list;
-        }
-        function getLocalDuels() {
-            try { return JSON.parse(localStorage.getItem(LOCAL_DUELS_KEY) || '[]'); } catch (e) { return []; }
-        }
-        function saveLocalDuels(list) {
-            try { localStorage.setItem(LOCAL_DUELS_KEY, JSON.stringify(list)); } catch (e) {}
-            allDuelsCache = list;
-        }
         function normalizeUsername(name) {
             return (name || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
         }
@@ -811,10 +830,7 @@
                 }
                 updateAccountStatusUI();
             } catch (err) {
-                console.warn('Cloud niet beschikbaar:', err);
                 isLocalAccountMode = true;
-                allProfilesCache = getLocalProfiles();
-                allDuelsCache = getLocalDuels();
                 updateAccountStatusUI();
             }
         }
@@ -822,36 +838,25 @@
         function startRealtimeListeners() {
             if (!db || !fbUser) return;
 
-            const eventDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current');
-            onSnapshot(eventDocRef, (snap) => {
-                if (snap.exists()) {
-                    const d = snap.data();
-                    if (d.creatorCode) serverCreatorCode = d.creatorCode;
-                    applyLiveEventState(d);
-                }
-            }, (err) => console.warn('Event listener:', err));
-
             const profilesCol = collection(db, 'artifacts', appId, 'public', 'data', 'player_profiles');
             onSnapshot(profilesCol, (snap) => {
                 allProfilesCache = [];
                 snap.forEach(d => allProfilesCache.push({ id: d.id, ...d.data() }));
-
                 if (saveData.accountUsername) {
                     const myProf = getMyProfileDoc();
-                    if (myProf && typeof myProf.bonusCoins === 'number' && myProf.bonusCoins > 0) {
-                        const add = myProf.bonusCoins;
-                        saveData.coins += add;
+                    if (myProf && myProf.bonusCoins && myProf.bonusCoins > 0) {
+                        const bonus = myProf.bonusCoins;
+                        saveData.coins += bonus;
                         writeSaveData(false);
                         updateUIStats();
                         playSound('gift');
-                        showToast(`De maker heeft je +${add} muntjes cadeau gegeven!`);
+                        showToast(`Je hebt +${bonus} muntjes gekregen van de Maker!`);
                         updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myProf.usernameLower), { bonusCoins: 0 }).catch(() => {});
                     }
                 }
-
                 if (!document.getElementById('social-modal').classList.contains('hidden')) renderSocialDashboard();
                 updateSocialNotifBadge();
-            }, (err) => console.warn('Profielen listener:', err));
+            }, () => {});
 
             const duelsCol = collection(db, 'artifacts', appId, 'public', 'data', 'duel_challenges');
             onSnapshot(duelsCol, (snap) => {
@@ -859,39 +864,51 @@
                 snap.forEach(d => allDuelsCache.push({ id: d.id, ...d.data() }));
                 if (!document.getElementById('social-modal').classList.contains('hidden')) renderSocialDashboard();
                 updateSocialNotifBadge();
-            }, (err) => console.warn('Duels listener:', err));
+            }, () => {});
+
+            const eventRef = doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current');
+            onSnapshot(eventRef, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (data.creatorCode && typeof data.creatorCode === 'string') {
+                    serverCreatorCode = data.creatorCode;
+                }
+                applyLiveEventState(data);
+            }, () => {});
 
             const holeCol = collection(db, 'artifacts', appId, 'public', 'data', 'hole_players');
             onSnapshot(holeCol, (snap) => {
-                holeRemotePlayers = [];
                 const now = Date.now();
+                holeRemotePlayers = [];
                 snap.forEach(d => {
                     const p = d.data();
-                    if (p.sessionId !== holeSessionId && (now - (p.updatedAt || 0)) < 15000) {
-                        holeRemotePlayers.push(p);
+                    if (d.id !== holeSessionId && now - (p.updatedAt || 0) < 12000) {
+                        holeRemotePlayers.push({ sessionId: d.id, ...p });
                     }
                 });
-            }, (err) => console.warn('Hole listener:', err));
+                const totalOnline = 11 + holeRemotePlayers.length;
+                const onlineEl = document.getElementById('hole-online-count');
+                if (onlineEl) onlineEl.textContent = `${totalOnline} Online`;
+            }, () => {});
         }
 
         function applyLiveEventState(data) {
+            const prevBg = liveEventState.eventBg;
             liveEventState = {
                 announcement: data.announcement || '',
                 eventBg: data.eventBg || 'normal',
                 giftId: data.giftId || '',
-                giftAmount: Number(data.giftAmount || 0)
+                giftAmount: Number(data.giftAmount) || 0
             };
 
             const banner = document.getElementById('global-event-banner');
-            const textEl = document.getElementById('global-event-text');
+            const bannerText = document.getElementById('global-event-text');
             const claimBtn = document.getElementById('btn-claim-event-gift');
 
             const hasUnclaimedGift = liveEventState.giftId && liveEventState.giftAmount > 0 && !(saveData.claimedGiftIds || []).includes(liveEventState.giftId);
-            const hasAnnouncement = liveEventState.announcement.trim().length > 0;
-
-            if (hasAnnouncement || hasUnclaimedGift) {
+            if (liveEventState.announcement || hasUnclaimedGift) {
                 banner.classList.remove('hidden');
-                textEl.textContent = hasAnnouncement ? liveEventState.announcement : `Gratis Event Cadeau: +${liveEventState.giftAmount} muntjes!`;
+                bannerText.textContent = liveEventState.announcement || `Creator Cadeau: Claim +${liveEventState.giftAmount} gratis muntjes!`;
                 if (hasUnclaimedGift) {
                     claimBtn.classList.remove('hidden');
                     claimBtn.textContent = `Claim +${liveEventState.giftAmount}`;
@@ -902,7 +919,7 @@
                 banner.classList.add('hidden');
             }
 
-            if (gameState !== 'SHOP' && gameState !== 'HOLE') {
+            if (prevBg !== liveEventState.eventBg && scene && roadGroup && gameState !== 'SHOP' && gameState !== 'HOLE') {
                 const activeTheme = getEffectiveTheme();
                 buildRoad(activeTheme);
                 applyTheme(activeTheme);
@@ -917,12 +934,11 @@
         }
 
         async function syncToCloud() {
-            if (isLocalAccountMode || !db || !fbUser || !saveData.accountUsername) return;
+            if (!db || !fbUser || !saveData.accountUsername) return;
             const unameKey = normalizeUsername(saveData.accountUsername);
             if (!unameKey) return;
             try {
-                const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
-                await setDoc(profileRef, {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey), {
                     username: saveData.accountUsername,
                     usernameLower: unameKey,
                     highScore: Math.floor(saveData.highScore),
@@ -933,7 +949,6 @@
                     selectedCar: saveData.selectedCar,
                     selectedColor: saveData.selectedColor,
                     selectedTheme: saveData.selectedTheme,
-                    unlockedHoleMode: !!saveData.unlockedHoleMode,
                     duelWins: saveData.duelWins || 0,
                     duelLosses: saveData.duelLosses || 0,
                     lastSeen: Date.now()
@@ -942,11 +957,11 @@
         }
 
         async function syncFromCloud(username) {
-            if (isLocalAccountMode || !db || !fbUser) return false;
+            if (!db || !fbUser) return false;
             const unameKey = normalizeUsername(username);
+            if (!unameKey) return false;
             try {
-                const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
-                const snap = await getDoc(profileRef);
+                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey));
                 if (!snap.exists()) return false;
                 const data = snap.data();
                 saveData = {
@@ -959,7 +974,6 @@
                     selectedCar: data.selectedCar || saveData.selectedCar,
                     selectedColor: data.selectedColor || saveData.selectedColor,
                     selectedTheme: data.selectedTheme || saveData.selectedTheme,
-                    unlockedHoleMode: !!(data.unlockedHoleMode || saveData.unlockedHoleMode),
                     accountUsername: data.username || username,
                     duelWins: data.duelWins || 0,
                     duelLosses: data.duelLosses || 0
@@ -968,7 +982,9 @@
                 updateUIStats();
                 updateAccountStatusUI();
                 return true;
-            } catch (e) { return false; }
+            } catch (e) {
+                return false;
+            }
         }
 
         function loadSaveData() {
@@ -989,12 +1005,19 @@
         }
 
         function writeSaveData(shouldSyncCloud = true) {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {}
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+            } catch (e) {}
             if (shouldSyncCloud && saveData.accountUsername) syncToCloud();
         }
 
-        function getSelectedPaint() { return PAINT_COLORS.find(c => c.id === saveData.selectedColor) || PAINT_COLORS[0]; }
-        function getSelectedCarModel() { return CAR_MODELS.find(c => c.id === saveData.selectedCar) || CAR_MODELS[0]; }
+        function getSelectedPaint() {
+            return PAINT_COLORS.find(c => c.id === saveData.selectedColor) || PAINT_COLORS[0];
+        }
+
+        function getSelectedCarModel() {
+            return CAR_MODELS.find(c => c.id === saveData.selectedCar) || CAR_MODELS[0];
+        }
 
         function createHexGridTexture() {
             const canvas = document.createElement('canvas');
@@ -1013,8 +1036,10 @@
                     ctx.beginPath();
                     for (let i = 0; i < 6; i++) {
                         const angle = (Math.PI / 3) * i;
-                        const px = cx + r * Math.cos(angle), py = cy + r * Math.sin(angle);
-                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        const px = cx + r * Math.cos(angle);
+                        const py = cy + r * Math.sin(angle);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
                     }
                     ctx.closePath();
                     ctx.stroke();
@@ -1028,7 +1053,7 @@
         }
 
         // ==========================================
-        // 2. THREE.JS SCENE & GAME VARIABLES
+        // 3. THREE.JS SCENE & GAME VARIABLES
         // ==========================================
         let scene, camera, renderer;
         let playerCar;
@@ -1072,9 +1097,6 @@
         const speedDisplay = document.getElementById('speed-display');
         const coinHudBox = document.getElementById('coin-hud-box');
 
-        // ==========================================
-        // 3. INITIALIZATION & 3D WORLD/CARS
-        // ==========================================
         function initThree() {
             const container = document.getElementById('game-container');
             scene = new THREE.Scene();
@@ -1082,7 +1104,7 @@
             scene.background = new THREE.Color(theme.sky);
             scene.fog = new THREE.FogExp2(theme.fog, 0.011);
 
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 260);
             camera.position.set(0, 3.6, 7.2);
             camera.lookAt(0, 1.0, -10);
 
@@ -1093,18 +1115,19 @@
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             container.appendChild(renderer.domElement);
 
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
-            scene.add(ambientLight);
-
+            scene.add(new THREE.AmbientLight(0xffffff, 0.88));
             const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
-            dirLight.position.set(8, 18, 10);
+            dirLight.position.set(12, 24, 14);
             dirLight.castShadow = true;
             scene.add(dirLight);
 
-            const hexTex = createHexGridTexture();
+            const rimLight = new THREE.DirectionalLight(0xfce7f3, 0.45);
+            rimLight.position.set(-10, 8, -8);
+            scene.add(rimLight);
+
             const floorGeo = new THREE.CircleGeometry(36, 64);
             floorGeo.rotateX(-Math.PI / 2);
-            showroomFloor = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ map: hexTex, roughness: 0.45 }));
+            showroomFloor = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ map: createHexGridTexture(), roughness: 0.45, metalness: 0.05 }));
             showroomFloor.position.set(0, -0.01, 0);
             showroomFloor.visible = false;
             scene.add(showroomFloor);
@@ -1138,6 +1161,7 @@
                     frond.scale.set(1.6, 0.25, 0.55);
                     const ang = (Math.PI * 2 / 6) * i;
                     frond.position.set(Math.cos(ang) * 0.9, 3.55, Math.sin(ang) * 0.9);
+                    frond.rotation.y = -ang;
                     prop.add(frond);
                 }
             } else if (theme.treeType === 'cactus') {
@@ -1177,42 +1201,37 @@
 
             const lineMat = new THREE.MeshBasicMaterial({ color: theme.line });
             for (let idx = 0; idx < 28; idx++) {
-                const z = 15 - idx * 8;
                 const seg = new THREE.Group();
-                seg.position.z = z;
-
+                seg.position.z = 15 - idx * 8;
                 [-1.6, 1.6].forEach(lx => {
                     const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 3.8).rotateX(-Math.PI / 2), lineMat);
                     stripe.position.set(lx, 0.02, 0);
                     seg.add(stripe);
                 });
-
                 const curbColor = idx % 2 === 0 ? theme.curbA : theme.curbB;
                 [-5.95, 5.95].forEach(cx => {
                     const curb = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 8, 12).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: curbColor }));
                     curb.position.set(cx, 0.1, 0);
                     seg.add(curb);
                 });
-
                 [-10.5 - (idx % 3) * 2.5, 10.5 + ((idx + 1) % 3) * 2.5].forEach(tx => {
                     const prop = createSceneryProp(theme);
                     prop.position.x = tx;
                     seg.add(prop);
                 });
-
                 roadGroup.add(seg);
                 roadSegments.push(seg);
             }
         }
 
-        function createDetailedWheel(radius, width, x, y, z, spokeCount = 5, caliperColor = 0xef4444) {
+        function createDetailedWheel(radius, width, x, y, z, spokeCount = 5, caliperColor = 0xef4444, isPlayer = true) {
             const wheelGroup = new THREE.Group();
-            const tire = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.76, radius * 0.25, 16, 32).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.7 }));
+            const tire = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.76, radius * 0.25, 14, 28).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.7 }));
             const sidewall = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.85, radius * 0.85, width * 0.92, 24).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x141417 }));
-            const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.62, radius * 0.62, width * 0.96, 20).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.85 }));
+            const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.62, radius * 0.62, width * 0.96, 20).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.85, roughness: 0.2 }));
             wheelGroup.add(tire, sidewall, rim);
 
-            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95 });
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.1 });
             const spokeGeo = new THREE.BoxGeometry(width + 0.02, radius * 1.15, radius * 0.11);
             for (let i = 0; i < spokeCount; i++) {
                 const spoke = new THREE.Mesh(spokeGeo, chromeMat);
@@ -1220,20 +1239,13 @@
                 wheelGroup.add(spoke);
             }
             wheelGroup.position.set(x, y, z);
-            carWheels.push(wheelGroup);
+            if (isPlayer) carWheels.push(wheelGroup);
             return wheelGroup;
         }
 
-        function buildCarMesh(modelId, colorHex) {
-            if (playerCar) scene.remove(playerCar);
-            playerCar = createCarGroup(modelId, colorHex, true);
-            playerCar.position.set(targetX, 0, 0);
-            scene.add(playerCar);
-        }
-
-        function createCarGroup(modelId, colorHex, trackWheels = false) {
-            const carGroup = new THREE.Group();
-            if (trackWheels) {
+        function createCarGroup(modelId, colorHex, isPlayer = true) {
+            const carGrp = new THREE.Group();
+            if (isPlayer) {
                 carWheels = [];
                 policeBeacons = [];
             }
@@ -1247,167 +1259,307 @@
 
             function createSmoothBody(points, width, material, bevel = 0.12) {
                 const vecs = points.map(p => new THREE.Vector2(p[0], p[1]));
-                const spline = new THREE.SplineCurve(vecs);
-                const smoothPts = spline.getPoints(36);
+                const smoothPts = new THREE.SplineCurve(vecs).getPoints(36);
                 const shape = new THREE.Shape();
                 shape.moveTo(smoothPts[0].x, smoothPts[0].y);
                 for (let i = 1; i < smoothPts.length; i++) shape.lineTo(smoothPts[i].x, smoothPts[i].y);
                 shape.closePath();
-
                 const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4 });
                 geo.translate(0, 0, -width / 2);
                 geo.rotateY(Math.PI / 2);
-                const mesh = new THREE.Mesh(geo, material);
-                mesh.castShadow = true;
-                return mesh;
+                return new THREE.Mesh(geo, material);
+            }
+
+            function addLights(zFront, zRear, yLight, xSpan) {
+                [-xSpan, xSpan].forEach(xPos => {
+                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.13), headLightMat);
+                    hl.position.set(xPos, yLight, zFront);
+                    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.1, 0.11), tailLightMat);
+                    tl.position.set(xPos, yLight + 0.04, zRear);
+                    carGrp.add(hl, tl);
+                });
             }
 
             if (modelId === 'monster_truck') {
                 const bodyPts = [[-1.75, 0.72], [1.75, 0.72], [1.82, 1.18], [0.75, 1.28], [0.32, 1.78], [-0.88, 1.78], [-1.15, 1.28], [-1.82, 1.24]];
-                carGroup.add(createSmoothBody(bodyPts, 1.72, paintMat, 0.12));
+                carGrp.add(createSmoothBody(bodyPts, 1.72, paintMat, 0.12));
                 const cabinPts = [[-0.82, 1.3], [0.7, 1.3], [0.3, 1.73], [-0.76, 1.73]];
-                carGroup.add(createSmoothBody(cabinPts, 1.48, glassMat, 0.07));
-                [[-1.14, 0.58, 1.2], [1.14, 0.58, 1.2], [-1.14, 0.58, -1.2], [1.14, 0.58, -1.2]].forEach(p => {
-                    const w = createDetailedWheel(0.58, 0.46, ...p, 6, colorHex);
-                    if (!trackWheels) carWheels.pop();
-                    carGroup.add(w);
+                carGrp.add(createSmoothBody(cabinPts, 1.48, glassMat, 0.07));
+                const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.28, 2.75), matteBlackMat);
+                chassis.position.set(0, 0.58, 0);
+                carGrp.add(chassis);
+                addLights(-1.85, 1.84, 1.06, 0.65);
+                [[-1.14, 0.58, 1.2], [1.14, 0.58, 1.2], [-1.14, 0.58, -1.2], [1.14, 0.58, -1.2]].forEach(p => carGrp.add(createDetailedWheel(0.58, 0.46, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'classic_sports') {
+                const bodyPts = [[-1.85, 0.28], [1.85, 0.28], [1.95, 0.56], [1.2, 0.72], [0.45, 0.78], [0.0, 1.12], [-0.85, 1.12], [-1.6, 0.74], [-1.92, 0.58]];
+                carGrp.add(createSmoothBody(bodyPts, 1.56, paintMat, 0.14));
+                const cabinPts = [[-0.82, 0.76], [0.45, 0.76], [0.02, 1.09], [-0.72, 1.09]];
+                carGrp.add(createSmoothBody(cabinPts, 1.32, glassMat, 0.08));
+                const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.12 });
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 2.9), carbonBlackMat);
+                stripe.position.set(0, 0.79, -0.2);
+                const fBumper = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.82, 16).rotateZ(Math.PI / 2), chromeMat);
+                fBumper.position.set(0, 0.3, -1.98);
+                const rBumper = fBumper.clone();
+                rBumper.position.set(0, 0.3, 1.98);
+                carGrp.add(stripe, fBumper, rBumper);
+                addLights(-1.96, 1.96, 0.54, 0.58);
+                [[-0.9, 0.36, 1.15], [0.9, 0.36, 1.15], [-0.9, 0.36, -1.15], [0.9, 0.36, -1.15]].forEach(p => carGrp.add(createDetailedWheel(0.36, 0.26, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'jdm_tuner') {
+                const bodyPts = [[-1.88, 0.25], [1.88, 0.25], [1.94, 0.54], [1.1, 0.7], [0.4, 0.76], [-0.08, 1.14], [-0.95, 1.14], [-1.65, 0.78], [-1.92, 0.62]];
+                carGrp.add(createSmoothBody(bodyPts, 1.64, paintMat, 0.13));
+                const cabinPts = [[-0.9, 0.78], [0.38, 0.78], [-0.08, 1.11], [-0.8, 1.11]];
+                carGrp.add(createSmoothBody(cabinPts, 1.38, glassMat, 0.07));
+                const hoodScoop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 0.45), carbonBlackMat);
+                hoodScoop.position.set(0, 0.77, -1.15);
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.07, 0.34), carbonBlackMat);
+                wing.position.set(0, 1.28, 1.68);
+                [-0.64, 0.64].forEach(sx => {
+                    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 0.18), carbonBlackMat);
+                    strut.position.set(sx, 1.02, 1.68);
+                    const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.4), paintMat);
+                    endplate.position.set(sx > 0 ? 0.93 : -0.93, 1.28, 1.68);
+                    carGrp.add(strut, endplate);
                 });
-            } else if (modelId === 'police_cruiser') {
-                const bodyPts = [[-1.92, 0.26], [1.92, 0.26], [1.98, 0.58], [1.05, 0.74], [0.42, 1.16], [-0.88, 1.16], [-1.6, 0.78], [-1.96, 0.64]];
-                carGroup.add(createSmoothBody(bodyPts, 1.7, paintMat, 0.11));
-                const cabinPts = [[-0.84, 0.78], [0.4, 0.78], [-0.02, 1.13], [-0.74, 1.13]];
-                carGroup.add(createSmoothBody(cabinPts, 1.44, glassMat, 0.06));
-                const blueBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-                blueBeacon.position.set(-0.32, 1.28, -0.1);
-                const redBeacon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-                redBeacon.position.set(0.32, 1.28, -0.1);
-                if (trackWheels) policeBeacons.push(blueBeacon, redBeacon);
-                carGroup.add(blueBeacon, redBeacon);
-                [[-0.94, 0.37, 1.2], [0.94, 0.37, 1.2], [-0.94, 0.37, -1.2], [0.94, 0.37, -1.2]].forEach(p => {
-                    const w = createDetailedWheel(0.37, 0.28, ...p, 5, 0x38bdf8);
-                    if (!trackWheels) carWheels.pop();
-                    carGroup.add(w);
+                carGrp.add(hoodScoop, wing);
+                addLights(-1.95, 1.94, 0.5, 0.62);
+                [[-0.94, 0.37, 1.18], [0.94, 0.37, 1.18], [-0.94, 0.37, -1.18], [0.94, 0.37, -1.18]].forEach(p => carGrp.add(createDetailedWheel(0.37, 0.28, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'muscle_car') {
+                const bodyPts = [[-1.95, 0.28], [1.95, 0.28], [2.0, 0.68], [0.65, 0.78], [0.22, 1.18], [-0.95, 1.18], [-1.58, 0.8], [-2.0, 0.7]];
+                carGrp.add(createSmoothBody(bodyPts, 1.74, paintMat, 0.11));
+                const cabinPts = [[-0.9, 0.8], [0.58, 0.8], [0.2, 1.14], [-0.82, 1.14]];
+                carGrp.add(createSmoothBody(cabinPts, 1.44, glassMat, 0.06));
+                const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.12 });
+                const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 1.25), carbonBlackMat);
+                cowl.position.set(0, 0.83, -1.15);
+                const blower = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.48, 16).rotateX(Math.PI / 2), chromeMat);
+                blower.position.set(0, 0.94, -1.1);
+                const rearLouver = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.08, 0.65), carbonBlackMat);
+                rearLouver.rotation.x = -0.35;
+                rearLouver.position.set(0, 1.04, 1.05);
+                carGrp.add(cowl, blower, rearLouver);
+                addLights(-2.01, 2.0, 0.56, 0.65);
+                [[-0.96, 0.39, 1.22], [0.96, 0.39, 1.22], [-0.96, 0.39, -1.22], [0.96, 0.39, -1.22]].forEach(p => carGrp.add(createDetailedWheel(0.39, 0.3, ...p, 5, colorHex, isPlayer)));
+            } else if (modelId === 'cyber_hypercar') {
+                const bodyPts = [[-1.96, 0.22], [1.96, 0.22], [2.05, 0.42], [1.0, 0.66], [0.35, 1.04], [-0.75, 1.04], [-1.65, 0.72], [-2.02, 0.56]];
+                carGrp.add(createSmoothBody(bodyPts, 1.78, paintMat, 0.16));
+                const cabinPts = [[-0.72, 0.68], [0.35, 0.68], [-0.05, 1.01], [-0.62, 1.01]];
+                carGrp.add(createSmoothBody(cabinPts, 1.42, glassMat, 0.09));
+                const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.95), carbonBlackMat);
+                dorsalFin.position.set(0, 1.05, 1.15);
+                const rearBar = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.06, 0.08), tailLightMat);
+                rearBar.position.set(0, 0.62, 2.04);
+                const frontLed = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.05, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                frontLed.position.set(0, 0.42, -2.06);
+                carGrp.add(dorsalFin, rearBar, frontLed);
+                [[-0.98, 0.38, 1.24], [0.98, 0.38, 1.24], [-0.98, 0.38, -1.24], [0.98, 0.38, -1.24]].forEach(p => carGrp.add(createDetailedWheel(0.38, 0.3, ...p, 7, colorHex, isPlayer)));
+            } else if (modelId === 'rally_buggy') {
+                const bodyPts = [[-1.65, 0.46], [1.65, 0.46], [1.82, 0.78], [0.85, 0.94], [0.35, 1.38], [-0.65, 1.38], [-1.15, 0.96], [-1.75, 0.82]];
+                carGrp.add(createSmoothBody(bodyPts, 1.48, paintMat, 0.12));
+                [-0.58, 0.58].forEach(cx => {
+                    const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.35, 10).rotateX(Math.PI / 2), matteBlackMat);
+                    topBar.position.set(cx, 1.42, -0.15);
+                    const aPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 10), matteBlackMat);
+                    aPillar.rotation.x = -0.65;
+                    aPillar.position.set(cx, 1.15, -0.95);
+                    carGrp.add(topBar, aPillar);
                 });
+                const roofRack = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 0.25), carbonBlackMat);
+                roofRack.position.set(0, 1.48, -0.55);
+                [-0.38, -0.13, 0.13, 0.38].forEach(lx => {
+                    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), headLightMat);
+                    lamp.position.set(lx, 1.5, -0.68);
+                    carGrp.add(lamp);
+                });
+                const spareTire = createDetailedWheel(0.38, 0.26, 0, 1.05, 1.62, 5, colorHex, false);
+                spareTire.rotation.z = Math.PI / 2;
+                spareTire.rotation.x = 0.45;
+                carGrp.add(roofRack, spareTire);
+                addLights(-1.82, 1.75, 0.72, 0.56);
+                [[-1.02, 0.46, 1.18], [1.02, 0.46, 1.18], [-1.02, 0.46, -1.18], [1.02, 0.46, -1.18]].forEach(p => carGrp.add(createDetailedWheel(0.46, 0.34, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'drift_coupe') {
+                const bodyPts = [[-1.92, 0.22], [1.92, 0.22], [2.0, 0.46], [1.1, 0.68], [0.42, 0.74], [-0.1, 1.04], [-0.95, 1.04], [-1.72, 0.7], [-1.98, 0.54]];
+                carGrp.add(createSmoothBody(bodyPts, 1.84, paintMat, 0.14));
+                const cabinPts = [[-0.9, 0.72], [0.4, 0.72], [-0.1, 1.01], [-0.78, 1.01]];
+                carGrp.add(createSmoothBody(cabinPts, 1.4, glassMat, 0.08));
+                const neonMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+                [-0.96, 0.96].forEach(sx => {
+                    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 2.4), neonMat);
+                    skirt.position.set(sx, 0.22, 0);
+                    carGrp.add(skirt);
+                });
+                const ducktail = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.14, 0.24), carbonBlackMat);
+                ducktail.rotation.x = 0.35;
+                ducktail.position.set(0, 0.84, 1.86);
+                carGrp.add(ducktail);
+                addLights(-2.0, 1.98, 0.44, 0.66);
+                [[-1.0, 0.37, 1.2], [1.0, 0.37, 1.2], [-1.0, 0.37, -1.2], [1.0, 0.37, -1.2]].forEach(p => carGrp.add(createDetailedWheel(0.37, 0.32, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'f1_racer' || modelId === 'le_mans_proto') {
+                const nosePts = [[-2.15, 0.22], [1.95, 0.22], [1.9, 0.62], [0.5, 0.74], [-0.4, 0.62], [-2.18, 0.32]];
+                carGrp.add(createSmoothBody(nosePts, modelId === 'le_mans_proto' ? 1.45 : 0.62, paintMat, 0.1));
+                const frontWing = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.06, 0.45), carbonBlackMat);
+                frontWing.position.set(0, 0.22, -2.02);
+                const rearWing = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.08, 0.36), carbonBlackMat);
+                rearWing.position.set(0, 1.06, 1.85);
+                carGrp.add(frontWing, rearWing);
+                if (modelId === 'le_mans_proto') {
+                    const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 12), glassMat);
+                    canopy.scale.set(1.1, 0.65, 1.8);
+                    canopy.position.set(0, 0.78, -0.1);
+                    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 1.45), paintMat);
+                    fin.position.set(0, 0.92, 1.0);
+                    carGrp.add(canopy, fin);
+                }
+                [[-1.04, 0.38, 1.35], [1.04, 0.38, 1.35], [-1.02, 0.36, -1.35], [1.02, 0.36, -1.35]].forEach(p => carGrp.add(createDetailedWheel(0.38, 0.38, ...p, 8, colorHex, isPlayer)));
+            } else if (modelId === 'pickup_raptor' || modelId === 'cyber_truck') {
+                const bodyPts = modelId === 'cyber_truck'
+                    ? [[-1.95, 0.34], [1.95, 0.34], [2.0, 0.95], [0.35, 1.48], [-0.55, 1.48], [-2.02, 0.86]]
+                    : [[-1.92, 0.34], [1.92, 0.34], [1.96, 0.88], [0.85, 0.92], [0.55, 1.46], [-0.75, 1.46], [-1.05, 0.92], [-1.96, 0.86]];
+                carGrp.add(createSmoothBody(bodyPts, 1.76, paintMat, 0.1));
+                const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.45, 1.25), glassMat);
+                cabin.position.set(0, 1.18, -0.15);
+                const bed = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.18, 1.3), matteBlackMat);
+                bed.position.set(0, 0.88, 1.18);
+                carGrp.add(cabin, bed);
+                addLights(-2.0, 1.98, 0.74, 0.66);
+                [[-1.02, 0.46, 1.26], [1.02, 0.46, 1.26], [-1.02, 0.46, -1.26], [1.02, 0.46, -1.26]].forEach(p => carGrp.add(createDetailedWheel(0.46, 0.34, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'ambulance_pro' || modelId === 'fire_engine') {
+                const bodyPts = [[-2.05, 0.32], [2.05, 0.32], [2.1, 1.56], [-1.25, 1.56], [-1.65, 1.05], [-2.1, 0.95]];
+                carGrp.add(createSmoothBody(bodyPts, 1.76, paintMat, 0.1));
+                const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.48, 0.12), glassMat);
+                windshield.rotation.x = -0.35;
+                windshield.position.set(0, 1.25, -1.42);
+                const blueB = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.24), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                blueB.position.set(-0.36, 1.66, -1.0);
+                const redB = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.24), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+                redB.position.set(0.36, 1.66, -1.0);
+                carGrp.add(windshield, blueB, redB);
+                if (modelId === 'fire_engine') {
+                    const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 2.75), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8 }));
+                    ladder.position.set(0, 1.68, 0.45);
+                    carGrp.add(ladder);
+                }
+                if (isPlayer) policeBeacons.push(blueB, redB);
+                addLights(-2.1, 2.08, 0.62, 0.66);
+                [[-0.98, 0.42, 1.32], [0.98, 0.42, 1.32], [-0.98, 0.42, -1.32], [0.98, 0.42, -1.32]].forEach(p => carGrp.add(createDetailedWheel(0.42, 0.32, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'lux_limo') {
+                const bodyPts = [[-2.45, 0.24], [2.45, 0.24], [2.52, 0.56], [1.45, 0.72], [0.85, 1.06], [-1.35, 1.06], [-1.95, 0.72], [-2.52, 0.56]];
+                carGrp.add(createSmoothBody(bodyPts, 1.68, paintMat, 0.12));
+                const cabinPts = [[-1.3, 0.74], [0.8, 0.74], [0.45, 1.03], [-1.05, 1.03]];
+                carGrp.add(createSmoothBody(cabinPts, 1.4, glassMat, 0.07));
+                addLights(-2.52, 2.5, 0.48, 0.62);
+                [[-0.94, 0.37, 1.65], [0.94, 0.37, 1.65], [-0.94, 0.37, -1.65], [0.94, 0.37, -1.65]].forEach(p => carGrp.add(createDetailedWheel(0.37, 0.28, ...p, 7, colorHex, isPlayer)));
+            } else if (modelId === 'jet_dragster') {
+                const bodyPts = [[-2.35, 0.2], [2.05, 0.2], [2.1, 0.72], [0.45, 0.78], [-0.35, 0.52], [-2.38, 0.28]];
+                carGrp.add(createSmoothBody(bodyPts, 0.85, paintMat, 0.1));
+                const turbine = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 1.35, 20).rotateX(Math.PI / 2), carbonBlackMat);
+                turbine.position.set(0, 0.68, 1.35);
+                const flame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.85, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                flame.position.set(0, 0.68, 2.35);
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.36), carbonBlackMat);
+                wing.position.set(0, 1.18, 1.85);
+                carGrp.add(turbine, flame, wing);
+                [[-0.95, 0.44, 1.45], [0.95, 0.44, 1.45], [-0.65, 0.28, -1.65], [0.65, 0.28, -1.65]].forEach(p => carGrp.add(createDetailedWheel(p[1], 0.3, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'turbo_tank') {
+                const hull = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.56, 3.45), paintMat);
+                hull.position.set(0, 0.46, 0);
+                [-0.95, 0.95].forEach(tx => {
+                    const track = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 3.65), matteBlackMat);
+                    track.position.set(tx, 0.28, 0);
+                    carGrp.add(track);
+                });
+                const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.82, 0.42, 18), paintMat);
+                turret.position.set(0, 0.94, 0.15);
+                const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.15, 14).rotateX(Math.PI / 2), carbonBlackMat);
+                barrel.position.set(0, 0.95, -1.35);
+                carGrp.add(hull, turret, barrel);
+            } else if (modelId === 'ufo_hovercar') {
+                const saucer = new THREE.Mesh(new THREE.SphereGeometry(1.65, 28, 18), paintMat);
+                saucer.scale.set(1.05, 0.32, 1.05);
+                saucer.position.set(0, 0.65, 0);
+                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.78, 22, 16), glassMat);
+                dome.position.set(0, 0.92, 0);
+                const plasmaRing = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.09, 12, 36).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+                plasmaRing.position.set(0, 0.62, 0);
+                carGrp.add(saucer, dome, plasmaRing);
             } else {
                 const bodyPts = [[-1.92, 0.24], [1.92, 0.24], [2.0, 0.48], [1.05, 0.68], [0.4, 0.74], [-0.12, 1.06], [-0.95, 1.06], [-1.75, 0.7], [-1.98, 0.56]];
-                carGroup.add(createSmoothBody(bodyPts, 1.7, paintMat, 0.14));
+                carGrp.add(createSmoothBody(bodyPts, 1.7, paintMat, 0.14));
                 const cabinPts = [[-0.9, 0.72], [0.4, 0.72], [-0.12, 1.03], [-0.78, 1.03]];
-                carGroup.add(createSmoothBody(cabinPts, 1.38, glassMat, 0.08));
+                carGrp.add(createSmoothBody(cabinPts, 1.38, glassMat, 0.08));
                 const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.07, 0.28), carbonBlackMat);
                 spoiler.position.set(0, 0.98, 1.74);
-                carGroup.add(spoiler);
-                [[-0.95, 0.37, 1.2], [0.95, 0.37, 1.2], [-0.95, 0.37, -1.2], [0.95, 0.37, -1.2]].forEach(p => {
-                    const w = createDetailedWheel(0.37, 0.28, ...p, 5, colorHex);
-                    if (!trackWheels) carWheels.pop();
-                    carGroup.add(w);
-                });
+                carGrp.add(spoiler);
+                if (modelId === 'police_cruiser') {
+                    const blueB = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                    blueB.position.set(-0.32, 1.15, -0.1);
+                    const redB = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.2), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+                    redB.position.set(0.32, 1.15, -0.1);
+                    carGrp.add(blueB, redB);
+                    if (isPlayer) policeBeacons.push(blueB, redB);
+                }
+                addLights(-2.0, 1.98, 0.45, 0.64);
+                [[-0.95, 0.37, 1.2], [0.95, 0.37, 1.2], [-0.95, 0.37, -1.2], [0.95, 0.37, -1.2]].forEach(p => carGrp.add(createDetailedWheel(0.37, 0.28, ...p, 5, colorHex, isPlayer)));
             }
+            return carGrp;
+        }
 
-            [-0.64, 0.64].forEach(xPos => {
-                const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.13), headLightMat);
-                hl.position.set(xPos, 0.48, -1.98);
-                const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.11), tailLightMat);
-                tl.position.set(xPos, 0.52, 1.98);
-                carGroup.add(hl, tl);
-            });
-
-            return carGroup;
+        function buildCarMesh(modelId, colorHex) {
+            if (playerCar) scene.remove(playerCar);
+            playerCar = createCarGroup(modelId, colorHex, true);
+            playerCar.position.set(targetX, 0, 0);
+            scene.add(playerCar);
         }
 
         // ==========================================
-        // 4. OBSTACLES, TEGENLIGGERS & COINS
+        // 4. ENDLESS RUNNER OBSTACLES & COINS
         // ==========================================
-        function spawnOncomingVehicle(laneIdx) {
-            const trafficColors = [0x3b82f6, 0x10b981, 0xf59e0b, 0xec4899, 0x8b5cf6, 0xf8fafc, 0xef4444];
-            const color = trafficColors[Math.floor(Math.random() * trafficColors.length)];
-            const vehicleType = Math.random();
-            const carGroup = new THREE.Group();
-
-            const bodyMat = new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.25 });
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.1 });
-            const tireMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.8 });
-            const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-            if (vehicleType < 0.38) {
-                const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.65, 4.6), bodyMat);
-                chassis.position.y = 1.05;
-                const cab = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.0, 1.4), glassMat);
-                cab.position.set(0, 1.35, 1.75);
-                carGroup.add(chassis, cab);
-                [[-0.95, 0.42, 1.5], [0.95, 0.42, 1.5], [-0.95, 0.42, -1.5], [0.95, 0.42, -1.5]].forEach(([wx, wy, wz]) => {
-                    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.32, 16).rotateZ(Math.PI / 2), tireMat);
-                    wheel.position.set(wx, wy, wz);
-                    carGroup.add(wheel);
-                });
-                [-0.72, 0.72].forEach(lx => {
-                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.1), headlightMat);
-                    hl.position.set(lx, 0.75, 2.32);
-                    carGroup.add(hl);
-                });
-                carGroup.userData = { type: 'traffic', isTraffic: true, extraSpeed: 0.28, height: 2.0, halfW: 0.98, halfD: 2.2, scored: false };
-            } else {
-                const lower = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.65, 3.7), bodyMat);
-                lower.position.y = 0.55;
-                const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.58, 1.95), glassMat);
-                cabin.position.set(0, 1.12, -0.15);
-                carGroup.add(lower, cabin);
-                [[-0.92, 0.36, 1.18], [0.92, 0.36, 1.18], [-0.92, 0.36, -1.18], [0.92, 0.36, -1.18]].forEach(([wx, wy, wz]) => {
-                    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 16).rotateZ(Math.PI / 2), tireMat);
-                    wheel.position.set(wx, wy, wz);
-                    carGroup.add(wheel);
-                });
-                [-0.62, 0.62].forEach(lx => {
-                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.1), headlightMat);
-                    hl.position.set(lx, 0.56, 1.86);
-                    carGroup.add(hl);
-                });
-                carGroup.userData = { type: 'traffic', isTraffic: true, extraSpeed: 0.36, height: 1.42, halfW: 0.88, halfD: 1.75, scored: false };
-            }
-
-            carGroup.position.set(LANES[laneIdx], 0, -145);
-            scene.add(carGroup);
-            obstacles.push(carGroup);
-        }
-
         function spawnObstacle() {
             const laneIdx = Math.floor(Math.random() * 3);
             const r = Math.random();
-
-            if (r < 0.38) {
-                spawnOncomingVehicle(laneIdx);
-                return;
-            }
-
             const obsGroup = new THREE.Group();
-            if (r < 0.64) {
+
+            if (r < 0.22) {
                 const coneOrangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 });
                 const coneWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
                 [-0.62, 0, 0.62].forEach(offsetX => {
                     const cone = new THREE.Group();
-                    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 0.78, 14), coneOrangeMat);
+                    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 0.78, 16), coneOrangeMat);
                     body.position.y = 0.45;
-                    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.175, 0.24, 14), coneWhiteMat);
+                    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.175, 0.24, 16), coneWhiteMat);
                     stripe.position.y = 0.48;
                     cone.add(body, stripe);
                     cone.position.x = offsetX;
                     obsGroup.add(cone);
                 });
-                obsGroup.userData = { type: 'low', isTraffic: false, extraSpeed: 0, height: 0.88, halfW: 0.95, halfD: 0.4, scored: false };
-            } else if (r < 0.84) {
-                const log = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.43, 2.35, 16).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+                obsGroup.userData = { type: 'low', height: 0.88, halfW: 0.95, halfD: 0.4, scored: false, extraSpeed: 0 };
+            } else if (r < 0.42) {
+                const barkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.92 });
+                const log = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.43, 2.35, 18).rotateZ(Math.PI / 2), barkMat);
                 log.position.y = 0.41;
                 obsGroup.add(log);
-                obsGroup.userData = { type: 'low', isTraffic: false, extraSpeed: 0, height: 0.86, halfW: 1.05, halfD: 0.45, scored: false };
+                obsGroup.userData = { type: 'low', height: 0.86, halfW: 1.05, halfD: 0.45, scored: false, extraSpeed: 0 };
+            } else if (r < 0.60) {
+                const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8 });
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.75, 14), metalMat);
+                pole.position.y = 1.4;
+                const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.45, 0.52), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+                box.position.set(0, 2.25, 0);
+                const redLight = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
+                redLight.position.set(0, 2.68, 0.23);
+                obsGroup.add(pole, box, redLight);
+                obsGroup.userData = { type: 'high', height: 2.95, halfW: 0.65, halfD: 0.5, scored: false, extraSpeed: 0 };
             } else {
-                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.35, 12), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-                pole.position.y = 1.2;
-                const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.08, 24).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-                disc.position.y = 2.15;
-                obsGroup.add(pole, disc);
-                obsGroup.userData = { type: 'high', isTraffic: false, extraSpeed: 0, height: 2.8, halfW: 0.72, halfD: 0.45, scored: false };
+                const trafficColors = [0xef4444, 0x3b82f6, 0xfacc15, 0xa855f7, 0x10b981, 0xf97316, 0xf8fafc];
+                const carColor = trafficColors[Math.floor(Math.random() * trafficColors.length)];
+                const models = ['supercar_gt', 'classic_sports', 'jdm_tuner', 'muscle_car', 'cyber_hypercar'];
+                const oncomingCar = createCarGroup(models[Math.floor(Math.random() * models.length)], carColor, false);
+                oncomingCar.rotation.y = Math.PI;
+                obsGroup.add(oncomingCar);
+                obsGroup.userData = { type: 'oncoming_car', height: 1.35, halfW: 0.88, halfD: 1.85, scored: false, extraSpeed: 0.34 + Math.random() * 0.18 };
             }
 
-            obsGroup.position.set(LANES[laneIdx], 0, -135);
+            obsGroup.position.set(LANES[laneIdx], 0, -140);
             scene.add(obsGroup);
             obstacles.push(obsGroup);
         }
@@ -1415,7 +1567,7 @@
         function spawnCoinLine() {
             const laneIdx = Math.floor(Math.random() * 3);
             const count = 3 + Math.floor(Math.random() * 3);
-            const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 20).rotateX(Math.PI / 2);
+            const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 24).rotateX(Math.PI / 2);
             const coinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.18, emissive: 0x854d0e, emissiveIntensity: 0.35 });
             for (let i = 0; i < count; i++) {
                 const coin = new THREE.Mesh(coinGeo, coinMat);
@@ -1427,8 +1579,8 @@
 
         function spawnCrashParticles(x, y, z) {
             const colors = [0xff4d4d, 0xffaa00, 0xffffff, 0x38bdf8];
-            for (let i = 0; i < 24; i++) {
-                const p = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: colors[i % colors.length] }));
+            for (let i = 0; i < 28; i++) {
+                const p = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: colors[i % colors.length] }));
                 p.position.set(x, y + 0.6, z);
                 p.userData = { vx: (Math.random() - 0.5) * 0.45, vy: 0.15 + Math.random() * 0.35, vz: (Math.random() - 0.5) * 0.45, life: 1.0 };
                 scene.add(p);
@@ -1449,20 +1601,26 @@
         }
 
         // ==========================================
-        // 5. TURBO HOLE GAMEMODE (GEDECOREERDE STAD)
+        // 5. TURBO HOLE GAMEMODE (GEDECOREERDE STAD + WERELD 2 + POWERUPS)
         // ==========================================
-        const HOLE_ARENA_HALF = 90;
+        let holeArenaHalf = 96;
+        let holeCurrentWorld = 1;
         let holeGroup = null;
         let holeEdibles = [];
+        let holePowerups = [];
+        let holePowerupTimer = 10;
+        let holeLastFrameTime = 0;
+        let holeShieldTimer = 0;
+        let holeSpeedBoostTimer = 0;
+        let holeShieldBubble = null;
         let holeBots = [];
         let holeRemotePlayers = [];
         let holeRemoteMeshes = {};
         let holePlayerRing = null;
         let holeSize = 1.0;
+        let holeLastRewardedLevel = 1;
         let holeEatCount = 0;
         let holeHeading = 0;
-        let holeTimeRemaining = 120;
-        let holeTimerInterval = null;
         let holeSyncInterval = null;
         const holeSessionId = 'hole_' + Math.random().toString(36).slice(2, 10);
         const holeKeys = { left: false, right: false, up: false, down: false };
@@ -1470,12 +1628,12 @@
         function createCarHoleAura(radius) {
             const ringGroup = new THREE.Group();
             const disc = new THREE.Mesh(
-                new THREE.CircleGeometry(radius, 36).rotateX(-Math.PI / 2),
+                new THREE.CircleGeometry(radius, 48).rotateX(-Math.PI / 2),
                 new THREE.MeshBasicMaterial({ color: 0x020617 })
             );
             disc.position.y = 0.04;
             const rim = new THREE.Mesh(
-                new THREE.RingGeometry(radius * 0.92, radius * 1.08, 36).rotateX(-Math.PI / 2),
+                new THREE.RingGeometry(radius * 0.91, radius * 1.08, 48).rotateX(-Math.PI / 2),
                 new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide })
             );
             rim.position.y = 0.05;
@@ -1483,252 +1641,712 @@
             return ringGroup;
         }
 
-        function createHoleWorldObject(tier) {
+        function createShieldBubbleMesh() {
+            const bubble = new THREE.Mesh(
+                new THREE.SphereGeometry(2.3, 28, 22),
+                new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8,
+                    emissive: 0x0284c7,
+                    emissiveIntensity: 0.45,
+                    transparent: true,
+                    opacity: 0.34,
+                    roughness: 0.1
+                })
+            );
+            bubble.position.y = 1.0;
+            bubble.visible = false;
+            return bubble;
+        }
+
+        function createHolePowerupMesh(type) {
+            const group = new THREE.Group();
+            const isShield = type === 'shield';
+
+            const pad = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.35, 1.5, 0.16, 28),
+                new THREE.MeshBasicMaterial({ color: isShield ? 0x38bdf8 : 0xfacc15 })
+            );
+            pad.position.y = 0.08;
+
+            const halo = new THREE.Mesh(
+                new THREE.TorusGeometry(1.55, 0.12, 12, 32).rotateX(Math.PI / 2),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            halo.position.y = 0.16;
+
+            const iconGroup = new THREE.Group();
+            iconGroup.position.y = 1.45;
+            if (isShield) {
+                const dome = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.85, 22, 18),
+                    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x38bdf8, emissiveIntensity: 0.55, roughness: 0.2 })
+                );
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.05, 0.1, 12, 28),
+                    new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+                );
+                iconGroup.add(dome, ring);
+            } else {
+                const boltMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.65, roughness: 0.2 });
+                const topPart = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 14), boltMat);
+                topPart.position.set(-0.12, 0.35, 0);
+                topPart.rotation.z = -0.25;
+                const botPart = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 14).rotateX(Math.PI), boltMat);
+                botPart.position.set(0.12, -0.35, 0);
+                botPart.rotation.z = -0.25;
+                iconGroup.add(topPart, botPart);
+            }
+
+            group.add(pad, halo, iconGroup);
+            group.userData = { type, iconGroup };
+            return group;
+        }
+
+        function spawnRandomHolePowerup() {
+            if (!holeGroup) return;
+            if (holePowerups.length >= 6) {
+                const oldest = holePowerups.shift();
+                holeGroup.remove(oldest);
+            }
+            const type = Math.random() < 0.5 ? 'shield' : 'speed';
+            const pu = createHolePowerupMesh(type);
+            const margin = holeArenaHalf - 12;
+            const x = (Math.random() - 0.5) * margin * 2;
+            const z = (Math.random() - 0.5) * margin * 2;
+            pu.position.set(x, 0, z);
+            holeGroup.add(pu);
+            holePowerups.push(pu);
+        }
+
+        function createRoundedBoxShape(w, d, r) {
+            const shape = new THREE.Shape();
+            const hw = w / 2 - r;
+            const hd = d / 2 - r;
+            shape.moveTo(-hw, -d / 2);
+            shape.lineTo(hw, -d / 2);
+            shape.quadraticCurveTo(w / 2, -d / 2, w / 2, -hd);
+            shape.lineTo(w / 2, hd);
+            shape.quadraticCurveTo(w / 2, d / 2, hw, d / 2);
+            shape.lineTo(-hw, d / 2);
+            shape.quadraticCurveTo(-w / 2, d / 2, -w / 2, hd);
+            shape.lineTo(-w / 2, -hd);
+            shape.quadraticCurveTo(-w / 2, -d / 2, -hw, -d / 2);
+            return shape;
+        }
+
+        function createHoleWorldObject(tier, variantHint = null) {
             const obj = new THREE.Group();
+            const isW2 = holeCurrentWorld === 2;
             let reqSize = 1.0;
             let growValue = 0.045;
-            let radius = 0.58;
+            let radius = 0.6;
 
             if (tier === 1) {
-                if (Math.random() < 0.65) {
-                    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.34, 0.95, 14), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 }));
-                    cone.position.y = 0.48;
-                    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 0.25, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-                    stripe.position.y = 0.52;
-                    obj.add(cone, stripe);
+                const pick = variantHint !== null ? variantHint : Math.random();
+                if (pick < 0.45) {
+                    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.08, 20), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                    base.position.y = 0.04;
+                    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.32, 0.92, 20), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 }));
+                    cone.position.y = 0.5;
+                    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.24, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                    stripe.position.y = 0.54;
+                    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+                    tip.position.y = 0.96;
+                    obj.add(base, cone, stripe, tip);
+                } else if (pick < 0.78) {
+                    const hydrant = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.82, 18), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 }));
+                    hydrant.position.y = 0.41;
+                    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 14), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+                    dome.position.y = 0.82;
+                    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.62, 14).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+                    nozzle.position.y = 0.58;
+                    obj.add(hydrant, dome, nozzle);
                 } else {
-                    const hydrant = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.85, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-                    hydrant.position.y = 0.43;
-                    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-                    cap.position.y = 0.85;
-                    obj.add(hydrant, cap);
+                    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.48, 20), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 }));
+                    pot.position.y = 0.24;
+                    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 }));
+                    bush.position.y = 0.64;
+                    obj.add(pot, bush);
                 }
                 reqSize = 1.0;
-                growValue = 0.045;
-                radius = 0.58;
+                growValue = isW2 ? 0.16 : 0.045;
+                radius = 0.6;
             } else if (tier === 2) {
-                if (Math.random() < 0.6) {
-                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.9, 10), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+                const pick = variantHint !== null ? variantHint : Math.random();
+                if (pick < 0.45) {
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.34, 1.9, 16), new THREE.MeshStandardMaterial({ color: 0x78350f }));
                     trunk.position.y = 0.95;
-                    const crown1 = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 10), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+                    const crown1 = new THREE.Mesh(new THREE.SphereGeometry(1.25, 20, 16), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.65 }));
                     crown1.position.y = 2.35;
-                    const crown2 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-                    crown2.position.set(0.55, 2.9, 0.25);
-                    obj.add(trunk, crown1, crown2);
+                    const crown2 = new THREE.Mesh(new THREE.SphereGeometry(0.92, 18, 14), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.65 }));
+                    crown2.position.set(0.55, 2.95, 0.25);
+                    const crown3 = new THREE.Mesh(new THREE.SphereGeometry(0.82, 18, 14), new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.65 }));
+                    crown3.position.set(-0.5, 2.8, -0.2);
+                    obj.add(trunk, crown1, crown2, crown3);
+                } else if (pick < 0.78) {
+                    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                    base.position.y = 0.175;
+                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 4.1, 16), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 }));
+                    pole.position.y = 2.05;
+                    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.95, 12).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+                    arm.position.set(0.4, 4.05, 0);
+                    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+                    globe.position.set(0.82, 3.92, 0);
+                    obj.add(base, pole, arm, globe);
                 } else {
-                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 4.2, 10), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-                    pole.position.y = 2.1;
-                    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-                    arm.position.set(0.35, 4.15, 0);
-                    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-                    bulb.position.set(0.7, 4.05, 0);
-                    obj.add(pole, arm, bulb);
+                    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.8, 14).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+                    seat.position.y = 0.52;
+                    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.8, 14).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+                    back.position.set(0, 0.92, -0.22);
+                    [-0.7, 0.7].forEach(lx => {
+                        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                        leg.position.set(lx, 0.47, -0.1);
+                        obj.add(leg);
+                    });
+                    obj.add(seat, back);
                 }
-                reqSize = 2.0;
-                growValue = 0.08;
+                reqSize = isW2 ? 4.0 : 2.0;
+                growValue = isW2 ? 0.35 : 0.08;
                 radius = 1.05;
             } else if (tier === 3) {
-                const colors = [0x3b82f6, 0xef4444, 0xfacc15, 0xa855f7, 0xec4899, 0x06b6d4];
+                const colors = [0x3b82f6, 0xef4444, 0xfacc15, 0xa855f7, 0xec4899, 0x06b6d4, 0x10b981];
                 const c = colors[Math.floor(Math.random() * colors.length)];
-                const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.85, 3.5), new THREE.MeshStandardMaterial({ color: c, metalness: 0.55 }));
-                body.position.y = 0.55;
-                const cab = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.65, 1.75), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-                cab.position.y = 1.25;
-                obj.add(body, cab);
-                reqSize = 3.5;
-                growValue = 0.15;
+                const parkedCar = createCarGroup(CAR_MODELS[Math.floor(Math.random() * 5)].id, c, false);
+                obj.add(parkedCar);
+                reqSize = isW2 ? 12.0 : 3.5;
+                growValue = isW2 ? 0.75 : 0.15;
                 radius = 1.75;
-            } else {
-                const h = 8 + Math.random() * 11;
-                const w = 4.6 + Math.random() * 2.4;
-                const wallColors = [0x334155, 0x475569, 0x1e3a8a, 0x312e81, 0x3f3f46];
-                const bMat = new THREE.MeshStandardMaterial({ color: wallColors[Math.floor(Math.random() * wallColors.length)], roughness: 0.45 });
-                const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), bMat);
-                tower.position.y = h / 2;
+            } else if (tier === 4) {
+                const h = 7.5 + Math.random() * 10.5;
+                const w = 4.6 + Math.random() * 2.0;
+                const d = 4.6 + Math.random() * 2.0;
+                const cornerR = 0.95;
+                const wallColors = [0x3b82f6, 0x6366f1, 0x0ea5e9, 0x8b5cf6, 0x334155, 0x475569];
+                const baseColor = wallColors[Math.floor(Math.random() * wallColors.length)];
 
-                const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+                const towerShape = createRoundedBoxShape(w, d, cornerR);
+                const towerGeo = new THREE.ExtrudeGeometry(towerShape, {
+                    depth: h,
+                    bevelEnabled: true,
+                    bevelThickness: 0.25,
+                    bevelSize: 0.2,
+                    bevelSegments: 4
+                });
+                towerGeo.rotateX(-Math.PI / 2);
+                const tower = new THREE.Mesh(towerGeo, new THREE.MeshStandardMaterial({ color: baseColor, roughness: 0.35, metalness: 0.15 }));
+                obj.add(tower);
+
+                const winShape = createRoundedBoxShape(w + 0.12, d + 0.12, cornerR);
                 const levels = Math.floor(h / 2.2);
                 for (let lv = 1; lv < levels; lv++) {
-                    const winBand = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.45, w + 0.08), winMat);
-                    winBand.position.y = lv * 2.1;
+                    const bandGeo = new THREE.ExtrudeGeometry(winShape, { depth: 0.42, bevelEnabled: false });
+                    bandGeo.rotateX(-Math.PI / 2);
+                    const winBand = new THREE.Mesh(bandGeo, new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+                    winBand.position.y = lv * 2.05;
                     obj.add(winBand);
                 }
-                const roofGlow = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.35, w + 0.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-                roofGlow.position.y = h;
-                obj.add(tower, roofGlow);
-                reqSize = 6.0;
-                growValue = 0.28;
-                radius = w * 0.62;
+
+                const roofDome = new THREE.Mesh(
+                    new THREE.CylinderGeometry(w * 0.34, w * 0.4, 0.7, 24),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+                );
+                roofDome.position.y = h + 0.45;
+                const antenna = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.06, 0.1, 1.8, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                );
+                antenna.position.y = h + 1.4;
+                obj.add(roofDome, antenna);
+
+                reqSize = isW2 ? 32.0 : 6.0;
+                growValue = isW2 ? 1.85 : 0.28;
+                radius = Math.max(w, d) * 0.6;
+            } else {
+                const pick = variantHint !== null ? variantHint : Math.random();
+                if (pick < 0.34) {
+                    const bowl = new THREE.Mesh(
+                        new THREE.CylinderGeometry(11.5, 9.5, 6.5, 36, 1, true),
+                        new THREE.MeshStandardMaterial({ color: 0xf8fafc, side: THREE.DoubleSide, roughness: 0.35 })
+                    );
+                    bowl.position.y = 3.25;
+                    const outerRing = new THREE.Mesh(
+                        new THREE.TorusGeometry(11.5, 0.65, 14, 36).rotateX(Math.PI / 2),
+                        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                    );
+                    outerRing.position.y = 6.4;
+                    const pitch = new THREE.Mesh(
+                        new THREE.CircleGeometry(9.2, 32).rotateX(-Math.PI / 2),
+                        new THREE.MeshStandardMaterial({ color: 0x16a34a })
+                    );
+                    pitch.position.y = 0.25;
+                    obj.add(bowl, outerRing, pitch);
+                    reqSize = 75.0;
+                    growValue = 3.5;
+                    radius = 10.5;
+                } else if (pick < 0.68) {
+                    const wheel = new THREE.Mesh(
+                        new THREE.TorusGeometry(9.5, 0.42, 14, 40),
+                        new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.5 })
+                    );
+                    wheel.position.y = 11.2;
+                    const leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.55, 12.2, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+                    leg1.position.set(-2.5, 5.8, 0);
+                    leg1.rotation.z = -0.22;
+                    const leg2 = leg1.clone();
+                    leg2.position.set(2.5, 5.8, 0);
+                    leg2.rotation.z = 0.22;
+                    obj.add(wheel, leg1, leg2);
+                    for (let c = 0; c < 12; c++) {
+                        const ang = (Math.PI * 2 / 12) * c;
+                        const pod = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+                        pod.position.set(Math.cos(ang) * 9.5, 11.2 + Math.sin(ang) * 9.5, 0);
+                        obj.add(pod);
+                    }
+                    reqSize = 75.0;
+                    growValue = 3.8;
+                    radius = 8.5;
+                } else {
+                    const h = 24 + Math.random() * 12;
+                    const w = 8.5;
+                    const d = 8.5;
+                    const towerShape = createRoundedBoxShape(w, d, 1.6);
+                    const towerGeo = new THREE.ExtrudeGeometry(towerShape, { depth: h, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.3, bevelSegments: 4 });
+                    towerGeo.rotateX(-Math.PI / 2);
+                    const tower = new THREE.Mesh(towerGeo, new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.2 }));
+                    const spire = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7.5, 20), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                    spire.position.y = h + 3.8;
+                    obj.add(tower, spire);
+                    reqSize = 75.0;
+                    growValue = 4.2;
+                    radius = 7.2;
+                }
             }
 
             obj.userData = { tier, reqSize, growValue, radius };
             return obj;
         }
 
-        function spawnSingleHoleEdible(tier) {
-            const obj = createHoleWorldObject(tier);
-            let x = (Math.random() - 0.5) * (HOLE_ARENA_HALF * 1.85);
-            let z = (Math.random() - 0.5) * (HOLE_ARENA_HALF * 1.85);
-            if (Math.hypot(x, z) < 10) x += 14;
+        function spawnSingleHoleEdible(tier, fixedPos = null, variantHint = null) {
+            const obj = createHoleWorldObject(tier, variantHint);
+            let x, z;
+            if (fixedPos) {
+                x = fixedPos.x;
+                z = fixedPos.z;
+            } else {
+                const blockCenters = holeCurrentWorld === 2 ? [-110, -55, 0, 55, 110] : [-68, -26, 26, 68];
+                if (tier >= 4) {
+                    const bx = blockCenters[Math.floor(Math.random() * blockCenters.length)];
+                    const bz = blockCenters[Math.floor(Math.random() * blockCenters.length)];
+                    x = bx + (Math.random() - 0.5) * 22;
+                    z = bz + (Math.random() - 0.5) * 22;
+                } else if (tier === 3) {
+                    const roadCoords = holeCurrentWorld === 2 ? [-82, -28, 28, 82] : [-48, 0, 48];
+                    const span = holeArenaHalf - 16;
+                    if (Math.random() < 0.5) {
+                        x = roadCoords[Math.floor(Math.random() * roadCoords.length)] + (Math.random() < 0.5 ? -3.2 : 3.2);
+                        z = (Math.random() - 0.5) * span * 2;
+                    } else {
+                        x = (Math.random() - 0.5) * span * 2;
+                        z = roadCoords[Math.floor(Math.random() * roadCoords.length)] + (Math.random() < 0.5 ? -3.2 : 3.2);
+                    }
+                } else {
+                    const bx = blockCenters[Math.floor(Math.random() * blockCenters.length)];
+                    const bz = blockCenters[Math.floor(Math.random() * blockCenters.length)];
+                    x = bx + (Math.random() - 0.5) * 28;
+                    z = bz + (Math.random() - 0.5) * 28;
+                }
+                if (Math.hypot(x, z) < 15) x += 20;
+            }
             obj.position.set(x, 0, z);
-            obj.rotation.y = Math.random() * Math.PI * 2;
+            if (!fixedPos) obj.rotation.y = Math.random() * Math.PI * 2;
             holeGroup.add(obj);
             holeEdibles.push(obj);
         }
 
-        function buildDecoratedCityArena() {
+        function buildDecoratedCityArena(worldNum = 1) {
+            const isWorld2 = worldNum === 2;
+            holeArenaHalf = isWorld2 ? 150 : 96;
+
             const grassFloor = new THREE.Mesh(
-                new THREE.PlaneGeometry(HOLE_ARENA_HALF * 2.4, HOLE_ARENA_HALF * 2.4).rotateX(-Math.PI / 2),
-                new THREE.MeshStandardMaterial({ color: 0x1e3a2f, roughness: 0.9 })
+                new THREE.PlaneGeometry(holeArenaHalf * 2.5, holeArenaHalf * 2.5).rotateX(-Math.PI / 2),
+                new THREE.MeshStandardMaterial({ color: isWorld2 ? 0x10b981 : 0x22c55e, roughness: 0.85 })
             );
             holeGroup.add(grassFloor);
 
-            const plaza = new THREE.Mesh(
-                new THREE.CircleGeometry(18, 40).rotateX(-Math.PI / 2),
-                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 })
-            );
-            plaza.position.y = 0.02;
-            holeGroup.add(plaza);
+            const blockCenters = isWorld2 ? [-110, -55, 0, 55, 110] : [-68, -26, 26, 68];
+            const blockSize = isWorld2 ? 40 : 32;
+            const sidewalkShape = createRoundedBoxShape(blockSize, blockSize, 5.0);
+            const sidewalkGeo = new THREE.ExtrudeGeometry(sidewalkShape, {
+                depth: 0.16,
+                bevelEnabled: true,
+                bevelThickness: 0.06,
+                bevelSize: 0.25,
+                bevelSegments: 4
+            });
+            sidewalkGeo.rotateX(-Math.PI / 2);
+            const sidewalkMat = new THREE.MeshStandardMaterial({ color: isWorld2 ? 0xfef3c7 : 0xe2e8f0, roughness: 0.75 });
 
-            const plazaRing = new THREE.Mesh(
-                new THREE.RingGeometry(16.8, 18, 40).rotateX(-Math.PI / 2),
-                new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
-            );
-            plazaRing.position.y = 0.03;
-            holeGroup.add(plazaRing);
+            const parkCenters = new Set(['-26,-26', '26,26', '-55,-55', '55,55']);
+            const innerGrassGeo = new THREE.PlaneGeometry(blockSize - 4, blockSize - 4).rotateX(-Math.PI / 2);
+            const parkMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 });
+            const plazaMat = new THREE.MeshStandardMaterial({ color: isWorld2 ? 0xfde68a : 0xcbd5e1, roughness: 0.7 });
 
-            const roadMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
-            const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-            [-52, 0, 52].forEach(coord => {
-                const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(11, HOLE_ARENA_HALF * 2).rotateX(-Math.PI / 2), roadMat);
-                roadNS.position.set(coord, 0.015, 0);
-                const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(HOLE_ARENA_HALF * 2, 11).rotateX(-Math.PI / 2), roadMat);
-                roadEW.position.set(0, 0.015, coord);
+            blockCenters.forEach(bx => {
+                blockCenters.forEach(bz => {
+                    if (isWorld2 && bx === 0 && bz === 0) return;
+                    const island = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+                    island.position.set(bx, 0, bz);
+                    holeGroup.add(island);
+
+                    const isPark = parkCenters.has(`${bx},${bz}`);
+                    const inner = new THREE.Mesh(innerGrassGeo, isPark ? parkMat : plazaMat);
+                    inner.position.set(bx, 0.23, bz);
+                    holeGroup.add(inner);
+
+                    if (isPark) {
+                        const fountainRim = new THREE.Mesh(
+                            new THREE.TorusGeometry(4.2, 0.45, 14, 36).rotateX(Math.PI / 2),
+                            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+                        );
+                        fountainRim.position.set(bx, 0.45, bz);
+                        const water = new THREE.Mesh(
+                            new THREE.CircleGeometry(4.0, 32).rotateX(-Math.PI / 2),
+                            new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.3 })
+                        );
+                        water.position.set(bx, 0.52, bz);
+                        holeGroup.add(fountainRim, water);
+                    }
+                });
+            });
+
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+            const stripeMat = new THREE.MeshBasicMaterial({ color: isWorld2 ? 0xfacc15 : 0xf8fafc });
+            const roadCoords = isWorld2 ? [-82, -28, 28, 82] : [-48, 0, 48];
+            roadCoords.forEach(coord => {
+                const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(13, holeArenaHalf * 2).rotateX(-Math.PI / 2), roadMat);
+                roadNS.position.set(coord, 0.02, 0);
+                const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(holeArenaHalf * 2, 13).rotateX(-Math.PI / 2), roadMat);
+                roadEW.position.set(0, 0.02, coord);
                 holeGroup.add(roadNS, roadEW);
 
-                for (let s = -HOLE_ARENA_HALF + 8; s <= HOLE_ARENA_HALF - 8; s += 8) {
-                    const dashNS = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 3.2).rotateX(-Math.PI / 2), stripeMat);
-                    dashNS.position.set(coord, 0.025, s);
-                    const dashEW = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.25).rotateX(-Math.PI / 2), stripeMat);
-                    dashEW.position.set(s, 0.025, coord);
+                for (let s = -holeArenaHalf + 8; s <= holeArenaHalf - 8; s += 8) {
+                    if (roadCoords.some(rc => Math.abs(s - rc) < 7)) continue;
+                    const dashNS = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 3.2).rotateX(-Math.PI / 2), stripeMat);
+                    dashNS.position.set(coord, 0.035, s);
+                    const dashEW = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.28).rotateX(-Math.PI / 2), stripeMat);
+                    dashEW.position.set(s, 0.035, coord);
                     holeGroup.add(dashNS, dashEW);
                 }
             });
 
-            const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 });
-            [[-26, -26], [26, -26], [-26, 26], [26, 26], [-68, -26], [68, -26], [-68, 26], [68, 26], [-26, -68], [26, -68], [-26, 68], [26, 68]].forEach(([bx, bz]) => {
-                const block = new THREE.Mesh(new THREE.PlaneGeometry(36, 36).rotateX(-Math.PI / 2), sidewalkMat);
-                block.position.set(bx, 0.01, bz);
-                holeGroup.add(block);
-            });
+            const roundaboutAsphalt = new THREE.Mesh(
+                new THREE.CircleGeometry(16, 48).rotateX(-Math.PI / 2),
+                roadMat
+            );
+            roundaboutAsphalt.position.y = 0.025;
+            const roundaboutIsland = new THREE.Mesh(
+                new THREE.CylinderGeometry(7.2, 7.6, 0.35, 36),
+                new THREE.MeshStandardMaterial({ color: isWorld2 ? 0xf59e0b : 0x22c55e, roughness: 0.7 })
+            );
+            roundaboutIsland.position.y = 0.175;
+            const roundaboutCurb = new THREE.Mesh(
+                new THREE.TorusGeometry(7.4, 0.28, 12, 36).rotateX(Math.PI / 2),
+                new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+            );
+            roundaboutCurb.position.y = 0.25;
+            holeGroup.add(roundaboutAsphalt, roundaboutIsland, roundaboutCurb);
 
-            const wallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-            const neonTrimMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+            const neonTrimMat = new THREE.MeshBasicMaterial({ color: isWorld2 ? 0xf59e0b : 0x10b981 });
             [
-                [0, 1.5, -HOLE_ARENA_HALF, HOLE_ARENA_HALF * 2, 3, 1.5],
-                [0, 1.5, HOLE_ARENA_HALF, HOLE_ARENA_HALF * 2, 3, 1.5],
-                [-HOLE_ARENA_HALF, 1.5, 0, 1.5, 3, HOLE_ARENA_HALF * 2],
-                [HOLE_ARENA_HALF, 1.5, 0, 1.5, 3, HOLE_ARENA_HALF * 2]
+                [0, 1.4, -holeArenaHalf, holeArenaHalf * 2, 2.8, 1.8],
+                [0, 1.4, holeArenaHalf, holeArenaHalf * 2, 2.8, 1.8],
+                [-holeArenaHalf, 1.4, 0, 1.8, 2.8, holeArenaHalf * 2],
+                [holeArenaHalf, 1.4, 0, 1.8, 2.8, holeArenaHalf * 2]
             ].forEach(([wx, wy, wz, ww, wh, wd]) => {
                 const w = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, wd), wallMat);
                 w.position.set(wx, wy, wz);
-                const trim = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.1, 0.25, wd + 0.1), neonTrimMat);
-                trim.position.set(wx, wy + 1.5, wz);
+                const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, Math.max(ww, wd), 16), neonTrimMat);
+                if (ww > wd) trim.rotation.z = Math.PI / 2;
+                else trim.rotation.x = Math.PI / 2;
+                trim.position.set(wx, wy + 1.4, wz);
                 holeGroup.add(w, trim);
             });
         }
 
-        function spawnHoleBots() {
-            const botNames = ['TurboBot', 'DriftKing', 'SpeedyNL', 'MaxPro', 'NitroX', 'Racer99', 'ShadowGT', 'Veloce', 'ApexBot', 'StormCar'];
+        function spawnHoleBots(worldNum = 1) {
+            const playerNames = ['MaxRacer01', 'LucasGT', 'SemDrift', 'DaanSpeed', 'MilanTurbo', 'FinnApex', 'NoahV8', 'BramNitro', 'JesseF1', 'LuukPro'];
             const botColors = [0xef4444, 0x3b82f6, 0xf59e0b, 0xa855f7, 0xec4899, 0x06b6d4, 0x84cc16, 0xf97316, 0x14b8a6, 0x6366f1];
             holeBots = [];
+            const spawnSpan = holeArenaHalf * 1.45;
             for (let i = 0; i < 10; i++) {
                 const botCar = createCarGroup(CAR_MODELS[i % CAR_MODELS.length].id, botColors[i], false);
                 const ring = createCarHoleAura(1.85);
                 botCar.add(ring);
-                const startSize = +(1.0 + Math.random() * 1.4).toFixed(2);
-                const visualScale = 1 + (startSize - 1) * 0.28;
+                const startSize = worldNum === 2
+                    ? +(1.0 + Math.random() * 2.2).toFixed(2)
+                    : +(1.0 + Math.random() * 0.65).toFixed(2);
+                const nameTag = createPlayerNameTag(playerNames[i], startSize, false);
+                botCar.add(nameTag);
+                const visualScale = worldNum === 2
+                    ? 1 + (startSize - 1) * 0.08
+                    : 1 + (startSize - 1) * 0.24;
                 botCar.scale.setScalar(visualScale);
-                botCar.position.set((Math.random() - 0.5) * 140, 0, (Math.random() - 0.5) * 140);
+                botCar.position.set((Math.random() - 0.5) * spawnSpan, 0, (Math.random() - 0.5) * spawnSpan);
                 holeGroup.add(botCar);
-                holeBots.push({ name: botNames[i], mesh: botCar, size: startSize, heading: Math.random() * Math.PI * 2, turnTimer: 0 });
+                const skillFactor = 0.68 + (i / 10) * 0.44; // Net 1 tikje betere bots: competitief, maar eerlijk
+                holeBots.push({
+                    name: playerNames[i],
+                    mesh: botCar,
+                    nameTag,
+                    lastTagSize: startSize,
+                    size: startSize,
+                    heading: Math.random() * Math.PI * 2,
+                    turnTimer: 0,
+                    skill: skillFactor,
+                    speedBoost: 0
+                });
             }
         }
 
+        function createPlayerNameTag(name, sizeVal, isRemotePlayer = false) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 360;
+            canvas.height = 84;
+            const spriteMat = new THREE.SpriteMaterial({
+                map: new THREE.CanvasTexture(canvas),
+                transparent: true,
+                depthTest: false
+            });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.position.set(0, 2.75, 0);
+            sprite.scale.set(4.6, 1.08, 1);
+            sprite.userData = { canvas, name, isRemotePlayer };
+            updatePlayerNameTag(sprite, sizeVal);
+            return sprite;
+        }
+
+        function updatePlayerNameTag(sprite, sizeVal) {
+            if (!sprite || !sprite.userData || !sprite.userData.canvas) return;
+            const { canvas, name, isRemotePlayer } = sprite.userData;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Donkere afgeronde pil-achtergrond
+            ctx.fillStyle = isRemotePlayer ? 'rgba(6, 78, 59, 0.88)' : 'rgba(15, 23, 42, 0.86)';
+            ctx.beginPath();
+            ctx.roundRect(12, 12, canvas.width - 24, canvas.height - 24, 24);
+            ctx.fill();
+
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = isRemotePlayer ? '#34d399' : '#38bdf8';
+            ctx.stroke();
+
+            // Naam + Grootte tekst
+            ctx.font = '900 26px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${name} • ${Number(sizeVal).toFixed(1)}`, canvas.width / 2, canvas.height / 2 + 1);
+
+            if (sprite.material && sprite.material.map) {
+                sprite.material.map.needsUpdate = true;
+            }
+        }
+
+        function getHoleMaxSize() {
+            return holeCurrentWorld === 2 ? 100.0 : 20.0;
+        }
+
+        function getHoleVisualScale(sizeVal) {
+            return holeCurrentWorld === 2
+                ? 1 + (sizeVal - 1) * 0.08
+                : 1 + (sizeVal - 1) * 0.24;
+        }
+
+        function triggerHoleWorld2Victory() {
+            clearInterval(holeSyncInterval);
+            if (db && fbUser) {
+                deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hole_players', holeSessionId)).catch(() => {});
+            }
+            saveData.coins += 150;
+            writeSaveData();
+            updateUIStats();
+            playSound('gift');
+            gameState = 'HOLE_WIN';
+            holeHud.classList.add('hidden');
+            document.getElementById('hole-win-modal').classList.remove('hidden');
+        }
+
         function updateHoleScaleAndUI() {
-            const visualScale = 1 + (holeSize - 1) * 0.28;
+            const currentWholeLevel = Math.floor(holeSize);
+            if (currentWholeLevel > holeLastRewardedLevel) {
+                const levelsGained = currentWholeLevel - holeLastRewardedLevel;
+                const coinBonus = levelsGained * 10;
+                holeLastRewardedLevel = currentWholeLevel;
+                saveData.coins += coinBonus;
+                writeSaveData();
+                updateUIStats();
+                playSound('coin');
+                showFloatingScorePopup(`+€${coinBonus}`);
+            }
+
+            const visualScale = getHoleVisualScale(holeSize);
             if (playerCar) playerCar.scale.setScalar(visualScale);
             document.getElementById('hole-size-display').textContent = holeSize.toFixed(1);
+            document.getElementById('hole-goal-display').textContent = holeCurrentWorld === 2 ? '/ 100.0' : '/ 20.0';
+            document.getElementById('hole-world-badge').textContent = holeCurrentWorld === 2 ? 'Mega-Stad (W2)' : 'Wereld 1';
+
             const eatLabel = document.getElementById('hole-can-eat-label');
-            if (holeSize < 2.0) eatLabel.textContent = 'Eetbaar: Pionnen & Brandkranen (tot 2.0)';
-            else if (holeSize < 3.5) eatLabel.textContent = 'Eetbaar: Bomen & Lantaarnpalen (tot 3.5)';
-            else if (holeSize < 6.0) eatLabel.textContent = 'Eetbaar: Geparkeerde Auto\'s (tot 6.0)';
-            else eatLabel.textContent = 'Eetbaar: ALLES (Wolkenkrabbers & Spelers)!';
+            if (holeCurrentWorld === 2) {
+                if (holeSize < 4.0) eatLabel.textContent = 'Eetbaar: Pionnen & Brandkranen (4.0 -> Bomen)';
+                else if (holeSize < 12.0) eatLabel.textContent = 'Eetbaar: Bomen & Lantaarns (12.0 -> Auto\'s)';
+                else if (holeSize < 32.0) eatLabel.textContent = 'Eetbaar: Auto\'s (32.0 -> Wolkenkrabbers)';
+                else if (holeSize < 75.0) eatLabel.textContent = 'Eetbaar: Wolkenkrabbers (75.0 -> ALLES!)';
+                else eatLabel.textContent = 'Eetbaar: ALLES! Bereik Level 100 om te winnen!';
+            } else {
+                if (holeSize < 2.0) eatLabel.textContent = 'Eetbaar: Pionnen & Brandkranen (tot 2.0)';
+                else if (holeSize < 3.5) eatLabel.textContent = 'Eetbaar: Bomen & Lantaarnpalen (tot 3.5)';
+                else if (holeSize < 6.0) eatLabel.textContent = 'Eetbaar: Geparkeerde Auto\'s (tot 6.0)';
+                else if (holeSize < 20.0) eatLabel.textContent = 'Eetbaar: Wolkenkrabbers (Bij 20.0 -> Wereld 2!)';
+                else eatLabel.textContent = 'Wereld 2 Ontgrendeld! Klik boven op Mega-Stad!';
+            }
+
+            const world2Btn = document.getElementById('btn-hole-world2');
+            if (holeCurrentWorld === 1 && holeSize >= 20.0) {
+                world2Btn.classList.remove('hidden');
+            } else {
+                world2Btn.classList.add('hidden');
+            }
+
+            if (holeCurrentWorld === 2 && holeSize >= 100.0 && gameState === 'HOLE') {
+                triggerHoleWorld2Victory();
+            }
+        }
+
+        function updateHoleBuffsUI() {
+            const buffsEl = document.getElementById('hole-active-buffs');
+            if (!buffsEl) return;
+            let html = '';
+            if (holeShieldTimer > 0) {
+                html += `<span class="px-2 py-0.5 rounded-lg bg-sky-500/30 border border-sky-300 text-sky-200 font-arcade text-[10px] font-bold">&#128737; Schild ${Math.ceil(holeShieldTimer)}s</span>`;
+            }
+            if (holeSpeedBoostTimer > 0) {
+                html += `<span class="px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-300 text-amber-200 font-arcade text-[10px] font-bold">&#9889; Turbo Speed ${Math.ceil(holeSpeedBoostTimer)}s</span>`;
+            }
+            buffsEl.innerHTML = html;
         }
 
         function updateHoleLeaderboard() {
-            const myName = saveData.accountUsername || 'Jij';
             const entries = [
-                { name: myName + ' (Jij)', size: holeSize, isMe: true },
+                { name: (saveData.accountUsername || 'Jij') + ' (Jij)', size: holeSize, isMe: true },
                 ...holeBots.map(b => ({ name: b.name, size: b.size, isMe: false })),
-                ...holeRemotePlayers.map(r => ({ name: r.username || 'Speler', size: r.size || 1.0, isMe: false }))
-            ].sort((a, b) => b.size - a.size).slice(0, 5);
-
-            const lbEl = document.getElementById('hole-leaderboard-list');
-            lbEl.innerHTML = entries.map((e, idx) => `
+                ...holeRemotePlayers.map(rp => ({ name: rp.username || 'Speler', size: rp.size || 1.0, isMe: false }))
+            ];
+            entries.sort((a, b) => b.size - a.size);
+            const listEl = document.getElementById('hole-leaderboard-list');
+            if (!listEl) return;
+            listEl.innerHTML = entries.slice(0, 5).map((e, idx) => `
                 <div class="flex justify-between gap-3 ${e.isMe ? 'text-emerald-300 font-black' : 'text-slate-200'}">
                     <span class="truncate">${idx + 1}. ${e.name}</span>
                     <span class="font-arcade">${e.size.toFixed(1)}</span>
                 </div>
             `).join('');
-            document.getElementById('hole-online-count').textContent = `${holeBots.length} Bots + ${holeRemotePlayers.length + 1} Online`;
         }
 
         async function publishHolePresence() {
-            if (!db || !fbUser || gameState !== 'HOLE') return;
+            if (!db || !fbUser || gameState !== 'HOLE' || !playerCar) return;
             try {
                 await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hole_players', holeSessionId), {
-                    sessionId: holeSessionId,
-                    username: saveData.accountUsername || 'Racer',
+                    username: saveData.accountUsername || 'GastRacer',
                     carId: saveData.selectedCar,
                     colorHex: getSelectedPaint().hexNum,
-                    x: playerCar ? playerCar.position.x : 0,
-                    z: playerCar ? playerCar.position.z : 0,
+                    x: playerCar.position.x,
+                    z: playerCar.position.z,
                     heading: holeHeading,
                     size: holeSize,
+                    world: holeCurrentWorld,
                     updatedAt: Date.now()
                 });
             } catch (e) {}
         }
 
-        function startHoleGame() {
+        function startHoleGame(worldNum = 1, keepCurrentSize = false) {
             ensureAudioReady();
             resetEntities();
+            if (holeGroup) {
+                scene.remove(holeGroup);
+                holeGroup = null;
+            }
+            Object.values(holeRemoteMeshes).forEach(m => scene.remove(m));
+            holeRemoteMeshes = {};
+            holeEdibles = [];
+            holePowerups = [];
+            holePowerupTimer = 10;
+            holeLastFrameTime = performance.now();
+            holeShieldTimer = 0;
+            holeSpeedBoostTimer = 0;
+            holeCurrentWorld = worldNum;
+
             roadGroup.visible = false;
             showroomFloor.visible = false;
-            scene.background = new THREE.Color(0x38bdf8);
-            scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0042);
+            if (worldNum === 2) {
+                scene.background = new THREE.Color(0xf59e0b);
+                scene.fog = new THREE.FogExp2(0xfde68a, 0.0028);
+            } else {
+                scene.background = new THREE.Color(0x38bdf8);
+                scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0038);
+            }
 
             holeGroup = new THREE.Group();
             scene.add(holeGroup);
-            buildDecoratedCityArena();
+            buildDecoratedCityArena(worldNum);
 
             buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
-            holeSize = 1.0;
-            holeEatCount = 0;
+            if (!keepCurrentSize) {
+                holeSize = 1.0;
+                holeLastRewardedLevel = 1;
+                holeEatCount = 0;
+            }
             holeHeading = 0;
-            holeTimeRemaining = 120;
-            playerCar.position.set(0, 0, 0);
+            playerCar.position.set(0, 0, 14);
             playerCar.rotation.set(0, 0, 0);
 
             holePlayerRing = createCarHoleAura(1.85);
             playerCar.add(holePlayerRing);
+            holeShieldBubble = createShieldBubbleMesh();
+            playerCar.add(holeShieldBubble);
 
-            for (let i = 0; i < 65; i++) spawnSingleHoleEdible(1);
-            for (let i = 0; i < 36; i++) spawnSingleHoleEdible(2);
-            for (let i = 0; i < 22; i++) spawnSingleHoleEdible(3);
-            for (let i = 0; i < 16; i++) spawnSingleHoleEdible(4);
-            spawnHoleBots();
+            if (worldNum === 2) {
+                const megaCoords = [-110, -55, 55, 110];
+                megaCoords.forEach((bx, ix) => {
+                    megaCoords.forEach((bz, iz) => {
+                        spawnSingleHoleEdible(5, { x: bx, z: bz }, ((ix + iz) % 3) * 0.34);
+                    });
+                });
+                for (let i = 0; i < 40; i++) spawnSingleHoleEdible(4);
+                for (let i = 0; i < 45; i++) spawnSingleHoleEdible(3);
+                for (let i = 0; i < 55; i++) spawnSingleHoleEdible(2);
+                for (let i = 0; i < 70; i++) spawnSingleHoleEdible(1);
+            } else {
+                const blockCenters = [-68, -26, 26, 68];
+                blockCenters.forEach(bx => {
+                    blockCenters.forEach(bz => {
+                        if (Math.abs(bx) === 26 && Math.abs(bz) === 26 && bx === bz) return;
+                        [[-7.5, -7.5], [7.5, -7.5], [-7.5, 7.5], [7.5, 7.5]].forEach(([ox, oz]) => {
+                            spawnSingleHoleEdible(4, { x: bx + ox, z: bz + oz });
+                        });
+                    });
+                });
+
+                for (let i = 0; i < 55; i++) spawnSingleHoleEdible(1);
+                for (let i = 0; i < 28; i++) spawnSingleHoleEdible(2);
+                for (let i = 0; i < 22; i++) spawnSingleHoleEdible(3);
+            }
+
+            spawnRandomHolePowerup();
+            spawnRandomHolePowerup();
+            spawnHoleBots(worldNum);
 
             startScreen.classList.add('hidden');
             gameoverScreen.classList.add('hidden');
@@ -1736,27 +2354,19 @@
             holeHud.classList.remove('hidden');
 
             updateHoleScaleAndUI();
+            updateHoleBuffsUI();
             updateHoleLeaderboard();
             gameState = 'HOLE';
 
-            clearInterval(holeTimerInterval);
-            holeTimerInterval = setInterval(() => {
-                if (gameState !== 'HOLE') return;
-                holeTimeRemaining--;
-                const m = String(Math.floor(holeTimeRemaining / 60)).padStart(2, '0');
-                const s = String(holeTimeRemaining % 60).padStart(2, '0');
-                document.getElementById('hole-timer-display').textContent = `${m}:${s}`;
-                updateHoleLeaderboard();
-                if (holeTimeRemaining <= 0) exitHoleGame(true);
-            }, 1000);
-
             clearInterval(holeSyncInterval);
             publishHolePresence();
-            holeSyncInterval = setInterval(publishHolePresence, 600);
+            holeSyncInterval = setInterval(() => {
+                publishHolePresence();
+                updateHoleLeaderboard();
+            }, 600);
         }
 
-        function exitHoleGame(completedRound = false) {
-            clearInterval(holeTimerInterval);
+        function exitHoleGame() {
             clearInterval(holeSyncInterval);
 
             if (db && fbUser) {
@@ -1770,19 +2380,15 @@
             Object.values(holeRemoteMeshes).forEach(m => scene.remove(m));
             holeRemoteMeshes = {};
             holeEdibles = [];
+            holePowerups = [];
             holeBots = [];
 
-            const reward = Math.max(15, Math.floor(holeSize * 25));
+            const reward = Math.max(15, Math.floor(holeSize * 20));
             saveData.coins += reward;
             writeSaveData();
             updateUIStats();
 
-            if (completedRound) {
-                playSound('gift');
-                showToast(`Ronde voorbij! Je eindigde op grootte ${holeSize.toFixed(1)} (+€${reward} munten)!`);
-            } else {
-                showToast(`Turbo Hole gestopt (+€${reward} munten verdiend)`);
-            }
+            showToast(`Turbo Hole verlaten (+€${reward} munten verdiend)`);
 
             holeHud.classList.add('hidden');
             roadGroup.visible = true;
@@ -1802,17 +2408,40 @@
         function updateHoleModeFrame() {
             if (!playerCar || !holeGroup) return;
 
+            const now = performance.now();
+            const dt = Math.min(0.1, (now - (holeLastFrameTime || now)) / 1000);
+            holeLastFrameTime = now;
+
+            // Elke 10 seconden een random Schild of Speed-powerup in de wereld plaatsen
+            holePowerupTimer -= dt;
+            if (holePowerupTimer <= 0) {
+                spawnRandomHolePowerup();
+                holePowerupTimer = 10;
+            }
+            const nextPuEl = document.getElementById('hole-next-powerup-label');
+            if (nextPuEl) nextPuEl.textContent = `Power-up over ${Math.max(1, Math.ceil(holePowerupTimer))}s`;
+
+            if (holeShieldTimer > 0) {
+                holeShieldTimer = Math.max(0, holeShieldTimer - dt);
+                if (holeShieldBubble) holeShieldBubble.visible = holeShieldTimer > 0;
+                updateHoleBuffsUI();
+            }
+            if (holeSpeedBoostTimer > 0) {
+                holeSpeedBoostTimer = Math.max(0, holeSpeedBoostTimer - dt);
+                updateHoleBuffsUI();
+            }
+
             if (holeKeys.left) holeHeading += 0.048;
             if (holeKeys.right) holeHeading -= 0.048;
 
-            const moveSpeed = 0.36;
+            const moveSpeed = holeSpeedBoostTimer > 0 ? 0.62 : 0.36;
             playerCar.position.x -= Math.sin(holeHeading) * moveSpeed;
             playerCar.position.z -= Math.cos(holeHeading) * moveSpeed;
-            playerCar.position.x = Math.max(-HOLE_ARENA_HALF + 3, Math.min(HOLE_ARENA_HALF - 3, playerCar.position.x));
-            playerCar.position.z = Math.max(-HOLE_ARENA_HALF + 3, Math.min(HOLE_ARENA_HALF - 3, playerCar.position.z));
+            playerCar.position.x = Math.max(-holeArenaHalf + 3, Math.min(holeArenaHalf - 3, playerCar.position.x));
+            playerCar.position.z = Math.max(-holeArenaHalf + 3, Math.min(holeArenaHalf - 3, playerCar.position.z));
             playerCar.rotation.y = holeHeading;
 
-            const visualScale = 1 + (holeSize - 1) * 0.28;
+            const visualScale = getHoleVisualScale(holeSize);
             const camDist = 9 + visualScale * 4.2;
             const camHeight = 6.5 + visualScale * 3.4;
             const desiredCamX = playerCar.position.x + Math.sin(holeHeading) * camDist;
@@ -1823,12 +2452,39 @@
             camera.lookAt(playerCar.position.x, 0.8 * visualScale, playerCar.position.z);
 
             const eatRadius = 1.85 * visualScale;
+
+            // Check of speler een Schild of Speed-powerup oppakt
+            for (let pIdx = holePowerups.length - 1; pIdx >= 0; pIdx--) {
+                const pu = holePowerups[pIdx];
+                if (pu.userData.iconGroup) {
+                    pu.userData.iconGroup.rotation.y += 0.04;
+                    pu.userData.iconGroup.position.y = 1.45 + Math.sin(now * 0.004 + pIdx) * 0.22;
+                }
+                const distPu = Math.hypot(playerCar.position.x - pu.position.x, playerCar.position.z - pu.position.z);
+                if (distPu < eatRadius + 1.3) {
+                    if (pu.userData.type === 'shield') {
+                        holeShieldTimer = 10;
+                        if (holeShieldBubble) holeShieldBubble.visible = true;
+                        playSound('gift');
+                        showToast('Schild geactiveerd! 10 seconden onkwetsbaar!');
+                    } else {
+                        holeSpeedBoostTimer = 8;
+                        playSound('jump');
+                        showToast('Turbo Speed geactiveerd! 8 seconden supersnel!');
+                    }
+                    updateHoleBuffsUI();
+                    holeGroup.remove(pu);
+                    holePowerups.splice(pIdx, 1);
+                }
+            }
+
             for (let i = holeEdibles.length - 1; i >= 0; i--) {
                 const obj = holeEdibles[i];
                 const dist = Math.hypot(playerCar.position.x - obj.position.x, playerCar.position.z - obj.position.z);
                 if (dist < eatRadius + obj.userData.radius * 0.35 && holeSize >= obj.userData.reqSize) {
                     const tier = obj.userData.tier;
-                    holeSize = +(holeSize + obj.userData.growValue).toFixed(2);
+                    const maxCap = getHoleMaxSize();
+                    holeSize = Math.min(maxCap, +(holeSize + obj.userData.growValue).toFixed(2));
                     holeEatCount++;
                     if (holeEatCount % 3 === 0) playSound('coin');
                     holeGroup.remove(obj);
@@ -1838,51 +2494,146 @@
                 }
             }
 
+            const maxBotCap = getHoleMaxSize();
+
             holeBots.forEach(bot => {
+                // Slimme AI: zoek het beste eetbare object of een kleinere prooi in de buurt
                 bot.turnTimer--;
                 if (bot.turnTimer <= 0) {
-                    bot.heading += (Math.random() - 0.5) * 1.4;
-                    bot.turnTimer = 35 + Math.floor(Math.random() * 55);
+                    let bestTarget = null;
+                    let bestScore = -Infinity;
+
+                    // Zoek het meest waardevolle eetbare object binnen bereik (alleen als bot nog niet aan het max van deze wereld zit)
+                    if (bot.size < maxBotCap) {
+                        for (let k = 0; k < holeEdibles.length; k++) {
+                            const ed = holeEdibles[k];
+                            if (bot.size >= ed.userData.reqSize) {
+                                const d = Math.hypot(ed.position.x - bot.mesh.position.x, ed.position.z - bot.mesh.position.z);
+                                if (d < 85) {
+                                    const score = (ed.userData.growValue * 35) - d * 0.45;
+                                    if (score > bestScore) {
+                                        bestScore = score;
+                                        bestTarget = ed.position;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Top-bots jagen af en toe op de speler als je in de buurt bent
+                    if (bot.skill > 0.84 && holeSize * 1.24 < bot.size && holeShieldTimer <= 0) {
+                        const dPlayer = Math.hypot(playerCar.position.x - bot.mesh.position.x, playerCar.position.z - bot.mesh.position.z);
+                        if (dPlayer < 34) {
+                            bestTarget = playerCar.position;
+                        }
+                    }
+
+                    if (bestTarget) {
+                        const dx = bestTarget.x - bot.mesh.position.x;
+                        const dz = bestTarget.z - bot.mesh.position.z;
+                        const desiredHeading = Math.atan2(-dx, -dz);
+                        let diff = desiredHeading - bot.heading;
+                        while (diff > Math.PI) diff -= Math.PI * 2;
+                        while (diff < -Math.PI) diff += Math.PI * 2;
+                        bot.heading += Math.max(-0.5, Math.min(0.5, diff));
+                        bot.turnTimer = 7 + Math.floor(Math.random() * 9);
+                    } else {
+                        bot.heading += (Math.random() - 0.5) * 1.1;
+                        bot.turnTimer = 18 + Math.floor(Math.random() * 22);
+                    }
                 }
-                bot.mesh.position.x -= Math.sin(bot.heading) * 0.26;
-                bot.mesh.position.z -= Math.cos(bot.heading) * 0.26;
-                if (Math.abs(bot.mesh.position.x) > HOLE_ARENA_HALF - 5 || Math.abs(bot.mesh.position.z) > HOLE_ARENA_HALF - 5) {
-                    bot.heading += Math.PI * 0.75;
+
+                // Bots kunnen ook speed power-ups oppakken
+                if (bot.speedBoost > 0) bot.speedBoost = Math.max(0, bot.speedBoost - dt);
+                for (let pIdx = holePowerups.length - 1; pIdx >= 0; pIdx--) {
+                    const pu = holePowerups[pIdx];
+                    if (Math.hypot(bot.mesh.position.x - pu.position.x, bot.mesh.position.z - pu.position.z) < 2.2 * getHoleVisualScale(bot.size)) {
+                        if (pu.userData.type === 'speed') bot.speedBoost = 6;
+                        holeGroup.remove(pu);
+                        holePowerups.splice(pIdx, 1);
+                    }
+                }
+
+                const baseBotSpeed = (holeCurrentWorld === 2 ? 0.30 : 0.25) * (0.85 + bot.skill * 0.22);
+                const botSpeed = bot.speedBoost > 0 ? baseBotSpeed * 1.45 : baseBotSpeed;
+                bot.mesh.position.x -= Math.sin(bot.heading) * botSpeed;
+                bot.mesh.position.z -= Math.cos(bot.heading) * botSpeed;
+
+                if (Math.abs(bot.mesh.position.x) > holeArenaHalf - 5 || Math.abs(bot.mesh.position.z) > holeArenaHalf - 5) {
+                    const toCenter = Math.atan2(bot.mesh.position.x, bot.mesh.position.z);
+                    bot.heading = toCenter + (Math.random() - 0.5) * 0.5;
                 }
                 bot.mesh.rotation.y = bot.heading;
 
-                const botScale = 1 + (bot.size - 1) * 0.28;
+                const botScale = getHoleVisualScale(bot.size);
                 const botRadius = 1.85 * botScale;
-                for (let j = holeEdibles.length - 1; j >= 0; j--) {
-                    const obj = holeEdibles[j];
-                    if (bot.size >= obj.userData.reqSize && Math.hypot(bot.mesh.position.x - obj.position.x, bot.mesh.position.z - obj.position.z) < botRadius) {
-                        const t = obj.userData.tier;
-                        bot.size = +(bot.size + obj.userData.growValue * 0.6).toFixed(2);
-                        bot.mesh.scale.setScalar(1 + (bot.size - 1) * 0.28);
-                        holeGroup.remove(obj);
-                        holeEdibles.splice(j, 1);
-                        spawnSingleHoleEdible(t);
-                        break;
+
+                // Bots eten alleen nog objecten zolang ze onder de wereldlimiet (20.0 in W1 / 100.0 in W2) zitten
+                if (bot.size < maxBotCap) {
+                    for (let j = holeEdibles.length - 1; j >= 0; j--) {
+                        const obj = holeEdibles[j];
+                        const distObj = Math.hypot(bot.mesh.position.x - obj.position.x, bot.mesh.position.z - obj.position.z);
+                        if (bot.size >= obj.userData.reqSize && distObj < botRadius + obj.userData.radius * 0.35) {
+                            const t = obj.userData.tier;
+                            const growthMult = (holeCurrentWorld === 2 ? 0.85 : 0.68) * bot.skill;
+                            bot.size = Math.min(maxBotCap, +(bot.size + obj.userData.growValue * growthMult).toFixed(2));
+                            bot.mesh.scale.setScalar(getHoleVisualScale(bot.size));
+                            holeGroup.remove(obj);
+                            holeEdibles.splice(j, 1);
+                            spawnSingleHoleEdible(t);
+                            break;
+                        }
                     }
+                }
+
+                // Bots kunnen ook andere kleinere bots opeten (tot aan het wereldplafond)
+                for (let bOtherIdx = 0; bOtherIdx < holeBots.length; bOtherIdx++) {
+                    const otherBot = holeBots[bOtherIdx];
+                    if (otherBot === bot) continue;
+                    const distBots = Math.hypot(bot.mesh.position.x - otherBot.mesh.position.x, bot.mesh.position.z - otherBot.mesh.position.z);
+                    if (distBots < botRadius * 0.85 && bot.size > otherBot.size * 1.18) {
+                        const steal = Math.min(holeCurrentWorld === 2 ? 3.5 : 1.2, otherBot.size * 0.3);
+                        bot.size = Math.min(maxBotCap, +(bot.size + steal).toFixed(2));
+                        bot.mesh.scale.setScalar(getHoleVisualScale(bot.size));
+                        otherBot.size = Math.max(1.0, +(holeSize * 0.35).toFixed(2));
+                        otherBot.mesh.scale.setScalar(getHoleVisualScale(otherBot.size));
+                        otherBot.mesh.position.set((Math.random() - 0.5) * (holeArenaHalf * 1.4), 0, (Math.random() - 0.5) * (holeArenaHalf * 1.4));
+                    }
+                }
+
+                // Update zwevend naamlabel + grootte van de bot
+                if (bot.nameTag && Math.abs(bot.size - bot.lastTagSize) >= 0.1) {
+                    bot.lastTagSize = bot.size;
+                    updatePlayerNameTag(bot.nameTag, bot.size);
                 }
 
                 const distToPlayer = Math.hypot(playerCar.position.x - bot.mesh.position.x, playerCar.position.z - bot.mesh.position.z);
                 if (distToPlayer < Math.max(eatRadius, botRadius) * 0.85) {
                     if (holeSize > bot.size * 1.15) {
-                        const gain = +(Math.min(0.45, bot.size * 0.16)).toFixed(2);
-                        holeSize = +(holeSize + gain).toFixed(2);
+                        const gain = +(Math.min(holeCurrentWorld === 2 ? 2.5 : 0.85, bot.size * 0.25)).toFixed(2);
+                        holeSize = Math.min(maxBotCap, +(holeSize + gain).toFixed(2));
                         playSound('gift');
                         showToast(`Je hebt ${bot.name} opgegeten! (+${gain} Grootte)`);
                         updateHoleScaleAndUI();
-                        bot.size = 1.0;
-                        bot.mesh.scale.setScalar(1);
-                        bot.mesh.position.set((Math.random() - 0.5) * 140, 0, (Math.random() - 0.5) * 140);
+                        // Opgegeten bot respawnt met een passend level zodat de arena spannend blijft
+                        bot.size = Math.min(maxBotCap, Math.max(1.0, +(holeSize * (0.35 + Math.random() * 0.25)).toFixed(2)));
+                        bot.mesh.scale.setScalar(getHoleVisualScale(bot.size));
+                        if (bot.nameTag) {
+                            bot.lastTagSize = bot.size;
+                            updatePlayerNameTag(bot.nameTag, bot.size);
+                        }
+                        bot.mesh.position.set((Math.random() - 0.5) * (holeArenaHalf * 1.3), 0, (Math.random() - 0.5) * (holeArenaHalf * 1.3));
                     } else if (bot.size > holeSize * 1.15) {
-                        playSound('crash');
-                        showToast(`Opgegeten door ${bot.name}! Opnieuw op grootte 1.0`);
-                        holeSize = 1.0;
-                        playerCar.position.set((Math.random() - 0.5) * 80, 0, (Math.random() - 0.5) * 80);
-                        updateHoleScaleAndUI();
+                        if (holeShieldTimer > 0) {
+                            // Schild beschermt je tegen grotere spelers!
+                            bot.heading += Math.PI;
+                            bot.mesh.position.x -= Math.sin(bot.heading) * 3;
+                            bot.mesh.position.z -= Math.cos(bot.heading) * 3;
+                        } else {
+                            playSound('crash');
+                            showToast(`Opgegeten door ${bot.name}! Opnieuw op level 1.0`);
+                            startHoleGame(holeCurrentWorld, false);
+                        }
                     }
                 }
             });
@@ -1891,20 +2642,29 @@
             holeRemotePlayers.forEach(rp => {
                 activeIds.add(rp.sessionId);
                 let rMesh = holeRemoteMeshes[rp.sessionId];
+                const remoteSize = Math.min(maxBotCap, rp.size || 1.0);
                 if (!rMesh) {
                     rMesh = createCarGroup(rp.carId || 'supercar_gt', rp.colorHex || 0x38bdf8, false);
                     rMesh.add(createCarHoleAura(1.85));
+                    const rTag = createPlayerNameTag(rp.username || 'Speler', remoteSize, true);
+                    rMesh.userData.nameTag = rTag;
+                    rMesh.userData.lastTagSize = remoteSize;
+                    rMesh.add(rTag);
                     scene.add(rMesh);
                     holeRemoteMeshes[rp.sessionId] = rMesh;
                 }
                 rMesh.position.x += ((rp.x || 0) - rMesh.position.x) * 0.25;
                 rMesh.position.z += ((rp.z || 0) - rMesh.position.z) * 0.25;
                 rMesh.rotation.y = rp.heading || 0;
-                rMesh.scale.setScalar(1 + ((rp.size || 1.0) - 1) * 0.28);
+                rMesh.scale.setScalar(getHoleVisualScale(remoteSize));
+                if (rMesh.userData.nameTag && Math.abs(remoteSize - (rMesh.userData.lastTagSize || 0)) >= 0.1) {
+                    rMesh.userData.lastTagSize = remoteSize;
+                    updatePlayerNameTag(rMesh.userData.nameTag, remoteSize);
+                }
 
                 const distRemote = Math.hypot(playerCar.position.x - rMesh.position.x, playerCar.position.z - rMesh.position.z);
-                if (distRemote < eatRadius && holeSize > (rp.size || 1.0) * 1.18) {
-                    holeSize = +(holeSize + 0.25).toFixed(2);
+                if (distRemote < eatRadius && holeSize > remoteSize * 1.18) {
+                    holeSize = Math.min(maxBotCap, +(holeSize + 0.35).toFixed(2));
                     playSound('gift');
                     showToast(`Je hebt online speler ${rp.username} opgegeten!`);
                     updateHoleScaleAndUI();
@@ -1929,22 +2689,6 @@
 
             const car = getSelectedCarModel();
             document.getElementById('hud-multiplier-badge').textContent = `${car.multiplier}x Punten`;
-
-            const holeBtn = document.getElementById('btn-play-hole-mode');
-            const holeBadge = document.getElementById('hole-mode-badge');
-            const holeIcon = document.getElementById('hole-mode-icon');
-            const holeTitle = document.getElementById('hole-mode-title');
-            const holeBtnLabel = document.getElementById('hole-mode-btn-label');
-
-            if (holeBtn && holeBtnLabel) {
-                holeBtn.className = 'group relative overflow-hidden rounded-3xl bg-slate-800/80 border-2 border-slate-700 p-5 sm:p-6 text-left cursor-not-allowed shadow-2xl flex flex-col justify-between min-h-[155px] opacity-80';
-                holeBadge.className = 'px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-arcade text-[10px] font-black uppercase tracking-wider';
-                holeBadge.innerHTML = '&#9203; COMING SOON';
-                holeIcon.className = 'text-3xl grayscale opacity-75';
-                holeTitle.className = 'font-arcade text-2xl sm:text-3xl font-black text-slate-300 tracking-wide';
-                holeBtnLabel.className = 'text-xs sm:text-sm text-amber-200/80 font-semibold mt-1';
-                holeBtnLabel.textContent = 'Coming Soon • Binnenkort beschikbaar!';
-            }
         }
 
         function updateAccountStatusUI() {
@@ -2859,9 +3603,36 @@
         document.getElementById('btn-close-shop').onclick = closeShop;
 
         document.getElementById('btn-play-hole-mode').onclick = () => {
-            showToast('Turbo Hole is binnenkort beschikbaar (Coming Soon)!');
+            startHoleGame(1, false);
         };
-        document.getElementById('btn-exit-hole-mode').onclick = () => exitHoleGame(false);
+        document.getElementById('btn-hole-world2').onclick = () => {
+            if (holeSize >= 20.0 && holeCurrentWorld === 1) {
+                saveData.coins += 50;
+                writeSaveData();
+                updateUIStats();
+                playSound('gift');
+                showToast('Mega-Stad (Wereld 2)! +€50 bonus! Levels gereset naar 1.0 — haal Level 100!');
+                startHoleGame(2, false);
+            }
+        };
+        document.getElementById('btn-exit-hole-mode').onclick = () => exitHoleGame();
+        document.getElementById('btn-hole-win-replay').onclick = () => {
+            document.getElementById('hole-win-modal').classList.add('hidden');
+            startHoleGame(1, false);
+        };
+        document.getElementById('btn-hole-win-home').onclick = () => {
+            document.getElementById('hole-win-modal').classList.add('hidden');
+            if (holeGroup) {
+                scene.remove(holeGroup);
+                holeGroup = null;
+            }
+            Object.values(holeRemoteMeshes).forEach(m => scene.remove(m));
+            holeRemoteMeshes = {};
+            holeEdibles = [];
+            holePowerups = [];
+            holeBots = [];
+            returnToHomeScreen();
+        };
 
         // ==========================================
         // 10. MAIN ANIMATION LOOP
