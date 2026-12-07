@@ -119,15 +119,15 @@
     <!-- Floating +Score Popups Container -->
     <div id="score-popup-container" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
 
-    <!-- Live Creator Event Aankondiging Banner (zichtbaar voor alle spelers) -->
-    <div id="global-event-banner" class="hidden fixed top-0 left-0 right-0 z-30 pointer-events-none px-3 pt-2 flex justify-center">
-        <div id="global-event-pill" class="max-w-2xl w-full bg-gradient-to-r from-amber-500 via-fuchsia-600 to-cyan-500 p-[2px] rounded-2xl shadow-2xl">
-            <div class="bg-slate-950/95 backdrop-blur-md rounded-2xl px-4 py-2 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 overflow-hidden">
-                    <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-arcade text-[10px] font-black uppercase tracking-wider shrink-0">LIVE EVENT</span>
-                    <span id="global-event-text" class="text-xs sm:text-sm font-bold text-white truncate">Welkom bij het Live Event!</span>
+    <!-- Live Event Aankondiging Banner (groter en duidelijker in beeld voor alle spelers) -->
+    <div id="global-event-banner" class="hidden fixed top-2 left-0 right-0 z-30 pointer-events-none px-3 flex justify-center">
+        <div id="global-event-pill" class="max-w-3xl w-full bg-gradient-to-r from-amber-500 via-fuchsia-600 to-cyan-500 p-[3px] rounded-2xl shadow-2xl">
+            <div class="bg-slate-950/95 backdrop-blur-md rounded-2xl px-5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-arcade text-xs sm:text-sm font-black uppercase tracking-wider shrink-0">LIVE EVENT</span>
+                    <span id="global-event-text" class="text-sm sm:text-lg font-extrabold text-white truncate">Welkom bij het Live Event!</span>
                 </div>
-                <button id="btn-claim-event-gift" class="hidden pointer-events-auto shrink-0 px-3 py-1 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-arcade text-xs font-black uppercase cursor-pointer shadow">
+                <button id="btn-claim-event-gift" class="hidden pointer-events-auto shrink-0 px-4 py-1.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-arcade text-xs sm:text-sm font-black uppercase cursor-pointer shadow-lg">
                     Claim +0
                 </button>
             </div>
@@ -233,12 +233,13 @@
                 <div id="account-status-pill" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-200 shadow-lg">
                     <span id="account-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                     <span id="account-status-name">Gast (Lokaal)</span>
+                    <span id="account-admin-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-400 text-sky-300 text-[11px] font-black" title="Geverifieerde Admin">&#10003; ADMIN</span>
                 </div>
                 <button id="btn-toggle-sound" class="px-3.5 py-2 rounded-2xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-bold text-cyan-300 cursor-pointer shadow-lg transition">
                     &#128266; Geluid Aan
                 </button>
                 <button id="btn-open-creator-panel" class="px-3.5 py-2 rounded-2xl bg-slate-900/85 hover:bg-amber-500/20 border border-amber-400/40 text-xs sm:text-sm font-arcade font-bold text-amber-300 cursor-pointer shadow-lg transition">
-                    &#128081; Creator Event
+                    &#128737; Admin Panel
                 </button>
             </div>
 
@@ -279,15 +280,15 @@
                     </div>
                 </button>
 
-                <!-- Rechthoek 2: Turbo Hole -->
-                <button id="btn-play-hole-mode" class="btn-arcade group relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 border-2 border-emerald-300/70 p-5 sm:p-6 text-left cursor-pointer shadow-2xl flex flex-col justify-between min-h-[155px]">
+                <!-- Rechthoek 2: Turbo Hole (ontgrendelbaar voor €2000, grijs zolang vergrendeld) -->
+                <button id="btn-play-hole-mode" class="group relative overflow-hidden rounded-3xl bg-slate-800/90 border-2 border-slate-600 p-5 sm:p-6 text-left cursor-pointer shadow-2xl flex flex-col justify-between min-h-[155px] transition-all">
                     <div class="flex items-center justify-between w-full">
-                        <span id="hole-mode-badge" class="px-2.5 py-1 rounded-xl bg-slate-950/40 text-emerald-200 font-arcade text-[10px] font-black uppercase tracking-wider">MODE 2 • LIVE ARENA</span>
-                        <span id="hole-mode-icon" class="text-3xl">&#128371;</span>
+                        <span id="hole-mode-badge" class="px-2.5 py-1 rounded-xl bg-slate-950/60 text-slate-300 font-arcade text-[10px] font-black uppercase tracking-wider">MODE 2 • VERGRENDELD</span>
+                        <span id="hole-mode-icon" class="text-3xl">&#128274;</span>
                     </div>
                     <div class="mt-4">
-                        <div id="hole-mode-title" class="font-arcade text-2xl sm:text-3xl font-black text-white tracking-wide">TURBO HOLE</div>
-                        <p id="hole-mode-btn-label" class="text-xs sm:text-sm text-emerald-100 font-medium mt-1">Rijd door de stad en slok pionnen, auto's &amp; wolkenkrabbers op!</p>
+                        <div id="hole-mode-title" class="font-arcade text-2xl sm:text-3xl font-black text-slate-200 tracking-wide">TURBO HOLE</div>
+                        <p id="hole-mode-btn-label" class="text-xs sm:text-sm text-amber-300 font-bold mt-1">Ontgrendel voor €2000 munten!</p>
                     </div>
                 </button>
             </div>
@@ -352,13 +353,13 @@
         </div>
     </div>
 
-    <!-- Creator Event Studio Modal (alleen voor de maker van het spel) -->
+    <!-- Admin Panel Modal -->
     <div id="creator-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-5">
         <div class="max-w-lg w-full max-h-[90vh] flex flex-col bg-slate-900 border-2 border-amber-400/50 rounded-3xl shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/60">
                 <div>
-                    <h3 class="font-arcade text-lg font-black text-amber-300 tracking-wide">&#128081; CREATOR EVENT STUDIO</h3>
-                    <p class="text-xs text-slate-400">Host live events, wijzig de wereld &amp; deel muntjes uit</p>
+                    <h3 class="font-arcade text-lg font-black text-amber-300 tracking-wide">&#128737; ADMIN PANEL</h3>
+                    <p class="text-xs text-slate-400">Host live events, beheer muntjes &amp; geef exclusieve Admin-auto's</p>
                 </div>
                 <button id="btn-close-creator" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-black text-lg cursor-pointer">
                     &#10005;
@@ -367,22 +368,22 @@
 
             <div id="creator-lock-view" class="p-6 space-y-4">
                 <p class="text-xs text-slate-300 leading-relaxed">
-                    Alleen de bedenker van <strong>Turbo Drift</strong> kan dit controlepaneel openen. Voer jouw geheime Creator Code in:
+                    Alleen de Admin van <strong>Turbo Drift</strong> kan dit paneel openen. Voer jouw geheime Admin Code in (en krijg direct jouw geverifieerde checkmark &#10003;):
                 </p>
-                <input id="creator-code-input" type="password" placeholder="Geheime Creator Code..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400">
+                <input id="creator-code-input" type="password" placeholder="Geheime Admin Code..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400">
                 <button id="btn-unlock-creator" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 font-arcade text-sm font-black text-slate-950 uppercase cursor-pointer shadow-lg">
-                    Ontgrendel Studio
+                    Ontgrendel Admin Panel
                 </button>
                 <p id="creator-lock-error" class="text-xs text-center text-rose-400 font-semibold min-h-[16px]"></p>
             </div>
 
             <div id="creator-controls-view" class="hidden p-5 overflow-y-auto space-y-4">
                 <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-4 space-y-2.5">
-                    <div class="text-xs font-arcade font-bold uppercase text-cyan-300">1. Live Bericht aan Alle Spelers</div>
-                    <input id="creator-banner-input" type="text" maxlength="85" placeholder="Typ een bericht dat iedereen ziet..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    <div class="text-xs font-arcade font-bold uppercase text-cyan-300">1. Live Event Banner (Groter in beeld)</div>
+                    <input id="creator-banner-input" type="text" maxlength="85" placeholder="Typ een Live Event bericht dat iedereen ziet..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
                     <div class="grid grid-cols-2 gap-2">
                         <button id="btn-send-announcement" class="py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
-                            Zet Live
+                            Zet Live Event
                         </button>
                         <button id="btn-clear-announcement" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-arcade text-xs font-bold text-slate-200 uppercase cursor-pointer">
                             Verberg Banner
@@ -409,23 +410,47 @@
                 </div>
 
                 <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-4 space-y-3">
-                    <div class="text-xs font-arcade font-bold uppercase text-yellow-300">3. Muntjes Uitdelen</div>
+                    <div class="text-xs font-arcade font-bold uppercase text-yellow-300">3. Muntjes Geven &amp; Afpakken</div>
                     <div class="flex gap-2">
                         <input id="creator-gift-amount" type="number" min="10" max="50000" value="250" class="w-28 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-arcade font-bold text-yellow-300">
                         <button id="btn-gift-everyone" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 font-arcade text-xs font-black text-slate-950 uppercase cursor-pointer">
                             Geef aan Iedereen!
                         </button>
                     </div>
-                    <div class="flex gap-2 pt-1 border-t border-slate-700/70">
-                        <input id="creator-target-player" type="text" placeholder="Gebruikersnaam speler..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-                        <button id="btn-gift-single" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
-                            Geef Speler
+                    <div class="space-y-2 pt-2 border-t border-slate-700/70">
+                        <input id="creator-target-player" type="text" placeholder="Gebruikersnaam speler..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-gift-single" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
+                                + Geef Muntjes
+                            </button>
+                            <button id="btn-remove-coins-single" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
+                                - Pak Muntjes Af
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/70 border border-amber-400/40 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-arcade font-bold uppercase text-amber-300">4. Exclusieve Admin Auto Giften (1 speler tegelijk)</div>
+                    <input id="creator-car-target-player" type="text" placeholder="Gebruikersnaam ontvanger (of jouw eigen naam)..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-admin-car="admin_valkyrie" class="btn-gift-admin-car py-2.5 px-2 rounded-xl bg-gradient-to-b from-amber-500/30 to-yellow-600/20 hover:from-amber-500/40 border border-amber-400/60 text-center cursor-pointer">
+                            <div class="font-arcade text-[10px] font-black text-amber-300">15X PUNTEN</div>
+                            <div class="text-[11px] font-bold text-white mt-0.5">Solar Valkyrie</div>
+                        </button>
+                        <button data-admin-car="admin_phantom" class="btn-gift-admin-car py-2.5 px-2 rounded-xl bg-gradient-to-b from-fuchsia-500/30 to-purple-600/20 hover:from-fuchsia-500/40 border border-fuchsia-400/60 text-center cursor-pointer">
+                            <div class="font-arcade text-[10px] font-black text-fuchsia-300">18X PUNTEN</div>
+                            <div class="text-[11px] font-bold text-white mt-0.5">Phantom Wing</div>
+                        </button>
+                        <button data-admin-car="admin_crown" class="btn-gift-admin-car py-2.5 px-2 rounded-xl bg-gradient-to-b from-cyan-500/30 to-sky-600/20 hover:from-cyan-500/40 border border-cyan-400/60 text-center cursor-pointer">
+                            <div class="font-arcade text-[10px] font-black text-cyan-300">25X PUNTEN</div>
+                            <div class="text-[11px] font-bold text-white mt-0.5">Admin Crown GT</div>
                         </button>
                     </div>
                 </div>
 
                 <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
-                    <input id="creator-new-code" type="text" placeholder="Nieuwe Creator Code..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <input id="creator-new-code" type="text" placeholder="Nieuwe Admin Code..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
                     <button id="btn-change-creator-code" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white cursor-pointer">
                         Code Opslaan
                     </button>
@@ -469,6 +494,10 @@
                         Account Maken
                     </button>
                 </div>
+                <div id="saved-accounts-quicklist" class="hidden pt-2 border-t border-slate-800 space-y-1.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Opgeslagen accounts op dit apparaat (klik om in te vullen):</div>
+                    <div id="saved-accounts-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
                 <p id="auth-feedback" class="text-xs text-center text-rose-400 font-semibold min-h-[18px]"></p>
             </div>
 
@@ -481,6 +510,7 @@
                         <div>
                             <div class="flex items-center gap-1.5">
                                 <span id="my-username-display" class="font-arcade text-sm font-bold text-white">Speler</span>
+                                <span id="my-admin-checkmark" class="hidden px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400 text-sky-300 text-[10px] font-black">&#10003; ADMIN</span>
                                 <span id="sync-mode-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">ONLINE</span>
                             </div>
                             <div class="text-[11px] text-slate-400">
@@ -490,6 +520,16 @@
                     </div>
                     <button id="btn-auth-logout" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-rose-300 cursor-pointer">
                         Uitloggen
+                    </button>
+                </div>
+
+                <!-- Muntjes Giften Balk voor alle spelers -->
+                <div class="px-5 py-2.5 bg-amber-500/10 border-b border-amber-400/25 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-arcade font-bold text-amber-300">&#127873; Gift Muntjes:</span>
+                    <input id="player-gift-target" type="text" placeholder="Gebruikersnaam..." class="flex-1 min-w-[110px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <input id="player-gift-amount" type="number" min="5" max="10000" value="50" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-arcade font-bold text-yellow-300">
+                    <button id="btn-player-send-gift" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 font-arcade text-[11px] font-black text-slate-950 uppercase cursor-pointer">
+                        Gift!
                     </button>
                 </div>
 
@@ -543,7 +583,10 @@
                                 <div class="flex items-center gap-3">
                                     <div id="prof-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-arcade text-xl font-black text-slate-950">V</div>
                                     <div>
-                                        <h4 id="prof-username" class="font-arcade text-lg font-black text-white">Naam</h4>
+                                        <div class="flex items-center gap-1.5">
+                                            <h4 id="prof-username" class="font-arcade text-lg font-black text-white">Naam</h4>
+                                            <span id="prof-admin-badge" class="hidden px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-400 text-sky-300 text-[10px] font-black">&#10003; ADMIN</span>
+                                        </div>
                                         <div class="text-xs text-emerald-400 font-semibold">Online</div>
                                     </div>
                                 </div>
@@ -581,6 +624,9 @@
 
                             <button id="btn-challenge-profile-friend" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 font-arcade text-sm font-black text-white uppercase tracking-wider cursor-pointer shadow-lg">
                                 Daag uit voor 1v1 Race!
+                            </button>
+                            <button id="btn-gift-profile-friend" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 font-arcade text-xs sm:text-sm font-black text-slate-950 uppercase tracking-wider cursor-pointer shadow-lg">
+                                &#127873; Gift 50 Muntjes aan Vriend
                             </button>
                         </div>
                     </div>
@@ -636,7 +682,7 @@
 
         <div class="relative z-20 pb-3 sm:pb-5 pt-1 px-3 sm:px-6 flex flex-col items-center gap-2.5">
             <div id="shop-color-swatches" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 bg-white/80 backdrop-blur-sm border-2 border-slate-800/80 rounded-2xl px-3 py-2 shadow-md"></div>
-            <div id="shop-cars-strip" class="w-full max-w-5xl flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto pb-1 pt-1 px-1"></div>
+            <div id="shop-cars-strip" class="w-full max-w-5xl flex items-center justify-start gap-2.5 overflow-x-auto pb-2 pt-1 px-2"></div>
         </div>
     </div>
 
@@ -734,7 +780,10 @@
             { id: 'le_mans_proto', name: 'Le Mans Prototype', desc: 'Endurance racewagen met haaienvin & aero', badge: 'LMP', price: 2200, multiplier: 9 },
             { id: 'jet_dragster', name: 'Jet Dragster', desc: 'Straalmotor-dragster met achtervleugel & vlammen', badge: 'JET', price: 2700, multiplier: 10 },
             { id: 'turbo_tank', name: 'Turbo Battle Tank', desc: 'Onverwoestbare rupsband-tank met geschutskoepel', badge: 'TNK', price: 3300, multiplier: 11 },
-            { id: 'ufo_hovercar', name: 'UFO Hovercar', desc: 'Buitenaardse zwevende schotel met plasmaring', badge: 'UFO', price: 4000, multiplier: 12 }
+            { id: 'ufo_hovercar', name: 'UFO Hovercar', desc: 'Buitenaardse zwevende schotel met plasmaring', badge: 'UFO', price: 4000, multiplier: 12 },
+            { id: 'admin_valkyrie', name: 'Solar Valkyrie (Admin)', desc: 'Exclusieve gouden hypercar met zwevende vleugels & halo', badge: 'ADM', price: 0, multiplier: 15, adminOnly: true },
+            { id: 'admin_phantom', name: 'Phantom Wing (Admin)', desc: 'Exclusieve stealth-hypercar met dubbele plasma-turbines', badge: 'ADM', price: 0, multiplier: 18, adminOnly: true },
+            { id: 'admin_crown', name: 'Admin Crown GT (Admin)', desc: 'De ultieme koningswagen met gouden kroon & 25x punten', badge: 'VIP', price: 0, multiplier: 25, adminOnly: true }
         ];
 
         const PAINT_COLORS = [
@@ -772,6 +821,8 @@
             selectedCar: 'supercar_gt',
             selectedColor: 'red',
             selectedTheme: 'forest_drive',
+            unlockedHoleMode: false,
+            isAdmin: false,
             accountUsername: null,
             duelWins: 0,
             duelLosses: 0,
@@ -846,14 +897,36 @@
                 snap.forEach(d => allProfilesCache.push({ id: d.id, ...d.data() }));
                 if (saveData.accountUsername) {
                     const myProf = getMyProfileDoc();
-                    if (myProf && myProf.bonusCoins && myProf.bonusCoins > 0) {
-                        const bonus = myProf.bonusCoins;
-                        saveData.coins += bonus;
+                    if (myProf && typeof myProf.bonusCoins === 'number' && myProf.bonusCoins !== 0) {
+                        const delta = myProf.bonusCoins;
+                        saveData.coins = Math.max(0, saveData.coins + delta);
                         writeSaveData(false);
                         updateUIStats();
-                        playSound('gift');
-                        showToast(`Je hebt +${bonus} muntjes gekregen van de Maker!`);
+                        if (delta > 0) {
+                            playSound('gift');
+                            showToast(`Je hebt +${delta} muntjes gekregen van de Admin!`);
+                        } else {
+                            playSound('crash');
+                            showToast(`De Admin heeft ${Math.abs(delta)} muntjes weggehaald!`);
+                        }
                         updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myProf.usernameLower), { bonusCoins: 0 }).catch(() => {});
+                    }
+                    if (myProf && Array.isArray(myProf.giftedCars) && myProf.giftedCars.length > 0) {
+                        let gotNewCar = false;
+                        myProf.giftedCars.forEach(cId => {
+                            if (!saveData.unlockedCars.includes(cId)) {
+                                saveData.unlockedCars.push(cId);
+                                saveData.selectedCar = cId;
+                                gotNewCar = true;
+                            }
+                        });
+                        if (gotNewCar) {
+                            writeSaveData(false);
+                            updateUIStats();
+                            playSound('gift');
+                            showToast('Je hebt een exclusieve Admin-auto gekregen!');
+                        }
+                        updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myProf.usernameLower), { giftedCars: [] }).catch(() => {});
                     }
                 }
                 if (!document.getElementById('social-modal').classList.contains('hidden')) renderSocialDashboard();
@@ -951,6 +1024,8 @@
                     selectedCar: saveData.selectedCar,
                     selectedColor: saveData.selectedColor,
                     selectedTheme: saveData.selectedTheme,
+                    unlockedHoleMode: !!saveData.unlockedHoleMode,
+                    isAdmin: !!(saveData.isAdmin || creatorUnlocked),
                     duelWins: saveData.duelWins || 0,
                     duelLosses: saveData.duelLosses || 0,
                     lastSeen: Date.now()
@@ -976,10 +1051,13 @@
                     selectedCar: data.selectedCar || saveData.selectedCar,
                     selectedColor: data.selectedColor || saveData.selectedColor,
                     selectedTheme: data.selectedTheme || saveData.selectedTheme,
+                    unlockedHoleMode: Boolean(saveData.unlockedHoleMode || data.unlockedHoleMode),
+                    isAdmin: Boolean(saveData.isAdmin || data.isAdmin),
                     accountUsername: data.username || username,
                     duelWins: data.duelWins || 0,
                     duelLosses: data.duelLosses || 0
                 };
+                if (saveData.isAdmin) creatorUnlocked = true;
                 writeSaveData(false);
                 updateUIStats();
                 updateAccountStatusUI();
@@ -1484,6 +1562,64 @@
                 const plasmaRing = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.09, 12, 36).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
                 plasmaRing.position.set(0, 0.62, 0);
                 carGrp.add(saucer, dome, plasmaRing);
+            } else if (modelId === 'admin_valkyrie') {
+                const bodyPts = [[-2.05, 0.22], [2.05, 0.22], [2.15, 0.46], [1.1, 0.68], [0.42, 0.74], [-0.15, 1.02], [-1.05, 1.02], [-1.85, 0.68], [-2.12, 0.52]];
+                carGrp.add(createSmoothBody(bodyPts, 1.82, paintMat, 0.15));
+                const cabinPts = [[-0.98, 0.7], [0.4, 0.7], [-0.15, 0.99], [-0.88, 0.99]];
+                carGrp.add(createSmoothBody(cabinPts, 1.42, glassMat, 0.08));
+                const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.95, roughness: 0.1 });
+                const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.06, 12, 32).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+                haloRing.position.set(0, 1.38, -0.15);
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.36), goldMat);
+                wing.position.set(0, 1.12, 1.92);
+                [-0.78, 0.78].forEach(wx => {
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.42), goldMat);
+                    blade.position.set(wx, 0.92, 1.92);
+                    carGrp.add(blade);
+                });
+                carGrp.add(haloRing, wing);
+                addLights(-2.14, 2.12, 0.46, 0.68);
+                [[-1.02, 0.39, 1.28], [1.02, 0.39, 1.28], [-1.02, 0.39, -1.28], [1.02, 0.39, -1.28]].forEach(p => carGrp.add(createDetailedWheel(0.39, 0.32, ...p, 8, 0xfacc15, isPlayer)));
+            } else if (modelId === 'admin_phantom') {
+                const bodyPts = [[-2.1, 0.2], [2.1, 0.2], [2.2, 0.42], [1.2, 0.64], [0.35, 0.98], [-0.85, 0.98], [-1.8, 0.66], [-2.18, 0.48]];
+                carGrp.add(createSmoothBody(bodyPts, 1.88, paintMat, 0.16));
+                const cabinPts = [[-0.82, 0.66], [0.35, 0.66], [-0.1, 0.95], [-0.72, 0.95]];
+                carGrp.add(createSmoothBody(cabinPts, 1.44, glassMat, 0.08));
+                const neonMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
+                [-0.98, 0.98].forEach(sx => {
+                    const neonBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 2.75), neonMat);
+                    neonBar.position.set(sx, 0.22, 0);
+                    carGrp.add(neonBar);
+                });
+                [-0.42, 0.42].forEach(tx => {
+                    const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.7, 16).rotateX(Math.PI / 2), carbonBlackMat);
+                    jet.position.set(tx, 0.56, 2.08);
+                    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.65, 14).rotateX(Math.PI / 2), neonMat);
+                    flame.position.set(tx, 0.56, 2.65);
+                    carGrp.add(jet, flame);
+                });
+                addLights(-2.18, 2.16, 0.44, 0.7);
+                [[-1.04, 0.39, 1.3], [1.04, 0.39, 1.3], [-1.04, 0.39, -1.3], [1.04, 0.39, -1.3]].forEach(p => carGrp.add(createDetailedWheel(0.39, 0.34, ...p, 9, 0xe879f9, isPlayer)));
+            } else if (modelId === 'admin_crown') {
+                const bodyPts = [[-2.15, 0.22], [2.15, 0.22], [2.25, 0.48], [1.15, 0.72], [0.45, 0.78], [-0.15, 1.06], [-1.05, 1.06], [-1.9, 0.72], [-2.22, 0.54]];
+                carGrp.add(createSmoothBody(bodyPts, 1.86, paintMat, 0.16));
+                const cabinPts = [[-1.0, 0.74], [0.42, 0.74], [-0.15, 1.03], [-0.9, 1.03]];
+                carGrp.add(createSmoothBody(cabinPts, 1.46, glassMat, 0.08));
+                const crownMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.95, roughness: 0.08, emissive: 0xb45309, emissiveIntensity: 0.35 });
+                const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 0.18, 20), crownMat);
+                crownBase.position.set(0, 1.26, -0.2);
+                carGrp.add(crownBase);
+                for (let c = 0; c < 5; c++) {
+                    const ang = (Math.PI * 2 / 5) * c;
+                    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.32, 10), crownMat);
+                    spike.position.set(Math.cos(ang) * 0.36, 1.46, -0.2 + Math.sin(ang) * 0.36);
+                    carGrp.add(spike);
+                }
+                const cyanTrim = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.06, 0.12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                cyanTrim.position.set(0, 0.36, -2.24);
+                carGrp.add(cyanTrim);
+                addLights(-2.22, 2.2, 0.48, 0.7);
+                [[-1.05, 0.4, 1.32], [1.05, 0.4, 1.32], [-1.05, 0.4, -1.32], [1.05, 0.4, -1.32]].forEach(p => carGrp.add(createDetailedWheel(0.4, 0.34, ...p, 10, 0x38bdf8, isPlayer)));
             } else {
                 const bodyPts = [[-1.92, 0.24], [1.92, 0.24], [2.0, 0.48], [1.05, 0.68], [0.4, 0.74], [-0.12, 1.06], [-0.95, 1.06], [-1.75, 0.7], [-1.98, 0.56]];
                 carGrp.add(createSmoothBody(bodyPts, 1.7, paintMat, 0.14));
@@ -1623,6 +1759,9 @@
         let holeLastRewardedLevel = 1;
         let holeEatCount = 0;
         let holeHeading = 0;
+        let holePosY = 0;
+        let holeVelY = 0;
+        let holeIsJumping = false;
         let holeSyncInterval = null;
         const holeSessionId = 'hole_' + Math.random().toString(36).slice(2, 10);
         const holeKeys = { left: false, right: false, up: false, down: false };
@@ -2311,6 +2450,9 @@
                 holeEatCount = 0;
             }
             holeHeading = 0;
+            holePosY = 0;
+            holeVelY = 0;
+            holeIsJumping = false;
             playerCar.position.set(0, 0, 14);
             playerCar.rotation.set(0, 0, 0);
 
@@ -2444,14 +2586,26 @@
             playerCar.rotation.y = holeHeading;
 
             const visualScale = getHoleVisualScale(holeSize);
+
+            if (holeIsJumping) {
+                holePosY += holeVelY;
+                holeVelY -= 0.022 * Math.max(1, visualScale * 0.65);
+                if (holePosY <= 0) {
+                    holePosY = 0;
+                    holeVelY = 0;
+                    holeIsJumping = false;
+                }
+            }
+            playerCar.position.y = holePosY;
+
             const camDist = 9 + visualScale * 4.2;
-            const camHeight = 6.5 + visualScale * 3.4;
+            const camHeight = 6.5 + visualScale * 3.4 + holePosY * 0.55;
             const desiredCamX = playerCar.position.x + Math.sin(holeHeading) * camDist;
             const desiredCamZ = playerCar.position.z + Math.cos(holeHeading) * camDist;
             camera.position.x += (desiredCamX - camera.position.x) * 0.1;
             camera.position.y += (camHeight - camera.position.y) * 0.1;
             camera.position.z += (desiredCamZ - camera.position.z) * 0.1;
-            camera.lookAt(playerCar.position.x, 0.8 * visualScale, playerCar.position.z);
+            camera.lookAt(playerCar.position.x, 0.8 * visualScale + holePosY * 0.5, playerCar.position.z);
 
             const eatRadius = 1.85 * visualScale;
 
@@ -2610,7 +2764,7 @@
                 }
 
                 const distToPlayer = Math.hypot(playerCar.position.x - bot.mesh.position.x, playerCar.position.z - bot.mesh.position.z);
-                if (distToPlayer < Math.max(eatRadius, botRadius) * 0.85) {
+                if (distToPlayer < Math.max(eatRadius, botRadius) * 0.85 && holePosY < 1.35 * visualScale) {
                     if (holeSize > bot.size * 1.15) {
                         const gain = +(Math.min(holeCurrentWorld === 2 ? 2.5 : 0.85, bot.size * 0.25)).toFixed(2);
                         holeSize = Math.min(maxBotCap, +(holeSize + gain).toFixed(2));
@@ -2691,19 +2845,49 @@
 
             const car = getSelectedCarModel();
             document.getElementById('hud-multiplier-badge').textContent = `${car.multiplier}x Punten`;
+
+            const holeBtn = document.getElementById('btn-play-hole-mode');
+            const holeBadge = document.getElementById('hole-mode-badge');
+            const holeIcon = document.getElementById('hole-mode-icon');
+            const holeTitle = document.getElementById('hole-mode-title');
+            const holeLabel = document.getElementById('hole-mode-btn-label');
+
+            if (saveData.unlockedHoleMode) {
+                holeBtn.className = 'btn-arcade group relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 border-2 border-emerald-300/70 p-5 sm:p-6 text-left cursor-pointer shadow-2xl flex flex-col justify-between min-h-[155px]';
+                holeBadge.className = 'px-2.5 py-1 rounded-xl bg-slate-950/40 text-emerald-200 font-arcade text-[10px] font-black uppercase tracking-wider';
+                holeBadge.textContent = 'MODE 2 • LIVE ARENA';
+                holeIcon.innerHTML = '&#128371;';
+                holeTitle.className = 'font-arcade text-2xl sm:text-3xl font-black text-white tracking-wide';
+                holeLabel.className = 'text-xs sm:text-sm text-emerald-100 font-medium mt-1';
+                holeLabel.textContent = "Rijd door de stad en slok pionnen, auto's & wolkenkrabbers op!";
+            } else {
+                holeBtn.className = 'group relative overflow-hidden rounded-3xl bg-slate-800/85 hover:bg-slate-800 border-2 border-slate-600 p-5 sm:p-6 text-left cursor-pointer shadow-2xl flex flex-col justify-between min-h-[155px] grayscale opacity-90 transition-all';
+                holeBadge.className = 'px-2.5 py-1 rounded-xl bg-slate-950/60 text-slate-300 font-arcade text-[10px] font-black uppercase tracking-wider';
+                holeBadge.textContent = 'MODE 2 • VERGRENDELD';
+                holeIcon.innerHTML = '&#128274;';
+                holeTitle.className = 'font-arcade text-2xl sm:text-3xl font-black text-slate-200 tracking-wide';
+                holeLabel.className = 'text-xs sm:text-sm text-amber-300 font-bold mt-1';
+                holeLabel.textContent = 'Ontgrendel voor €2000 munten!';
+            }
         }
 
         function updateAccountStatusUI() {
             const dot = document.getElementById('account-status-dot');
             const nameEl = document.getElementById('account-status-name');
+            const adminBadge = document.getElementById('account-admin-badge');
             const syncBadge = document.getElementById('sync-mode-badge');
+            const isAdminUser = Boolean(saveData.isAdmin || creatorUnlocked);
+
+            if (isAdminUser) adminBadge.classList.remove('hidden');
+            else adminBadge.classList.add('hidden');
+
             if (saveData.accountUsername) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
                 nameEl.textContent = saveData.accountUsername;
                 if (syncBadge) syncBadge.textContent = isLocalAccountMode ? 'LOKAAL OPGESLAGEN' : 'CLOUD SYNC';
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-                nameEl.textContent = 'Gast (Lokaal)';
+                nameEl.textContent = isAdminUser ? 'Admin (Gast)' : 'Gast (Lokaal)';
             }
         }
 
@@ -2874,6 +3058,15 @@
         }
 
         function jump() {
+            if (gameState === 'HOLE') {
+                if (!holeIsJumping) {
+                    holeIsJumping = true;
+                    const visualScale = getHoleVisualScale(holeSize);
+                    holeVelY = 0.42 * Math.max(1, visualScale * 0.65);
+                    playSound('jump');
+                }
+                return;
+            }
             if (gameState !== 'PLAYING') return;
             if (!isJumping) {
                 isJumping = true;
@@ -2931,9 +3124,13 @@
         window.addEventListener('touchend', (e) => {
             holeKeys.left = false;
             holeKeys.right = false;
-            if (gameState !== 'PLAYING') return;
             const dx = e.changedTouches[0].clientX - touchStartX;
             const dy = e.changedTouches[0].clientY - touchStartY;
+            if (gameState === 'HOLE') {
+                if (Math.abs(dy) > Math.abs(dx) && dy < -30) jump();
+                return;
+            }
+            if (gameState !== 'PLAYING') return;
             if (Math.abs(dx) > Math.abs(dy)) {
                 if (dx < -30) moveLeft();
                 else if (dx > 30) moveRight();
@@ -2964,13 +3161,16 @@
             const entered = document.getElementById('creator-code-input').value.trim();
             if (entered === serverCreatorCode) {
                 creatorUnlocked = true;
+                saveData.isAdmin = true;
+                writeSaveData();
+                updateAccountStatusUI();
                 document.getElementById('creator-lock-view').classList.add('hidden');
                 document.getElementById('creator-controls-view').classList.remove('hidden');
                 document.getElementById('creator-banner-input').value = liveEventState.announcement || '';
                 playSound('gift');
-                showToast('Creator Studio ontgrendeld!');
+                showToast('Admin Panel ontgrendeld! Je hebt nu je geverifieerde Admin checkmark.');
             } else {
-                document.getElementById('creator-lock-error').textContent = 'Onjuiste geheime Creator Code!';
+                document.getElementById('creator-lock-error').textContent = 'Onjuiste geheime Admin Code!';
             }
         };
 
@@ -3061,38 +3261,111 @@
             }
         };
 
-        document.getElementById('btn-claim-event-gift').onclick = () => {
-            if (!liveEventState.giftId || liveEventState.giftAmount <= 0) return;
-            if ((saveData.claimedGiftIds || []).includes(liveEventState.giftId)) return;
+        document.getElementById('btn-remove-coins-single').onclick = async () => {
+            const targetRaw = document.getElementById('creator-target-player').value.trim();
+            const targetKey = normalizeUsername(targetRaw);
+            const amt = parseInt(document.getElementById('creator-gift-amount').value, 10) || 0;
+            if (!targetKey || amt <= 0) return;
 
-            saveData.claimedGiftIds.push(liveEventState.giftId);
-            saveData.coins += liveEventState.giftAmount;
-            writeSaveData();
-            updateUIStats();
-            playSound('gift');
-            showToast(`Je hebt +${liveEventState.giftAmount} event-muntjes geclaimd!`);
-            applyLiveEventState(liveEventState);
+            if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === targetKey) {
+                saveData.coins = Math.max(0, saveData.coins - amt);
+                writeSaveData();
+                updateUIStats();
+                playSound('crash');
+                showToast(`-${amt} muntjes van jezelf weggehaald!`);
+                return;
+            }
+
+            if (db && fbUser) {
+                try {
+                    const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
+                    const snap = await getDoc(profRef);
+                    if (!snap.exists()) {
+                        showToast(`Speler "${targetRaw}" niet gevonden.`);
+                        return;
+                    }
+                    const pData = snap.data();
+                    const newCoins = Math.max(0, (pData.coins || 0) - amt);
+                    const currentBonus = pData.bonusCoins || 0;
+                    await updateDoc(profRef, {
+                        coins: newCoins,
+                        bonusCoins: currentBonus - amt
+                    });
+                    playSound('crash');
+                    showToast(`-${amt} muntjes afgepakt van ${pData.username}!`);
+                } catch (e) {}
+            }
         };
 
+        document.querySelectorAll('.btn-gift-admin-car').forEach(btn => {
+            btn.onclick = async () => {
+                const carId = btn.getAttribute('data-admin-car');
+                const carObj = CAR_MODELS.find(c => c.id === carId);
+                const targetRaw = document.getElementById('creator-car-target-player').value.trim();
+                const targetKey = normalizeUsername(targetRaw);
+                if (!carObj) return;
+                if (!targetKey) {
+                    showToast('Vul eerst de gebruikersnaam van 1 speler in!');
+                    return;
+                }
+
+                if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === targetKey) {
+                    if (!saveData.unlockedCars.includes(carId)) saveData.unlockedCars.push(carId);
+                    saveData.selectedCar = carId;
+                    writeSaveData();
+                    updateUIStats();
+                    buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+                    playSound('gift');
+                    showToast(`Exclusieve ${carObj.name} aan jezelf gegeven!`);
+                    return;
+                }
+
+                if (db && fbUser) {
+                    try {
+                        const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
+                        const snap = await getDoc(profRef);
+                        if (!snap.exists()) {
+                            showToast(`Speler "${targetRaw}" niet gevonden.`);
+                            return;
+                        }
+                        const pData = snap.data();
+                        const updatedCars = Array.from(new Set([...(pData.unlockedCars || ['supercar_gt']), carId]));
+                        const updatedGifted = Array.from(new Set([...(pData.giftedCars || []), carId]));
+                        await updateDoc(profRef, {
+                            unlockedCars: updatedCars,
+                            selectedCar: carId,
+                            giftedCars: updatedGifted
+                        });
+                        playSound('gift');
+                        showToast(`${carObj.name} exclusief gegift aan ${pData.username}!`);
+                    } catch (e) {}
+                }
+            };
+        });
+
         // ==========================================
-        // 8. GARAGE & SHOP (CARS + WORLDS)
+        // 8. GARAGE & SHOP LOGICA
         // ==========================================
-        let toastTimeout;
         function showToast(msg) {
             const toast = document.getElementById('toast');
+            if (!toast) return;
             toast.textContent = msg;
             toast.classList.remove('hidden');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2400);
+            toast.style.opacity = '1';
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2800);
         }
 
-        function openShop(fromScreen) {
-            shopReturnScreen = fromScreen;
+        function openShop(returnTo = 'START') {
+            shopReturnScreen = returnTo;
             gameState = 'SHOP';
-            shopMode = 'CARS';
             startScreen.classList.add('hidden');
             gameoverScreen.classList.add('hidden');
             hud.classList.add('hidden');
+            holeHud.classList.add('hidden');
             shopModal.classList.remove('hidden');
 
             shopPreviewIndex = Math.max(0, CAR_MODELS.findIndex(c => c.id === saveData.selectedCar));
@@ -3100,45 +3373,11 @@
             setShopMode('CARS');
         }
 
-        function setShopMode(mode) {
-            shopMode = mode;
-            resetEntities();
-            const tabCars = document.getElementById('tab-cars');
-            const tabWorlds = document.getElementById('tab-worlds');
-            const swatchesEl = document.getElementById('shop-color-swatches');
-
-            if (mode === 'CARS') {
-                tabCars.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase bg-slate-900 text-white cursor-pointer transition';
-                tabWorlds.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase text-slate-700 hover:bg-slate-200 cursor-pointer transition';
-                swatchesEl.classList.remove('hidden');
-                roadGroup.visible = false;
-                showroomFloor.visible = true;
-                scene.background = new THREE.Color(0xf4b6e0);
-                scene.fog = new THREE.FogExp2(0xf7d6ec, 0.014);
-                camera.position.set(0, 2.3, 5.4);
-                camera.lookAt(0, 0.7, 0);
-            } else {
-                tabWorlds.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase bg-slate-900 text-white cursor-pointer transition';
-                tabCars.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase text-slate-700 hover:bg-slate-200 cursor-pointer transition';
-                swatchesEl.classList.add('hidden');
-                showroomFloor.visible = false;
-                roadGroup.visible = true;
-                const previewTheme = THEMES[shopWorldIndex];
-                buildRoad(previewTheme);
-                applyTheme(previewTheme);
-                buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
-                playerCar.position.set(0, 0, 0);
-                playerCar.rotation.set(0, 0, 0);
-                camera.position.set(0, 3.6, 7.2);
-                camera.lookAt(0, 1.0, -10);
-            }
-            renderShopUI();
-        }
-
         function closeShop() {
             shopModal.classList.add('hidden');
             showroomFloor.visible = false;
             roadGroup.visible = true;
+
             const activeTheme = getEffectiveTheme();
             buildRoad(activeTheme);
             applyTheme(activeTheme);
@@ -3158,64 +3397,93 @@
             }
         }
 
+        function setShopMode(mode) {
+            shopMode = mode;
+            const tabCars = document.getElementById('tab-cars');
+            const tabWorlds = document.getElementById('tab-worlds');
+            const swatchesEl = document.getElementById('shop-color-swatches');
+
+            if (mode === 'CARS') {
+                tabCars.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase bg-slate-900 text-white cursor-pointer transition';
+                tabWorlds.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase text-slate-700 hover:bg-slate-200 cursor-pointer transition';
+                swatchesEl.classList.remove('hidden');
+                roadGroup.visible = false;
+                showroomFloor.visible = true;
+                scene.background = new THREE.Color(0xe2e8f0);
+                scene.fog = new THREE.FogExp2(0xe2e8f0, 0.015);
+                camera.position.set(0, 2.3, 5.4);
+                camera.lookAt(0, 0.7, 0);
+            } else {
+                tabWorlds.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase bg-slate-900 text-white cursor-pointer transition';
+                tabCars.className = 'px-3.5 py-1.5 rounded-xl font-arcade text-xs font-black uppercase text-slate-700 hover:bg-slate-200 cursor-pointer transition';
+                swatchesEl.classList.add('hidden');
+                showroomFloor.visible = false;
+                roadGroup.visible = true;
+                camera.position.set(0, 3.6, 7.2);
+                camera.lookAt(0, 1.0, -10);
+            }
+            renderShopUI();
+        }
+
         function renderShopUI() {
             document.getElementById('shop-coins').textContent = saveData.coins;
             const actionBtn = document.getElementById('btn-car-action');
             const stripEl = document.getElementById('shop-cars-strip');
+            const swatchesEl = document.getElementById('shop-color-swatches');
             stripEl.innerHTML = '';
 
             if (shopMode === 'CARS') {
-                const previewCar = CAR_MODELS[shopPreviewIndex];
-                const isCarUnlocked = saveData.unlockedCars.includes(previewCar.id);
-                const isCarSelected = saveData.selectedCar === previewCar.id;
+                const car = CAR_MODELS[shopPreviewIndex] || CAR_MODELS[0];
+                const isUnlocked = saveData.unlockedCars.includes(car.id);
+                const isSelected = saveData.selectedCar === car.id;
+                const paint = getSelectedPaint();
 
-                document.getElementById('shop-car-title').textContent = `${previewCar.name.toUpperCase()} (${previewCar.multiplier}X PUNTEN)`;
-                document.getElementById('shop-car-subtitle').textContent = previewCar.desc;
-
-                buildCarMesh(previewCar.id, getSelectedPaint().hexNum);
+                document.getElementById('shop-car-title').textContent = `${car.name.toUpperCase()} (${car.multiplier}X PUNTEN)`;
+                document.getElementById('shop-car-subtitle').textContent = car.desc;
+                buildCarMesh(car.id, paint.hexNum);
                 playerCar.position.set(0, 0, 0);
 
-                if (isCarSelected) actionBtn.textContent = 'Geselecteerd';
-                else if (isCarUnlocked) actionBtn.textContent = 'Selecteer Auto';
-                else actionBtn.textContent = `Koop voor €${previewCar.price}`;
+                if (isSelected) actionBtn.textContent = 'Geselecteerd';
+                else if (isUnlocked) actionBtn.textContent = 'Selecteer Auto';
+                else actionBtn.textContent = `Koop voor €${car.price}`;
 
-                const swatchesEl = document.getElementById('shop-color-swatches');
                 swatchesEl.innerHTML = '';
-                PAINT_COLORS.forEach(color => {
-                    const unlocked = saveData.unlockedColors.includes(color.id);
-                    const active = saveData.selectedColor === color.id;
-                    const btn = document.createElement('button');
-                    btn.className = `swatch-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-slate-900 flex items-center justify-center text-[10px] font-black cursor-pointer ${active ? 'swatch-active' : ''}`;
-                    btn.style.backgroundColor = color.hex;
-                    if (!unlocked) btn.innerHTML = `<span class="bg-slate-900/80 text-white px-1 rounded text-[9px]">€${color.price}</span>`;
-                    btn.onclick = () => {
-                        if (unlocked) {
-                            saveData.selectedColor = color.id;
+                PAINT_COLORS.forEach(c => {
+                    const cUnlocked = saveData.unlockedColors.includes(c.id);
+                    const cActive = saveData.selectedColor === c.id;
+                    const sw = document.createElement('button');
+                    sw.className = `swatch-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-slate-900 cursor-pointer relative ${cActive ? 'swatch-active' : ''}`;
+                    sw.style.backgroundColor = c.hex;
+                    sw.title = cUnlocked ? c.name : `${c.name} (€${c.price})`;
+                    sw.onclick = () => {
+                        if (cUnlocked) {
+                            saveData.selectedColor = c.id;
                             writeSaveData();
                             renderShopUI();
-                        } else if (saveData.coins >= color.price) {
-                            saveData.coins -= color.price;
-                            saveData.unlockedColors.push(color.id);
-                            saveData.selectedColor = color.id;
+                        } else if (saveData.coins >= c.price) {
+                            saveData.coins -= c.price;
+                            saveData.unlockedColors.push(c.id);
+                            saveData.selectedColor = c.id;
                             writeSaveData();
                             playSound('coin');
-                            showToast(`Kleur ${color.name} vrijgespeeld!`);
+                            showToast(`Kleur ${c.name} gekocht!`);
                             renderShopUI();
                         } else {
-                            showToast(`Niet genoeg munten (€${color.price} nodig)`);
+                            showToast(`Je hebt €${c.price} munten nodig voor ${c.name}!`);
                         }
                     };
-                    swatchesEl.appendChild(btn);
+                    swatchesEl.appendChild(sw);
                 });
 
                 CAR_MODELS.forEach((car, idx) => {
                     const unlocked = saveData.unlockedCars.includes(car.id);
+                    if (car.adminOnly && !unlocked) return;
                     const selected = idx === shopPreviewIndex;
                     const card = document.createElement('button');
-                    card.className = `flex-shrink-0 bg-white/95 border-2 border-slate-800 rounded-2xl px-3.5 py-2 text-left cursor-pointer transition ${unlocked ? 'car-thumb-unlocked' : 'car-thumb-locked'} ${selected ? 'car-thumb-selected' : ''}`;
+                    card.className = `flex-shrink-0 bg-white/95 border-2 ${car.adminOnly ? 'border-amber-500' : 'border-slate-800'} rounded-2xl px-3.5 py-2 text-left cursor-pointer transition ${unlocked ? 'car-thumb-unlocked' : 'car-thumb-locked'} ${selected ? 'car-thumb-selected' : ''}`;
                     card.innerHTML = `
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-arcade text-xs font-black text-slate-900">${car.badge}</span>
+                            <span class="font-arcade text-xs font-black ${car.adminOnly ? 'text-amber-600' : 'text-slate-900'}">${car.badge}</span>
                             <span class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 font-arcade text-[10px] font-black">${car.multiplier}x</span>
                             <span class="text-[11px] font-bold ${unlocked ? 'text-emerald-600' : 'text-amber-600'}">${unlocked ? 'Vrij' : '€' + car.price}</span>
                         </div>
@@ -3223,6 +3491,11 @@
                     `;
                     card.onclick = () => { shopPreviewIndex = idx; renderShopUI(); };
                     stripEl.appendChild(card);
+                    if (selected) {
+                        requestAnimationFrame(() => {
+                            card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                        });
+                    }
                 });
             } else {
                 const previewTheme = THEMES[shopWorldIndex];
@@ -3252,6 +3525,11 @@
                     `;
                     card.onclick = () => { shopWorldIndex = idx; renderShopUI(); };
                     stripEl.appendChild(card);
+                    if (selected) {
+                        requestAnimationFrame(() => {
+                            card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                        });
+                    }
                 });
             }
         }
@@ -3259,13 +3537,23 @@
         document.getElementById('tab-cars').onclick = () => setShopMode('CARS');
         document.getElementById('tab-worlds').onclick = () => setShopMode('WORLDS');
         document.getElementById('btn-prev-car').onclick = () => {
-            if (shopMode === 'CARS') shopPreviewIndex = (shopPreviewIndex - 1 + CAR_MODELS.length) % CAR_MODELS.length;
-            else shopWorldIndex = (shopWorldIndex - 1 + THEMES.length) % THEMES.length;
+            if (shopMode === 'CARS') {
+                do {
+                    shopPreviewIndex = (shopPreviewIndex - 1 + CAR_MODELS.length) % CAR_MODELS.length;
+                } while (CAR_MODELS[shopPreviewIndex].adminOnly && !saveData.unlockedCars.includes(CAR_MODELS[shopPreviewIndex].id));
+            } else {
+                shopWorldIndex = (shopWorldIndex - 1 + THEMES.length) % THEMES.length;
+            }
             renderShopUI();
         };
         document.getElementById('btn-next-car').onclick = () => {
-            if (shopMode === 'CARS') shopPreviewIndex = (shopPreviewIndex + 1) % CAR_MODELS.length;
-            else shopWorldIndex = (shopWorldIndex + 1) % THEMES.length;
+            if (shopMode === 'CARS') {
+                do {
+                    shopPreviewIndex = (shopPreviewIndex + 1) % CAR_MODELS.length;
+                } while (CAR_MODELS[shopPreviewIndex].adminOnly && !saveData.unlockedCars.includes(CAR_MODELS[shopPreviewIndex].id));
+            } else {
+                shopWorldIndex = (shopWorldIndex + 1) % THEMES.length;
+            }
             renderShopUI();
         };
         document.getElementById('btn-car-action').onclick = () => {
@@ -3311,12 +3599,59 @@
         // ==========================================
         // 9. SOCIAL, ACCOUNTS & 1v1 DUELS
         // ==========================================
+        function getLocalAccountsStore() {
+            try {
+                return JSON.parse(localStorage.getItem('turbo_drift_local_accounts_v2') || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveLocalAccountSnapshot(unameKey, username, pinCode) {
+            try {
+                const store = getLocalAccountsStore();
+                store[unameKey] = {
+                    username,
+                    pinCode,
+                    saveSnapshot: { ...saveData, accountUsername: username }
+                };
+                localStorage.setItem('turbo_drift_local_accounts_v2', JSON.stringify(store));
+            } catch (e) {}
+        }
+
+        function renderSavedAccountsChips() {
+            const box = document.getElementById('saved-accounts-quicklist');
+            const chips = document.getElementById('saved-accounts-chips');
+            if (!box || !chips) return;
+            const store = getLocalAccountsStore();
+            const keys = Object.keys(store);
+            if (keys.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            chips.innerHTML = '';
+            keys.forEach(k => {
+                const entry = store[k];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs font-bold text-cyan-300 cursor-pointer';
+                btn.textContent = entry.username || k;
+                btn.onclick = () => {
+                    document.getElementById('auth-username-input').value = entry.username || k;
+                    document.getElementById('auth-pin-input').focus();
+                };
+                chips.appendChild(btn);
+            });
+        }
+
         function openSocialModal() {
             document.getElementById('social-modal').classList.remove('hidden');
             document.getElementById('auth-feedback').textContent = '';
             if (!saveData.accountUsername) {
                 document.getElementById('social-auth-view').classList.remove('hidden');
                 document.getElementById('social-dashboard-view').classList.add('hidden');
+                renderSavedAccountsChips();
             } else {
                 document.getElementById('social-auth-view').classList.add('hidden');
                 document.getElementById('social-dashboard-view').classList.remove('hidden');
@@ -3354,7 +3689,11 @@
             if (unameKey.length < 3) { feedback.textContent = 'Gebruikersnaam moet minimaal 3 letters/cijfers zijn.'; return; }
             if (pin.length < 4) { feedback.textContent = 'Kies een pincode van minimaal 4 tekens.'; return; }
 
-            if (!db && !isLocalAccountMode) await initFirebase();
+            const localAccounts = getLocalAccountsStore();
+
+            if (!db && !isLocalAccountMode) {
+                await initFirebase();
+            }
 
             if (db && fbUser) {
                 feedback.textContent = 'Bezig met verbinden...';
@@ -3362,7 +3701,10 @@
                     const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
                     const snap = await getDoc(profileRef);
                     if (isRegister) {
-                        if (snap.exists()) { feedback.textContent = 'Deze gebruikersnaam bestaat al!'; return; }
+                        if (snap.exists() && snap.data().pinCode) {
+                            feedback.textContent = 'Deze gebruikersnaam bestaat al! Kies Inloggen.';
+                            return;
+                        }
                         saveData.accountUsername = rawName;
                         await setDoc(profileRef, {
                             username: rawName, usernameLower: unameKey, pinCode: pin,
@@ -3370,24 +3712,80 @@
                             unlockedCars: saveData.unlockedCars, unlockedColors: saveData.unlockedColors, unlockedThemes: saveData.unlockedThemes,
                             selectedCar: saveData.selectedCar, selectedColor: saveData.selectedColor, selectedTheme: saveData.selectedTheme,
                             unlockedHoleMode: !!saveData.unlockedHoleMode,
-                            duelWins: 0, duelLosses: 0, friends: [], incomingRequests: [], lastSeen: Date.now()
-                        });
+                            isAdmin: !!(saveData.isAdmin || creatorUnlocked),
+                            duelWins: saveData.duelWins || 0, duelLosses: saveData.duelLosses || 0,
+                            friends: [], incomingRequests: [], lastSeen: Date.now()
+                        }, { merge: true });
+                        saveLocalAccountSnapshot(unameKey, rawName, pin);
                         writeSaveData(false);
                         updateAccountStatusUI();
                         showToast(`Welkom ${rawName}! Account aangemaakt.`);
                         openSocialModal();
+                        return;
                     } else {
-                        if (!snap.exists()) { feedback.textContent = 'Account niet gevonden.'; return; }
-                        const data = snap.data();
-                        if (data.pinCode !== pin) { feedback.textContent = 'Verkeerde pincode / wachtwoord!'; return; }
-                        saveData.accountUsername = data.username;
-                        await syncFromCloud(data.username);
-                        showToast(`Ingelogd als ${data.username}!`);
-                        openSocialModal();
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            const savedPin = String(data.pinCode || localAccounts[unameKey]?.pinCode || '').trim();
+                            if (savedPin && savedPin !== pin) {
+                                feedback.textContent = 'Verkeerde pincode / wachtwoord!';
+                                return;
+                            }
+                            if (!data.pinCode) {
+                                await updateDoc(profileRef, { pinCode: pin }).catch(() => {});
+                            }
+                            saveData.accountUsername = data.username || rawName;
+                            await syncFromCloud(saveData.accountUsername);
+                            saveLocalAccountSnapshot(unameKey, saveData.accountUsername, pin);
+                            showToast(`Ingelogd als ${saveData.accountUsername}!`);
+                            openSocialModal();
+                            return;
+                        } else if (!localAccounts[unameKey]) {
+                            feedback.textContent = `Account "${rawName}" niet gevonden. Klik op Account Maken!`;
+                            return;
+                        }
                     }
                 } catch (err) {
-                    feedback.textContent = 'Er ging iets mis. Probeer het opnieuw.';
+                    // Als Firestore weigert (bijv. offline of regels), schakel stil door naar de lokale kluis hieronder
                 }
+            }
+
+            // Lokale account-kluis (werkt altijd, ook als cloud niet reageert)
+            if (isRegister) {
+                if (localAccounts[unameKey]) {
+                    feedback.textContent = 'Deze naam bestaat al! Klik op Inloggen.';
+                    return;
+                }
+                saveData.accountUsername = rawName;
+                saveLocalAccountSnapshot(unameKey, rawName, pin);
+                writeSaveData(false);
+                updateAccountStatusUI();
+                showToast(`Welkom ${rawName}! Account opgeslagen.`);
+                openSocialModal();
+            } else {
+                const acc = localAccounts[unameKey];
+                if (!acc) {
+                    feedback.textContent = `Account "${rawName}" niet gevonden. Klik op Account Maken!`;
+                    return;
+                }
+                if (String(acc.pinCode).trim() !== pin) {
+                    feedback.textContent = 'Verkeerde pincode / wachtwoord!';
+                    return;
+                }
+                if (acc.saveSnapshot) {
+                    saveData = {
+                        ...saveData,
+                        ...acc.saveSnapshot,
+                        accountUsername: acc.username || rawName
+                    };
+                    if (saveData.isAdmin) creatorUnlocked = true;
+                } else {
+                    saveData.accountUsername = acc.username || rawName;
+                }
+                writeSaveData(false);
+                updateUIStats();
+                updateAccountStatusUI();
+                showToast(`Ingelogd als ${saveData.accountUsername}!`);
+                openSocialModal();
             }
         }
 
@@ -3420,6 +3818,9 @@
             document.getElementById('my-username-display').textContent = saveData.accountUsername;
             document.getElementById('my-avatar-letter').textContent = saveData.accountUsername.charAt(0).toUpperCase();
             document.getElementById('my-duel-stats').textContent = `${saveData.duelWins || 0}W - ${saveData.duelLosses || 0}L`;
+            const myCheck = document.getElementById('my-admin-checkmark');
+            if (saveData.isAdmin || creatorUnlocked) myCheck.classList.remove('hidden');
+            else myCheck.classList.add('hidden');
 
             const reqSection = document.getElementById('friend-requests-section');
             const reqList = document.getElementById('friend-requests-list');
@@ -3456,7 +3857,10 @@
                         <div class="flex items-center gap-3">
                             <div class="w-9 h-9 rounded-xl bg-cyan-500/20 flex items-center justify-center font-arcade font-bold text-cyan-300">${fProf.username.charAt(0).toUpperCase()}</div>
                             <div>
-                                <div class="font-bold text-sm text-white">${fProf.username}</div>
+                                <div class="flex items-center gap-1.5 font-bold text-sm text-white">
+                                    <span>${fProf.username}</span>
+                                    ${fProf.isAdmin ? '<span class="px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400 text-sky-300 text-[9px] font-black">&#10003; ADMIN</span>' : ''}
+                                </div>
                                 <div class="text-[11px] text-slate-400">Record: <span class="text-cyan-400 font-bold">${fProf.highScore || 0}</span></div>
                             </div>
                         </div>
@@ -3515,7 +3919,13 @@
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-2xl px-4 py-2.5';
                 row.innerHTML = `
-                    <div><div class="font-bold text-sm text-white">${p.username}</div><div class="text-[11px] text-slate-400">Record: ${p.highScore || 0}</div></div>
+                    <div>
+                        <div class="flex items-center gap-1.5 font-bold text-sm text-white">
+                            <span>${p.username}</span>
+                            ${p.isAdmin ? '<span class="px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400 text-sky-300 text-[9px] font-black">&#10003; ADMIN</span>' : ''}
+                        </div>
+                        <div class="text-[11px] text-slate-400">Record: ${p.highScore || 0}</div>
+                    </div>
                     <div class="flex items-center gap-1.5">
                         ${isFriend ? `<span class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">Vriend</span>` : `<button class="btn-add px-3 py-1.5 rounded-xl bg-cyan-600 font-arcade text-xs font-bold text-white cursor-pointer">+ Vriend</button>`}
                     </div>
@@ -3566,6 +3976,9 @@
             const paintObj = PAINT_COLORS.find(c => c.id === profile.selectedColor) || PAINT_COLORS[0];
             document.getElementById('prof-avatar').textContent = profile.username.charAt(0).toUpperCase();
             document.getElementById('prof-username').textContent = profile.username;
+            const profAdminBadge = document.getElementById('prof-admin-badge');
+            if (profile.isAdmin) profAdminBadge.classList.remove('hidden');
+            else profAdminBadge.classList.add('hidden');
             document.getElementById('prof-duels').textContent = `${profile.duelWins || 0}W - ${profile.duelLosses || 0}L`;
             document.getElementById('prof-highscore').textContent = profile.highScore || 0;
             document.getElementById('prof-cars-count').textContent = `${(profile.unlockedCars || ['supercar_gt']).length}/${CAR_MODELS.length}`;
@@ -3582,6 +3995,14 @@
         document.getElementById('btn-auth-login').onclick = () => handleAuth(false);
         document.getElementById('btn-auth-register').onclick = () => handleAuth(true);
         document.getElementById('btn-auth-logout').onclick = () => {
+            if (saveData.accountUsername) {
+                const unameKey = normalizeUsername(saveData.accountUsername);
+                const store = getLocalAccountsStore();
+                if (store[unameKey]) {
+                    store[unameKey].saveSnapshot = { ...saveData };
+                    localStorage.setItem('turbo_drift_local_accounts_v2', JSON.stringify(store));
+                }
+            }
             saveData.accountUsername = null;
             writeSaveData(false);
             updateAccountStatusUI();
@@ -3597,6 +4018,58 @@
             if (selectedFriendProfile) startGame({ isChallenger: true, opponentName: selectedFriendProfile.username });
         };
 
+        async function sendPlayerCoinGift(targetRaw, amount) {
+            if (!saveData.accountUsername) {
+                showToast('Log eerst in om muntjes te giften!');
+                return;
+            }
+            const targetKey = normalizeUsername(targetRaw);
+            const myKey = normalizeUsername(saveData.accountUsername);
+            const amt = Math.floor(Number(amount) || 0);
+
+            if (!targetKey) { showToast('Vul een gebruikersnaam in!'); return; }
+            if (targetKey === myKey) { showToast('Je kunt geen muntjes naar jezelf giften!'); return; }
+            if (amt < 5) { showToast('Minimum gift is €5 munten.'); return; }
+            if (saveData.coins < amt) { showToast(`Je hebt niet genoeg muntjes (je hebt €${saveData.coins})!`); return; }
+
+            if (!db || !fbUser) {
+                showToast('Verbind met internet om muntjes naar andere spelers te sturen.');
+                return;
+            }
+
+            try {
+                const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
+                const snap = await getDoc(profRef);
+                if (!snap.exists()) {
+                    showToast(`Speler "${targetRaw}" niet gevonden.`);
+                    return;
+                }
+                const targetData = snap.data();
+                saveData.coins -= amt;
+                writeSaveData();
+                updateUIStats();
+
+                const currentBonus = targetData.bonusCoins || 0;
+                await updateDoc(profRef, { bonusCoins: currentBonus + amt });
+                playSound('gift');
+                showToast(`Je hebt €${amt} muntjes gegift aan ${targetData.username}!`);
+            } catch (e) {
+                showToast('Kon gift niet versturen, probeer opnieuw.');
+            }
+        }
+
+        document.getElementById('btn-player-send-gift').onclick = () => {
+            const targetName = document.getElementById('player-gift-target').value.trim();
+            const amount = document.getElementById('player-gift-amount').value;
+            sendPlayerCoinGift(targetName, amount);
+        };
+
+        document.getElementById('btn-gift-profile-friend').onclick = () => {
+            if (selectedFriendProfile) {
+                sendPlayerCoinGift(selectedFriendProfile.username, 50);
+            }
+        };
+
         document.getElementById('btn-start').onclick = () => startGame(null);
         document.getElementById('btn-restart').onclick = () => startGame(null);
         document.getElementById('btn-back-home').onclick = returnToHomeScreen;
@@ -3605,7 +4078,21 @@
         document.getElementById('btn-close-shop').onclick = closeShop;
 
         document.getElementById('btn-play-hole-mode').onclick = () => {
-            startHoleGame(1, false);
+            if (saveData.unlockedHoleMode) {
+                startHoleGame(1, false);
+                return;
+            }
+            if (saveData.coins >= 2000) {
+                saveData.coins -= 2000;
+                saveData.unlockedHoleMode = true;
+                writeSaveData();
+                updateUIStats();
+                playSound('gift');
+                showToast('Mode 2 ontgrendeld voor €2000! Veel speelplezier!');
+                startHoleGame(1, false);
+            } else {
+                showToast(`Je hebt €2000 munten nodig om deze gamemode te ontgrendelen! (Nog €${2000 - saveData.coins} nodig)`);
+            }
         };
         document.getElementById('btn-hole-world2').onclick = () => {
             if (holeSize >= 20.0 && holeCurrentWorld === 1) {
