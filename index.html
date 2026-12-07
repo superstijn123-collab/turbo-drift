@@ -1057,86 +1057,22 @@
             }).catch(() => {});
         }
 
-        // ==========================================
-        // 3. THREE.JS SCENE & 3D ENGINE
-        // ==========================================
-        let scene, camera, renderer;
-        let playerCar, roadGroup, showroomFloor;
-        let roadSegments = [];
-        let carWheels = [];
-        let policeBeacons = [];
-        let obstacles = [];
-        let coins = [];
-        let particles = [];
+        function clearRunnerLiveState() {
+            if (!db || !fbUser) return;
+            deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', holeSessionId)).catch(() => {});
+        }
 
-        const LANES = [-3.2, 0, 3.2];
-        let currentLane = 1;
-        let targetX = 0;
-        let isJumping = false;
-        let velocityY = 0;
-        const GRAVITY = 0.018;
-        const JUMP_FORCE = 0.36;
-
-        let gameState = 'START';
-        let shopReturnScreen = 'START';
-        let score = 0;
-        let runCoins = 0;
-        let baseSpeed = 0.48;
-        let maxSpeed = 1.15;
-        let currentSpeed = 0.48;
-        let spawnTimer = 0;
-        let coinSpawnTimer = 0;
-        let shakeTime = 0;
-
-        const startScreen = document.getElementById('start-screen');
-        const gameoverScreen = document.getElementById('gameover-screen');
-        const hud = document.getElementById('hud');
-        const holeHud = document.getElementById('hole-hud');
-        const shopModal = document.getElementById('shop-modal');
-        const scoreDisplay = document.getElementById('score-display');
-        const highscoreHud = document.getElementById('highscore-hud');
-        const coinsDisplay = document.getElementById('coins-display');
-        const speedDisplay = document.getElementById('speed-display');
-        const coinHudBox = document.getElementById('coin-hud-box');
-
-        function initThree() {
-            const container = document.getElementById('game-container');
-            scene = new THREE.Scene();
-            camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 350);
-            camera.position.set(0, 3.6, 7.2);
-            camera.lookAt(0, 1.0, -10);
-
-            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-            container.innerHTML = '';
-            container.appendChild(renderer.domElement);
-
-            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.05);
-            scene.add(hemiLight);
-
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
-            dirLight.position.set(14, 24, 16);
-            scene.add(dirLight);
-
-            showroomFloor = new THREE.Mesh(
-                new THREE.CircleGeometry(9, 48).rotateX(-Math.PI / 2),
-                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.1 })
-            );
-            showroomFloor.visible = false;
-            scene.add(showroomFloor);
-
-            const activeTheme = getEffectiveTheme();
-            buildRoad(activeTheme);
-            applyTheme(activeTheme);
-            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
-
-            window.addEventListener('resize', () => {
-                if (!camera || !renderer) return;
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            });
+        function sendImmediatePresenceHeartbeat(overrideState = null) {
+            if (!db || !fbUser || gameState === 'SPECTATE') return;
+            setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', holeSessionId), {
+                username: saveData.accountUsername || 'GastRacer',
+                carId: saveData.selectedCar,
+                colorHex: getSelectedPaint().hexNum,
+                state: overrideState || gameState,
+                score: Math.floor(score),
+                highScore: Math.floor(saveData.highScore),
+                updatedAt: Date.now()
+            }).catch(() => {});
         }
 
         async function initFirebase() {
@@ -1275,26 +1211,94 @@
 
         function startGlobalPresenceHeartbeat() {
             clearInterval(globalPresenceInterval);
-            const sendHeartbeat = () => {
-                if (!db || !fbUser || gameState === 'SPECTATE') return;
-                setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', holeSessionId), {
-                    username: saveData.accountUsername || 'GastRacer',
-                    carId: saveData.selectedCar,
-                    colorHex: getSelectedPaint().hexNum,
-                    state: gameState,
-                    score: Math.floor(score),
-                    highScore: Math.floor(saveData.highScore),
-                    updatedAt: Date.now()
-                }).catch(() => {});
-            };
-            sendHeartbeat();
-            globalPresenceInterval = setInterval(sendHeartbeat, 4000);
+            sendImmediatePresenceHeartbeat();
+            globalPresenceInterval = setInterval(() => sendImmediatePresenceHeartbeat(), 4000);
             window.addEventListener('beforeunload', () => {
                 if (db && fbUser) {
                     deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', holeSessionId)).catch(() => {});
                     deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', holeSessionId)).catch(() => {});
                     deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hole_players', holeSessionId)).catch(() => {});
                 }
+            });
+        }
+
+        // ==========================================
+        // 3. THREE.JS ENGINE & SCENE INITIALISATIE
+        // ==========================================
+        const container = document.getElementById('game-container');
+        const startScreen = document.getElementById('start-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const hud = document.getElementById('hud');
+        const holeHud = document.getElementById('hole-hud');
+        const shopModal = document.getElementById('shop-modal');
+        const scoreDisplay = document.getElementById('score-display');
+        const highscoreHud = document.getElementById('highscore-hud');
+        const coinsDisplay = document.getElementById('coins-display');
+        const coinHudBox = document.getElementById('coin-hud-box');
+        const speedDisplay = document.getElementById('speed-display');
+
+        let scene, camera, renderer;
+        let playerCar, roadGroup, showroomFloor;
+        let roadSegments = [];
+        let obstacles = [];
+        let coins = [];
+        let particles = [];
+        let carWheels = [];
+        let policeBeacons = [];
+
+        let gameState = 'START';
+        let shopReturnScreen = 'START';
+        let score = 0;
+        let runCoins = 0;
+        const LANES = [-3.1, 0, 3.1];
+        let currentLane = 1;
+        let targetX = 0;
+        let isJumping = false;
+        let velocityY = 0;
+        const GRAVITY = 0.019;
+        const JUMP_FORCE = 0.36;
+        let baseSpeed = 0.44;
+        let currentSpeed = 0.44;
+        const maxSpeed = 1.05;
+        let spawnTimer = 0;
+        let coinSpawnTimer = 0;
+        let shakeTime = 0;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 450);
+            camera.position.set(0, 3.6, 7.2);
+            camera.lookAt(0, 1.0, -10);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.05);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+            dirLight.position.set(14, 24, 16);
+            scene.add(dirLight);
+
+            const floorGeo = new THREE.CircleGeometry(14, 48).rotateX(-Math.PI / 2);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.1 });
+            showroomFloor = new THREE.Mesh(floorGeo, floorMat);
+            showroomFloor.visible = false;
+            scene.add(showroomFloor);
+
+            const activeTheme = getEffectiveTheme();
+            buildRoad(activeTheme);
+            applyTheme(activeTheme);
+            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+
+            window.addEventListener('resize', () => {
+                if (!camera || !renderer) return;
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
             });
         }
 
@@ -2508,6 +2512,7 @@
 
         function startHoleGame(worldNum = 1, keepCurrentSize = false) {
             ensureAudioReady();
+            clearRunnerLiveState();
             resetEntities();
             if (holeGroup) {
                 scene.remove(holeGroup);
@@ -2595,6 +2600,7 @@
             updateHoleBuffsUI();
             updateHoleLeaderboard();
             gameState = 'HOLE';
+            sendImmediatePresenceHeartbeat('HOLE');
 
             clearInterval(holeSyncInterval);
             publishHolePresence();
@@ -3260,6 +3266,7 @@
         }
 
         function returnToHomeScreen() {
+            clearRunnerLiveState();
             resetEntities();
             showroomFloor.visible = false;
             gameoverScreen.classList.add('hidden');
@@ -3280,6 +3287,7 @@
 
             updateUIStats();
             gameState = 'START';
+            sendImmediatePresenceHeartbeat('START');
             startScreen.classList.remove('hidden');
         }
 
@@ -3332,6 +3340,8 @@
 
         async function triggerGameOver() {
             gameState = 'GAMEOVER';
+            clearRunnerLiveState();
+            sendImmediatePresenceHeartbeat('GAMEOVER');
             shakeTime = 18;
             playSound('crash');
             spawnCrashParticles(playerCar.position.x, playerCar.position.y, playerCar.position.z);
@@ -3741,8 +3751,10 @@
         }
 
         function openShop(returnTo = 'START') {
+            clearRunnerLiveState();
             shopReturnScreen = returnTo;
             gameState = 'SHOP';
+            sendImmediatePresenceHeartbeat('SHOP');
             startScreen.classList.add('hidden');
             gameoverScreen.classList.add('hidden');
             hud.classList.add('hidden');
