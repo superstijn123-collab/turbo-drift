@@ -119,6 +119,11 @@
     <!-- Floating +Score Popups Container -->
     <div id="score-popup-container" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
 
+    <!-- Admin Multi-Cam Raster Overlay (losse camera-vakjes voor Iedereen Tegelijk) -->
+    <div id="spectator-grid-overlay" class="hidden fixed inset-0 z-10 pointer-events-none pt-32 pb-4 px-3 sm:px-6">
+        <div id="spectator-grid-cells" class="w-full h-full grid gap-3"></div>
+    </div>
+
     <!-- Live Event Aankondiging Banner (groter en duidelijker in beeld voor alle spelers) -->
     <div id="global-event-banner" class="hidden fixed top-2 left-0 right-0 z-30 pointer-events-none px-3 flex justify-center">
         <div id="global-event-pill" class="max-w-3xl w-full bg-gradient-to-r from-amber-500 via-fuchsia-600 to-cyan-500 p-[3px] rounded-2xl shadow-2xl">
@@ -131,6 +136,28 @@
                     Claim +0
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Admin Spectator HUD (zichtbaar tijdens live meekijken) -->
+    <div id="spectator-hud" class="hidden fixed top-14 left-0 right-0 z-30 p-3 sm:p-5 flex flex-wrap justify-between items-start gap-3 pointer-events-none">
+        <div class="bg-slate-950/90 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl px-4 py-3 shadow-2xl max-w-xs pointer-events-auto">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                <span class="font-arcade text-xs font-black uppercase tracking-wider text-amber-300">ADMIN SPECTATOR LIVE</span>
+            </div>
+            <div id="spectator-target-title" class="font-arcade text-lg sm:text-xl font-black text-white mt-0.5">Iedereen Tegelijk</div>
+            <div id="spectator-target-details" class="text-xs text-slate-300 mt-0.5">Overzicht van alle actieve spelers</div>
+            <div id="spectator-players-chips" class="flex flex-wrap gap-1.5 mt-2.5"></div>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btn-spectator-open-admin" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 border-2 border-yellow-200 font-arcade text-xs sm:text-sm font-black text-slate-950 uppercase cursor-pointer shadow-xl">
+                &#128737; Admin Panel
+            </button>
+            <button id="btn-exit-spectator" class="px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 border border-rose-400/60 font-arcade text-xs sm:text-sm font-black text-white uppercase cursor-pointer shadow-xl">
+                Stop Meekijken
+            </button>
         </div>
     </div>
 
@@ -447,6 +474,20 @@
                             <div class="text-[11px] font-bold text-white mt-0.5">Admin Crown GT</div>
                         </button>
                     </div>
+                </div>
+
+                <div class="bg-slate-800/70 border border-cyan-400/40 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-arcade font-bold uppercase text-cyan-300">5. Live Meekijken (Spectate Spelers)</div>
+                    <p class="text-[11px] text-slate-300">Kijk live mee met 1 speler of bekijk iedereen tegelijk van bovenaf terwijl je het Admin Panel blijft besturen:</p>
+                    <div class="flex gap-2">
+                        <input id="creator-spectate-player" type="text" placeholder="Gebruikersnaam speler..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                        <button id="btn-spectate-single" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
+                            Kijk Mee
+                        </button>
+                    </div>
+                    <button id="btn-spectate-all" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 font-arcade text-xs font-black text-white uppercase cursor-pointer shadow">
+                        &#128065; Iedereen Tegelijk Bekijken
+                    </button>
                 </div>
 
                 <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
@@ -856,6 +897,8 @@
         let allDuelsCache = [];
         let activeDuel = null;
         let selectedFriendProfile = null;
+        let runnerRemotePlayers = [];
+        let lastRunnerLiveSync = 0;
 
         function normalizeUsername(name) {
             return (name || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
@@ -957,14 +1000,45 @@
                 holeRemotePlayers = [];
                 snap.forEach(d => {
                     const p = d.data();
-                    if (d.id !== holeSessionId && now - (p.updatedAt || 0) < 12000) {
+                    if (d.id !== holeSessionId && now - (p.updatedAt || 0) < 25000) {
                         holeRemotePlayers.push({ sessionId: d.id, ...p });
                     }
                 });
                 const totalOnline = 11 + holeRemotePlayers.length;
                 const onlineEl = document.getElementById('hole-online-count');
                 if (onlineEl) onlineEl.textContent = `${totalOnline} Online`;
+                if (gameState === 'HOLE') updateHoleLeaderboard();
+                if (gameState === 'SPECTATE') updateSpectatorUI();
             }, () => {});
+
+            const runnerCol = collection(db, 'artifacts', appId, 'public', 'data', 'runner_live');
+            onSnapshot(runnerCol, (snap) => {
+                const now = Date.now();
+                runnerRemotePlayers = [];
+                snap.forEach(d => {
+                    const p = d.data();
+                    if (d.id !== holeSessionId && now - (p.updatedAt || 0) < 20000) {
+                        runnerRemotePlayers.push({ sessionId: d.id, ...p });
+                    }
+                });
+                if (gameState === 'SPECTATE') updateSpectatorUI();
+            }, () => {});
+        }
+
+        function publishRunnerLiveState() {
+            if (!db || !fbUser || gameState !== 'PLAYING' || !playerCar) return;
+            const now = Date.now();
+            if (now - lastRunnerLiveSync < 550) return;
+            lastRunnerLiveSync = now;
+            setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', holeSessionId), {
+                username: saveData.accountUsername || 'GastRacer',
+                carId: saveData.selectedCar,
+                colorHex: getSelectedPaint().hexNum,
+                x: playerCar.position.x,
+                y: playerCar.position.y,
+                score: Math.floor(score),
+                updatedAt: now
+            }).catch(() => {});
         }
 
         function applyLiveEventState(data) {
@@ -2243,9 +2317,9 @@
                     lastTagSize: startSize,
                     size: startSize,
                     heading: Math.random() * Math.PI * 2,
-                    turnTimer: 0,
-                    skill: skillFactor,
-                    speedBoost: 0
+                    turnTimer: 30 + Math.floor(Math.random() * 40),
+                    speed: (0.21 + (i % 3) * 0.025) * skillFactor,
+                    growthMult: skillFactor
                 });
             }
         }
@@ -2379,16 +2453,36 @@
         }
 
         function updateHoleLeaderboard() {
+            const myNameNorm = normalizeUsername(saveData.accountUsername || '');
+            const seenNames = new Set();
             const entries = [
-                { name: (saveData.accountUsername || 'Jij') + ' (Jij)', size: holeSize, isMe: true },
-                ...holeBots.map(b => ({ name: b.name, size: b.size, isMe: false })),
-                ...holeRemotePlayers.map(rp => ({ name: rp.username || 'Speler', size: rp.size || 1.0, isMe: false }))
+                { name: (saveData.accountUsername || 'Jij') + ' (Jij)', size: holeSize, isMe: true, isReal: true }
             ];
+            if (myNameNorm) seenNames.add(myNameNorm);
+
+            // Echte online spelers altijd bovenaan meerekenen
+            holeRemotePlayers.forEach(rp => {
+                const rName = rp.username || 'Speler';
+                const rNorm = normalizeUsername(rName);
+                if (rNorm && seenNames.has(rNorm)) return;
+                if (rNorm) seenNames.add(rNorm);
+                entries.push({
+                    name: `${rName} (Live)`,
+                    size: Number(rp.size || 1.0),
+                    isMe: false,
+                    isReal: true
+                });
+            });
+
+            holeBots.forEach(b => {
+                entries.push({ name: b.name, size: b.size, isMe: false, isReal: false });
+            });
+
             entries.sort((a, b) => b.size - a.size);
             const listEl = document.getElementById('hole-leaderboard-list');
             if (!listEl) return;
-            listEl.innerHTML = entries.slice(0, 5).map((e, idx) => `
-                <div class="flex justify-between gap-3 ${e.isMe ? 'text-emerald-300 font-black' : 'text-slate-200'}">
+            listEl.innerHTML = entries.slice(0, 6).map((e, idx) => `
+                <div class="flex justify-between gap-3 ${e.isMe ? 'text-emerald-300 font-black' : (e.isReal ? 'text-cyan-300 font-bold' : 'text-slate-200')}">
                     <span class="truncate">${idx + 1}. ${e.name}</span>
                     <span class="font-arcade">${e.size.toFixed(1)}</span>
                 </div>
@@ -2581,15 +2675,14 @@
             const moveSpeed = holeSpeedBoostTimer > 0 ? 0.62 : 0.36;
             playerCar.position.x -= Math.sin(holeHeading) * moveSpeed;
             playerCar.position.z -= Math.cos(holeHeading) * moveSpeed;
-            playerCar.position.x = Math.max(-holeArenaHalf + 3, Math.min(holeArenaHalf - 3, playerCar.position.x));
-            playerCar.position.z = Math.max(-holeArenaHalf + 3, Math.min(holeArenaHalf - 3, playerCar.position.z));
-            playerCar.rotation.y = holeHeading;
 
-            const visualScale = getHoleVisualScale(holeSize);
+            const wallLimit = holeArenaHalf - 3;
+            playerCar.position.x = Math.max(-wallLimit, Math.min(wallLimit, playerCar.position.x));
+            playerCar.position.z = Math.max(-wallLimit, Math.min(wallLimit, playerCar.position.z));
 
             if (holeIsJumping) {
                 holePosY += holeVelY;
-                holeVelY -= 0.022 * Math.max(1, visualScale * 0.65);
+                holeVelY -= 0.02;
                 if (holePosY <= 0) {
                     holePosY = 0;
                     holeVelY = 0;
@@ -2597,208 +2690,101 @@
                 }
             }
             playerCar.position.y = holePosY;
+            playerCar.rotation.y = holeHeading;
 
-            const camDist = 9 + visualScale * 4.2;
-            const camHeight = 6.5 + visualScale * 3.4 + holePosY * 0.55;
-            const desiredCamX = playerCar.position.x + Math.sin(holeHeading) * camDist;
-            const desiredCamZ = playerCar.position.z + Math.cos(holeHeading) * camDist;
-            camera.position.x += (desiredCamX - camera.position.x) * 0.1;
-            camera.position.y += (camHeight - camera.position.y) * 0.1;
-            camera.position.z += (desiredCamZ - camera.position.z) * 0.1;
-            camera.lookAt(playerCar.position.x, 0.8 * visualScale + holePosY * 0.5, playerCar.position.z);
+            const visualScale = getHoleVisualScale(holeSize);
+            const eatRadius = 2.0 * visualScale;
+            const maxSz = getHoleMaxSize();
 
-            const eatRadius = 1.85 * visualScale;
-
-            // Check of speler een Schild of Speed-powerup oppakt
-            for (let pIdx = holePowerups.length - 1; pIdx >= 0; pIdx--) {
-                const pu = holePowerups[pIdx];
+            // Power-ups oppakken en animeren
+            for (let i = holePowerups.length - 1; i >= 0; i--) {
+                const pu = holePowerups[i];
                 if (pu.userData.iconGroup) {
-                    pu.userData.iconGroup.rotation.y += 0.04;
-                    pu.userData.iconGroup.position.y = 1.45 + Math.sin(now * 0.004 + pIdx) * 0.22;
+                    pu.userData.iconGroup.rotation.y += 0.05;
+                    pu.userData.iconGroup.position.y = 1.45 + Math.sin(now * 0.005 + i) * 0.22;
                 }
-                const distPu = Math.hypot(playerCar.position.x - pu.position.x, playerCar.position.z - pu.position.z);
-                if (distPu < eatRadius + 1.3) {
+                const dist = Math.hypot(playerCar.position.x - pu.position.x, playerCar.position.z - pu.position.z);
+                if (dist < eatRadius + 1.3) {
                     if (pu.userData.type === 'shield') {
-                        holeShieldTimer = 10;
+                        holeShieldTimer = 12;
                         if (holeShieldBubble) holeShieldBubble.visible = true;
-                        playSound('gift');
-                        showToast('Schild geactiveerd! 10 seconden onkwetsbaar!');
+                        showToast('Schild geactiveerd! Je bent 12s beschermd tegen grotere auto\'s!');
                     } else {
-                        holeSpeedBoostTimer = 8;
-                        playSound('jump');
-                        showToast('Turbo Speed geactiveerd! 8 seconden supersnel!');
+                        holeSpeedBoostTimer = 10;
+                        showToast('Turbo Speed Boost geactiveerd voor 10s!');
                     }
+                    playSound('gift');
                     updateHoleBuffsUI();
                     holeGroup.remove(pu);
-                    holePowerups.splice(pIdx, 1);
+                    holePowerups.splice(i, 1);
                 }
             }
 
+            // Wereldobjecten opslokken
             for (let i = holeEdibles.length - 1; i >= 0; i--) {
                 const obj = holeEdibles[i];
                 const dist = Math.hypot(playerCar.position.x - obj.position.x, playerCar.position.z - obj.position.z);
-                if (dist < eatRadius + obj.userData.radius * 0.35 && holeSize >= obj.userData.reqSize) {
+                if (dist < eatRadius + obj.userData.radius * 0.45 && holeSize >= obj.userData.reqSize && holePosY < 2.2 * visualScale) {
                     const tier = obj.userData.tier;
-                    const maxCap = getHoleMaxSize();
-                    holeSize = Math.min(maxCap, +(holeSize + obj.userData.growValue).toFixed(2));
+                    holeSize = Math.min(maxSz, holeSize + obj.userData.growValue);
                     holeEatCount++;
-                    if (holeEatCount % 3 === 0) playSound('coin');
+                    playSound('coin');
                     holeGroup.remove(obj);
                     holeEdibles.splice(i, 1);
-                    spawnSingleHoleEdible(tier);
+                    if (tier < 4) spawnSingleHoleEdible(tier);
                     updateHoleScaleAndUI();
                 }
             }
 
-            const maxBotCap = getHoleMaxSize();
-
-            holeBots.forEach(bot => {
-                // Slimme AI: zoek het beste eetbare object of een kleinere prooi in de buurt
+            // Bots besturen en eten/opgegeten worden
+            for (let i = holeBots.length - 1; i >= 0; i--) {
+                const bot = holeBots[i];
                 bot.turnTimer--;
                 if (bot.turnTimer <= 0) {
-                    let bestTarget = null;
-                    let bestScore = -Infinity;
-
-                    // Zoek het meest waardevolle eetbare object binnen bereik (alleen als bot nog niet aan het max van deze wereld zit)
-                    if (bot.size < maxBotCap) {
-                        for (let k = 0; k < holeEdibles.length; k++) {
-                            const ed = holeEdibles[k];
-                            if (bot.size >= ed.userData.reqSize) {
-                                const d = Math.hypot(ed.position.x - bot.mesh.position.x, ed.position.z - bot.mesh.position.z);
-                                if (d < 85) {
-                                    const score = (ed.userData.growValue * 35) - d * 0.45;
-                                    if (score > bestScore) {
-                                        bestScore = score;
-                                        bestTarget = ed.position;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Top-bots jagen af en toe op de speler als je in de buurt bent
-                    if (bot.skill > 0.84 && holeSize * 1.24 < bot.size && holeShieldTimer <= 0) {
-                        const dPlayer = Math.hypot(playerCar.position.x - bot.mesh.position.x, playerCar.position.z - bot.mesh.position.z);
-                        if (dPlayer < 34) {
-                            bestTarget = playerCar.position;
-                        }
-                    }
-
-                    if (bestTarget) {
-                        const dx = bestTarget.x - bot.mesh.position.x;
-                        const dz = bestTarget.z - bot.mesh.position.z;
-                        const desiredHeading = Math.atan2(-dx, -dz);
-                        let diff = desiredHeading - bot.heading;
-                        while (diff > Math.PI) diff -= Math.PI * 2;
-                        while (diff < -Math.PI) diff += Math.PI * 2;
-                        bot.heading += Math.max(-0.5, Math.min(0.5, diff));
-                        bot.turnTimer = 7 + Math.floor(Math.random() * 9);
-                    } else {
-                        bot.heading += (Math.random() - 0.5) * 1.1;
-                        bot.turnTimer = 18 + Math.floor(Math.random() * 22);
-                    }
+                    bot.heading += (Math.random() - 0.5) * 1.3;
+                    bot.turnTimer = 25 + Math.floor(Math.random() * 35);
                 }
-
-                // Bots kunnen ook speed power-ups oppakken
-                if (bot.speedBoost > 0) bot.speedBoost = Math.max(0, bot.speedBoost - dt);
-                for (let pIdx = holePowerups.length - 1; pIdx >= 0; pIdx--) {
-                    const pu = holePowerups[pIdx];
-                    if (Math.hypot(bot.mesh.position.x - pu.position.x, bot.mesh.position.z - pu.position.z) < 2.2 * getHoleVisualScale(bot.size)) {
-                        if (pu.userData.type === 'speed') bot.speedBoost = 6;
-                        holeGroup.remove(pu);
-                        holePowerups.splice(pIdx, 1);
-                    }
-                }
-
-                const baseBotSpeed = (holeCurrentWorld === 2 ? 0.30 : 0.25) * (0.85 + bot.skill * 0.22);
-                const botSpeed = bot.speedBoost > 0 ? baseBotSpeed * 1.45 : baseBotSpeed;
-                bot.mesh.position.x -= Math.sin(bot.heading) * botSpeed;
-                bot.mesh.position.z -= Math.cos(bot.heading) * botSpeed;
-
-                if (Math.abs(bot.mesh.position.x) > holeArenaHalf - 5 || Math.abs(bot.mesh.position.z) > holeArenaHalf - 5) {
-                    const toCenter = Math.atan2(bot.mesh.position.x, bot.mesh.position.z);
-                    bot.heading = toCenter + (Math.random() - 0.5) * 0.5;
+                bot.mesh.position.x -= Math.sin(bot.heading) * bot.speed;
+                bot.mesh.position.z -= Math.cos(bot.heading) * bot.speed;
+                if (Math.abs(bot.mesh.position.x) > wallLimit || Math.abs(bot.mesh.position.z) > wallLimit) {
+                    bot.heading = Math.atan2(bot.mesh.position.x, bot.mesh.position.z);
                 }
                 bot.mesh.rotation.y = bot.heading;
 
-                const botScale = getHoleVisualScale(bot.size);
-                const botRadius = 1.85 * botScale;
-
-                // Bots eten alleen nog objecten zolang ze onder de wereldlimiet (20.0 in W1 / 100.0 in W2) zitten
-                if (bot.size < maxBotCap) {
-                    for (let j = holeEdibles.length - 1; j >= 0; j--) {
-                        const obj = holeEdibles[j];
-                        const distObj = Math.hypot(bot.mesh.position.x - obj.position.x, bot.mesh.position.z - obj.position.z);
-                        if (bot.size >= obj.userData.reqSize && distObj < botRadius + obj.userData.radius * 0.35) {
-                            const t = obj.userData.tier;
-                            const growthMult = (holeCurrentWorld === 2 ? 0.85 : 0.68) * bot.skill;
-                            bot.size = Math.min(maxBotCap, +(bot.size + obj.userData.growValue * growthMult).toFixed(2));
-                            bot.mesh.scale.setScalar(getHoleVisualScale(bot.size));
-                            holeGroup.remove(obj);
-                            holeEdibles.splice(j, 1);
-                            spawnSingleHoleEdible(t);
-                            break;
-                        }
-                    }
-                }
-
-                // Bots kunnen ook andere kleinere bots opeten (tot aan het wereldplafond)
-                for (let bOtherIdx = 0; bOtherIdx < holeBots.length; bOtherIdx++) {
-                    const otherBot = holeBots[bOtherIdx];
-                    if (otherBot === bot) continue;
-                    const distBots = Math.hypot(bot.mesh.position.x - otherBot.mesh.position.x, bot.mesh.position.z - otherBot.mesh.position.z);
-                    if (distBots < botRadius * 0.85 && bot.size > otherBot.size * 1.18) {
-                        const steal = Math.min(holeCurrentWorld === 2 ? 3.5 : 1.2, otherBot.size * 0.3);
-                        bot.size = Math.min(maxBotCap, +(bot.size + steal).toFixed(2));
-                        bot.mesh.scale.setScalar(getHoleVisualScale(bot.size));
-                        otherBot.size = Math.max(1.0, +(holeSize * 0.35).toFixed(2));
-                        otherBot.mesh.scale.setScalar(getHoleVisualScale(otherBot.size));
-                        otherBot.mesh.position.set((Math.random() - 0.5) * (holeArenaHalf * 1.4), 0, (Math.random() - 0.5) * (holeArenaHalf * 1.4));
-                    }
-                }
-
-                // Update zwevend naamlabel + grootte van de bot
-                if (bot.nameTag && Math.abs(bot.size - bot.lastTagSize) >= 0.1) {
+                // Bots groeien geleidelijk mee
+                bot.size = Math.min(maxSz * 0.9, bot.size + 0.0022 * bot.growthMult);
+                bot.mesh.scale.setScalar(getHoleVisualScale(bot.size));
+                if (bot.nameTag && Math.abs(bot.size - bot.lastTagSize) >= 0.2) {
                     bot.lastTagSize = bot.size;
                     updatePlayerNameTag(bot.nameTag, bot.size);
                 }
 
-                const distToPlayer = Math.hypot(playerCar.position.x - bot.mesh.position.x, playerCar.position.z - bot.mesh.position.z);
-                if (distToPlayer < Math.max(eatRadius, botRadius) * 0.85 && holePosY < 1.35 * visualScale) {
-                    if (holeSize > bot.size * 1.15) {
-                        const gain = +(Math.min(holeCurrentWorld === 2 ? 2.5 : 0.85, bot.size * 0.25)).toFixed(2);
-                        holeSize = Math.min(maxBotCap, +(holeSize + gain).toFixed(2));
+                const dist = Math.hypot(playerCar.position.x - bot.mesh.position.x, playerCar.position.z - bot.mesh.position.z);
+                if (dist < eatRadius + 1.1 * getHoleVisualScale(bot.size) && holePosY < 1.8 * visualScale) {
+                    if (holeSize > bot.size * 1.12) {
+                        holeSize = Math.min(maxSz, holeSize + bot.size * 0.35);
                         playSound('gift');
-                        showToast(`Je hebt ${bot.name} opgegeten! (+${gain} Grootte)`);
+                        showToast(`Je hebt ${bot.name} opgeslokt!`);
+                        bot.size = 1.0;
+                        bot.mesh.position.set((Math.random() - 0.5) * holeArenaHalf * 1.4, 0, (Math.random() - 0.5) * holeArenaHalf * 1.4);
                         updateHoleScaleAndUI();
-                        // Opgegeten bot respawnt met een passend level zodat de arena spannend blijft
-                        bot.size = Math.min(maxBotCap, Math.max(1.0, +(holeSize * (0.35 + Math.random() * 0.25)).toFixed(2)));
-                        bot.mesh.scale.setScalar(getHoleVisualScale(bot.size));
-                        if (bot.nameTag) {
-                            bot.lastTagSize = bot.size;
-                            updatePlayerNameTag(bot.nameTag, bot.size);
-                        }
-                        bot.mesh.position.set((Math.random() - 0.5) * (holeArenaHalf * 1.3), 0, (Math.random() - 0.5) * (holeArenaHalf * 1.3));
-                    } else if (bot.size > holeSize * 1.15) {
-                        if (holeShieldTimer > 0) {
-                            // Schild beschermt je tegen grotere spelers!
-                            bot.heading += Math.PI;
-                            bot.mesh.position.x -= Math.sin(bot.heading) * 3;
-                            bot.mesh.position.z -= Math.cos(bot.heading) * 3;
-                        } else {
-                            playSound('crash');
-                            showToast(`Opgegeten door ${bot.name}! Opnieuw op level 1.0`);
-                            startHoleGame(holeCurrentWorld, false);
-                        }
+                    } else if (bot.size > holeSize * 1.15 && holeShieldTimer <= 0) {
+                        playSound('crash');
+                        holeSize = Math.max(1.0, holeSize * 0.72);
+                        playerCar.position.set(0, 0, 0);
+                        showToast(`Opgegeten door ${bot.name}! Grootte teruggezet naar ${holeSize.toFixed(1)}`);
+                        updateHoleScaleAndUI();
                     }
                 }
-            });
+            }
 
+            // Andere online spelers in Turbo Hole synchroniseren
             const activeIds = new Set();
             holeRemotePlayers.forEach(rp => {
+                if ((rp.world || 1) !== holeCurrentWorld) return;
                 activeIds.add(rp.sessionId);
                 let rMesh = holeRemoteMeshes[rp.sessionId];
-                const remoteSize = Math.min(maxBotCap, rp.size || 1.0);
+                const remoteSize = rp.size || 1.0;
                 if (!rMesh) {
                     rMesh = createCarGroup(rp.carId || 'supercar_gt', rp.colorHex || 0x38bdf8, false);
                     rMesh.add(createCarHoleAura(1.85));
@@ -2817,13 +2803,358 @@
                     rMesh.userData.lastTagSize = remoteSize;
                     updatePlayerNameTag(rMesh.userData.nameTag, remoteSize);
                 }
+            });
+            Object.keys(holeRemoteMeshes).forEach(id => {
+                if (!activeIds.has(id)) {
+                    scene.remove(holeRemoteMeshes[id]);
+                    delete holeRemoteMeshes[id];
+                }
+            });
 
-                const distRemote = Math.hypot(playerCar.position.x - rMesh.position.x, playerCar.position.z - rMesh.position.z);
-                if (distRemote < eatRadius && holeSize > remoteSize * 1.18) {
-                    holeSize = Math.min(maxBotCap, +(holeSize + 0.35).toFixed(2));
-                    playSound('gift');
-                    showToast(`Je hebt online speler ${rp.username} opgegeten!`);
-                    updateHoleScaleAndUI();
+            // Volgcamera achter de auto in Turbo Hole
+            const camDist = 9 + visualScale * 4.5;
+            const camHeight = 6.5 + visualScale * 3.6;
+            camera.position.set(
+                playerCar.position.x + Math.sin(holeHeading) * camDist,
+                camHeight,
+                playerCar.position.z + Math.cos(holeHeading) * camDist
+            );
+            camera.lookAt(playerCar.position.x, 1.0 * visualScale, playerCar.position.z);
+        }
+
+        // Spectator variabelen voor Admin meekijk-modus
+        let spectatorTarget = null; // null = iedereen tegelijk (raster), of string (genormaliseerde gebruikersnaam)
+        let spectatorRunnerCar = null;
+        let spectatorRunnerCarId = null;
+        let spectatorGridSlots = [];
+
+        function startSpectatorMode(targetUsername = null) {
+            spectatorTarget = targetUsername ? normalizeUsername(targetUsername) : null;
+
+            clearInterval(holeSyncInterval);
+            resetEntities();
+            if (holeGroup) {
+                scene.remove(holeGroup);
+                holeGroup = null;
+            }
+            Object.values(holeRemoteMeshes).forEach(m => scene.remove(m));
+            holeRemoteMeshes = {};
+            if (spectatorRunnerCar) {
+                scene.remove(spectatorRunnerCar);
+                spectatorRunnerCar = null;
+                spectatorRunnerCarId = null;
+            }
+
+            // Bouw een levendige arena-omgeving zodat zowel Arena- als Runner-spelers zichtbaar zijn
+            holeCurrentWorld = 1;
+            holeGroup = new THREE.Group();
+            scene.add(holeGroup);
+            buildDecoratedCityArena(1);
+            for (let i = 0; i < 35; i++) spawnSingleHoleEdible(1);
+            for (let i = 0; i < 18; i++) spawnSingleHoleEdible(2);
+            for (let i = 0; i < 12; i++) spawnSingleHoleEdible(3);
+            spawnHoleBots(1);
+
+            if (playerCar) playerCar.visible = false;
+            roadGroup.visible = false;
+            showroomFloor.visible = false;
+            scene.background = new THREE.Color(0x0f172a);
+            scene.fog = new THREE.FogExp2(0x1e293b, 0.0022);
+
+            document.getElementById('creator-modal').classList.add('hidden');
+            startScreen.classList.add('hidden');
+            gameoverScreen.classList.add('hidden');
+            hud.classList.add('hidden');
+            holeHud.classList.add('hidden');
+            document.getElementById('spectator-hud').classList.remove('hidden');
+
+            gameState = 'SPECTATE';
+            updateSpectatorUI();
+        }
+
+        function exitSpectatorMode() {
+            document.getElementById('spectator-hud').classList.add('hidden');
+            document.getElementById('spectator-grid-overlay').classList.add('hidden');
+            if (renderer) {
+                renderer.setScissorTest(false);
+                renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+            }
+            if (holeGroup) {
+                scene.remove(holeGroup);
+                holeGroup = null;
+            }
+            Object.values(holeRemoteMeshes).forEach(m => scene.remove(m));
+            holeRemoteMeshes = {};
+            holeBots = [];
+            holeEdibles = [];
+            if (spectatorRunnerCar) {
+                scene.remove(spectatorRunnerCar);
+                spectatorRunnerCar = null;
+                spectatorRunnerCarId = null;
+            }
+            if (playerCar) playerCar.visible = true;
+            returnToHomeScreen();
+        }
+
+        function buildSpectatorLiveList() {
+            const liveEntries = [];
+            const seenKeys = new Set();
+
+            // 1. Live spelers in Turbo Hole
+            holeRemotePlayers.forEach(rp => {
+                const k = normalizeUsername(rp.username || rp.sessionId);
+                if (seenKeys.has(k)) return;
+                seenKeys.add(k);
+                liveEntries.push({
+                    key: k,
+                    name: rp.username || 'Speler',
+                    mode: 'Turbo Hole',
+                    info: `Grootte ${Number(rp.size || 1).toFixed(1)}`,
+                    type: 'hole_remote',
+                    data: rp
+                });
+            });
+
+            // 2. Live spelers in Endless Runner
+            runnerRemotePlayers.forEach(rr => {
+                const k = normalizeUsername(rr.username || rr.sessionId);
+                if (seenKeys.has(k)) return;
+                seenKeys.add(k);
+                liveEntries.push({
+                    key: k,
+                    name: rr.username || 'Speler',
+                    mode: 'Endless Runner',
+                    info: `Score ${rr.score || 0}`,
+                    type: 'runner_live',
+                    data: rr
+                });
+            });
+
+            // 3. Geregistreerde profielen (ook zichtbaar als Runner-feed)
+            allProfilesCache.forEach(p => {
+                const k = p.usernameLower;
+                if (!k || seenKeys.has(k)) return;
+                if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === k) return;
+                seenKeys.add(k);
+                liveEntries.push({
+                    key: k,
+                    name: p.username,
+                    mode: 'Endless Runner',
+                    info: `Record ${p.highScore || 0}`,
+                    type: 'runner_profile',
+                    data: p
+                });
+            });
+
+            // 4. Vul aan met actieve Arena-spelers zodat het raster altijd mooi gevuld is
+            holeBots.slice(0, 6).forEach(b => {
+                const k = normalizeUsername(b.name);
+                if (seenKeys.has(k)) return;
+                seenKeys.add(k);
+                liveEntries.push({
+                    key: k,
+                    name: b.name,
+                    mode: 'Turbo Hole',
+                    info: `Grootte ${b.size.toFixed(1)}`,
+                    type: 'hole_bot',
+                    data: b
+                });
+            });
+
+            return liveEntries;
+        }
+
+        function updateSpectatorUI() {
+            const titleEl = document.getElementById('spectator-target-title');
+            const detailsEl = document.getElementById('spectator-target-details');
+            const chipsEl = document.getElementById('spectator-players-chips');
+            const gridOverlay = document.getElementById('spectator-grid-overlay');
+            const gridCellsEl = document.getElementById('spectator-grid-cells');
+            if (!titleEl || !detailsEl || !chipsEl) return;
+
+            const liveEntries = buildSpectatorLiveList();
+            spectatorGridSlots = liveEntries.slice(0, 6);
+
+            if (!spectatorTarget) {
+                titleEl.textContent = 'Iedereen Tegelijk (Raster)';
+                detailsEl.textContent = `${spectatorGridSlots.length} live camera-vakjes actief (klik op een vakje om groot te kijken)`;
+                gridOverlay.classList.remove('hidden');
+
+                const count = Math.max(1, spectatorGridSlots.length);
+                const cols = count <= 1 ? 1 : (count <= 4 ? 2 : 3);
+                const rows = Math.ceil(count / cols);
+                gridCellsEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                gridCellsEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
+                gridCellsEl.innerHTML = spectatorGridSlots.map((slot, idx) => `
+                    <div data-slot-idx="${idx}" class="spectator-cell pointer-events-auto relative rounded-2xl border-2 ${slot.mode === 'Endless Runner' ? 'border-cyan-400/80' : 'border-emerald-400/80'} shadow-2xl overflow-hidden flex flex-col justify-between p-2.5 cursor-pointer hover:border-amber-300 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-lg bg-slate-950/85 text-white font-arcade text-[11px] font-black truncate">${slot.name}</span>
+                            <span class="px-2 py-0.5 rounded-lg ${slot.mode === 'Endless Runner' ? 'bg-cyan-500/90 text-slate-950' : 'bg-emerald-500/90 text-slate-950'} font-arcade text-[10px] font-black uppercase">${slot.mode}</span>
+                        </div>
+                        <div class="self-start px-2 py-0.5 rounded-lg bg-slate-950/80 text-amber-300 font-arcade text-[10px] font-bold">
+                            ${slot.info}
+                        </div>
+                    </div>
+                `).join('');
+
+                gridCellsEl.querySelectorAll('.spectator-cell').forEach(cell => {
+                    cell.onclick = () => {
+                        const idx = Number(cell.getAttribute('data-slot-idx'));
+                        if (spectatorGridSlots[idx]) {
+                            spectatorTarget = spectatorGridSlots[idx].key;
+                            updateSpectatorUI();
+                        }
+                    };
+                });
+            } else {
+                gridOverlay.classList.add('hidden');
+                const found = liveEntries.find(e => e.key === spectatorTarget);
+                titleEl.textContent = found ? found.name : spectatorTarget;
+                detailsEl.textContent = found ? `${found.mode} • ${found.info}` : 'Speler volgen...';
+            }
+
+            chipsEl.innerHTML = '';
+            const allBtn = document.createElement('button');
+            allBtn.className = `px-2.5 py-1 rounded-lg font-arcade text-[10px] font-black uppercase cursor-pointer ${!spectatorTarget ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}`;
+            allBtn.textContent = 'Raster (Iedereen)';
+            allBtn.onclick = () => {
+                spectatorTarget = null;
+                updateSpectatorUI();
+            };
+            chipsEl.appendChild(allBtn);
+
+            liveEntries.slice(0, 8).forEach(entry => {
+                const btn = document.createElement('button');
+                const isSel = spectatorTarget === entry.key;
+                btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${isSel ? 'bg-cyan-500 text-slate-950 font-black' : 'bg-slate-800 text-cyan-200 hover:bg-slate-700'}`;
+                btn.textContent = entry.name;
+                btn.onclick = () => {
+                    spectatorTarget = entry.key;
+                    updateSpectatorUI();
+                };
+                chipsEl.appendChild(btn);
+            });
+        }
+
+        function renderSingleSpectatorTarget(entry, t) {
+            if (!entry) return;
+            if (entry.type === 'hole_remote' && holeRemoteMeshes[entry.data.sessionId]) {
+                if (spectatorRunnerCar) spectatorRunnerCar.visible = false;
+                if (roadGroup) roadGroup.visible = false;
+                if (holeGroup) holeGroup.visible = true;
+                scene.background = new THREE.Color(0x0f172a);
+                scene.fog = new THREE.FogExp2(0x1e293b, 0.0022);
+
+                const targetMesh = holeRemoteMeshes[entry.data.sessionId];
+                const sc = getHoleVisualScale(entry.data.size || 1.0);
+                const camDist = 9 + sc * 4.2;
+                const camH = 6.5 + sc * 3.4;
+                const h = entry.data.heading || 0;
+                camera.position.set(
+                    targetMesh.position.x + Math.sin(h) * camDist,
+                    camH,
+                    targetMesh.position.z + Math.cos(h) * camDist
+                );
+                camera.lookAt(targetMesh.position.x, 1.0 * sc, targetMesh.position.z);
+            } else if (entry.type === 'hole_bot') {
+                if (spectatorRunnerCar) spectatorRunnerCar.visible = false;
+                if (roadGroup) roadGroup.visible = false;
+                if (holeGroup) holeGroup.visible = true;
+                scene.background = new THREE.Color(0x0f172a);
+                scene.fog = new THREE.FogExp2(0x1e293b, 0.0022);
+
+                const botMatch = entry.data;
+                const targetMesh = botMatch.mesh;
+                const sc = getHoleVisualScale(botMatch.size);
+                const camDist = 9 + sc * 4.2;
+                const camH = 6.5 + sc * 3.4;
+                camera.position.set(
+                    targetMesh.position.x + Math.sin(botMatch.heading) * camDist,
+                    camH,
+                    targetMesh.position.z + Math.cos(botMatch.heading) * camDist
+                );
+                camera.lookAt(targetMesh.position.x, 1.0 * sc, targetMesh.position.z);
+            } else {
+                // Endless Runner speler (live of via profiel)
+                const info = entry.data || {};
+                if (holeGroup) holeGroup.visible = false;
+                if (roadGroup) roadGroup.visible = true;
+                const activeTheme = getEffectiveTheme();
+                scene.background = new THREE.Color(activeTheme.sky);
+                scene.fog = new THREE.FogExp2(activeTheme.fog, 0.011);
+
+                const carId = info.carId || info.selectedCar || 'supercar_gt';
+                const colorHex = info.colorHex || (PAINT_COLORS.find(c => c.id === info.selectedColor) || PAINT_COLORS[0]).hexNum;
+                const sig = `${carId}_${colorHex}`;
+                if (!spectatorRunnerCar || spectatorRunnerCarId !== sig) {
+                    if (spectatorRunnerCar) scene.remove(spectatorRunnerCar);
+                    spectatorRunnerCar = createCarGroup(carId, colorHex, false);
+                    scene.add(spectatorRunnerCar);
+                    spectatorRunnerCarId = sig;
+                }
+                spectatorRunnerCar.visible = true;
+                if (entry.type === 'runner_live') {
+                    spectatorRunnerCar.position.x = info.x || 0;
+                    spectatorRunnerCar.position.y = info.y || 0;
+                    spectatorRunnerCar.rotation.z = 0;
+                } else {
+                    const phase = entry.key.length * 0.9;
+                    spectatorRunnerCar.position.x = Math.sin(t * 1.5 + phase) * 2.5;
+                    spectatorRunnerCar.position.y = 0;
+                    spectatorRunnerCar.rotation.z = -Math.cos(t * 1.5 + phase) * 0.08;
+                }
+                camera.position.set(0, 3.8, 7.6);
+                camera.lookAt(spectatorRunnerCar.position.x, 1.0, -8);
+            }
+        }
+
+        function updateAndRenderSpectator() {
+            const t = Date.now() * 0.001;
+
+            // Beweeg arena-bots & snelweg-segmenten
+            holeBots.forEach(bot => {
+                bot.turnTimer--;
+                if (bot.turnTimer <= 0) {
+                    bot.heading += (Math.random() - 0.5) * 1.1;
+                    bot.turnTimer = 25 + Math.floor(Math.random() * 25);
+                }
+                bot.mesh.position.x -= Math.sin(bot.heading) * 0.22;
+                bot.mesh.position.z -= Math.cos(bot.heading) * 0.22;
+                if (Math.abs(bot.mesh.position.x) > holeArenaHalf - 6 || Math.abs(bot.mesh.position.z) > holeArenaHalf - 6) {
+                    bot.heading = Math.atan2(bot.mesh.position.x, bot.mesh.position.z);
+                }
+                bot.mesh.rotation.y = bot.heading;
+            });
+
+            roadSegments.forEach(seg => {
+                seg.position.z += 0.55;
+                if (seg.position.z > 20) seg.position.z -= 224;
+            });
+
+            // Synchroniseer echte online spelers in de arena
+            const activeIds = new Set();
+            holeRemotePlayers.forEach(rp => {
+                activeIds.add(rp.sessionId);
+                let rMesh = holeRemoteMeshes[rp.sessionId];
+                const remoteSize = rp.size || 1.0;
+                if (!rMesh) {
+                    rMesh = createCarGroup(rp.carId || 'supercar_gt', rp.colorHex || 0x38bdf8, false);
+                    rMesh.add(createCarHoleAura(1.85));
+                    const rTag = createPlayerNameTag(rp.username || 'Speler', remoteSize, true);
+                    rMesh.userData.nameTag = rTag;
+                    rMesh.userData.lastTagSize = remoteSize;
+                    rMesh.add(rTag);
+                    scene.add(rMesh);
+                    holeRemoteMeshes[rp.sessionId] = rMesh;
+                }
+                rMesh.position.x += ((rp.x || 0) - rMesh.position.x) * 0.25;
+                rMesh.position.z += ((rp.z || 0) - rMesh.position.z) * 0.25;
+                rMesh.rotation.y = rp.heading || 0;
+                rMesh.scale.setScalar(getHoleVisualScale(remoteSize));
+                if (rMesh.userData.nameTag && Math.abs(remoteSize - (rMesh.userData.lastTagSize || 0)) >= 0.1) {
+                    rMesh.userData.lastTagSize = remoteSize;
+                    updatePlayerNameTag(rMesh.userData.nameTag, remoteSize);
                 }
             });
             Object.keys(holeRemoteMeshes).forEach(id => {
@@ -2832,6 +3163,52 @@
                     delete holeRemoteMeshes[id];
                 }
             });
+
+            const fullW = window.innerWidth;
+            const fullH = window.innerHeight;
+
+            if (!spectatorTarget) {
+                // Multi-Cam Raster: render elk camera-vakje in zijn eigen viewport
+                const cells = document.querySelectorAll('#spectator-grid-cells .spectator-cell');
+                renderer.setScissorTest(true);
+                renderer.setClearColor(0x090d16, 1);
+                renderer.clear();
+
+                cells.forEach((cell, idx) => {
+                    const slot = spectatorGridSlots[idx];
+                    if (!slot) return;
+                    const rect = cell.getBoundingClientRect();
+                    if (rect.width <= 2 || rect.height <= 2) return;
+
+                    const vpX = Math.floor(rect.left);
+                    const vpY = Math.floor(fullH - rect.bottom);
+                    const vpW = Math.floor(rect.width);
+                    const vpH = Math.floor(rect.height);
+
+                    renderer.setViewport(vpX, vpY, vpW, vpH);
+                    renderer.setScissor(vpX, vpY, vpW, vpH);
+                    camera.aspect = vpW / vpH;
+                    camera.updateProjectionMatrix();
+
+                    renderSingleSpectatorTarget(slot, t);
+                    renderer.render(scene, camera);
+                });
+
+                renderer.setScissorTest(false);
+                renderer.setViewport(0, 0, fullW, fullH);
+                camera.aspect = fullW / fullH;
+                camera.updateProjectionMatrix();
+            } else {
+                renderer.setScissorTest(false);
+                renderer.setViewport(0, 0, fullW, fullH);
+                camera.aspect = fullW / fullH;
+                camera.updateProjectionMatrix();
+
+                const liveEntries = buildSpectatorLiveList();
+                const found = liveEntries.find(e => e.key === spectatorTarget);
+                if (found) renderSingleSpectatorTarget(found, t);
+                renderer.render(scene, camera);
+            }
         }
 
         // ==========================================
@@ -3154,6 +3531,29 @@
                 document.getElementById('creator-controls-view').classList.add('hidden');
             }
         };
+
+        document.getElementById('btn-spectator-open-admin').onclick = () => {
+            document.getElementById('creator-modal').classList.remove('hidden');
+            document.getElementById('creator-lock-view').classList.add('hidden');
+            document.getElementById('creator-controls-view').classList.remove('hidden');
+        };
+
+        document.getElementById('btn-spectate-single').onclick = () => {
+            const targetName = document.getElementById('creator-spectate-player').value.trim();
+            if (!targetName) {
+                showToast('Vul eerst de gebruikersnaam van een speler in!');
+                return;
+            }
+            startSpectatorMode(targetName);
+            showToast(`Je kijkt nu live mee met ${targetName}!`);
+        };
+
+        document.getElementById('btn-spectate-all').onclick = () => {
+            startSpectatorMode(null);
+            showToast('Overzichtscamera geactiveerd: je bekijkt nu iedereen tegelijk!');
+        };
+
+        document.getElementById('btn-exit-spectator').onclick = exitSpectatorMode;
 
         document.getElementById('btn-close-creator').onclick = () => document.getElementById('creator-modal').classList.add('hidden');
 
@@ -4135,6 +4535,11 @@
                 policeBeacons[1].visible = !flash;
             }
 
+            if (gameState === 'SPECTATE') {
+                updateAndRenderSpectator();
+                return;
+            }
+
             if (gameState === 'HOLE') {
                 updateHoleModeFrame();
                 renderer.render(scene, camera);
@@ -4164,6 +4569,7 @@
             }
 
             if (gameState === 'PLAYING') {
+                publishRunnerLiveState();
                 currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00032);
                 speedDisplay.textContent = Math.round(95 + currentSpeed * 185);
 
