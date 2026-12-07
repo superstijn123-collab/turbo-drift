@@ -898,10 +898,245 @@
         let activeDuel = null;
         let selectedFriendProfile = null;
         let runnerRemotePlayers = [];
+        let onlinePresencePlayers = [];
         let lastRunnerLiveSync = 0;
+        let globalPresenceInterval = null;
 
         function normalizeUsername(name) {
             return (name || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+        }
+
+        function getSelectedCarModel() {
+            return CAR_MODELS.find(c => c.id === saveData.selectedCar) || CAR_MODELS[0];
+        }
+
+        function getSelectedPaint() {
+            return PAINT_COLORS.find(c => c.id === saveData.selectedColor) || PAINT_COLORS[0];
+        }
+
+        function getEffectiveTheme() {
+            if (liveEventState.eventBg && liveEventState.eventBg !== 'normal' && EVENT_THEMES[liveEventState.eventBg]) {
+                return EVENT_THEMES[liveEventState.eventBg];
+            }
+            return THEMES.find(t => t.id === saveData.selectedTheme) || THEMES[0];
+        }
+
+        function loadSaveData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    saveData = { ...saveData, ...parsed };
+                    if (saveData.isAdmin) creatorUnlocked = true;
+                }
+            } catch (e) {}
+        }
+
+        function writeSaveData(syncCloud = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+                if (saveData.accountUsername) {
+                    const unameKey = normalizeUsername(saveData.accountUsername);
+                    const store = getLocalAccountsStore();
+                    if (store[unameKey]) {
+                        store[unameKey].saveSnapshot = { ...saveData };
+                        localStorage.setItem('turbo_drift_local_accounts_v2', JSON.stringify(store));
+                    }
+                }
+            } catch (e) {}
+            if (syncCloud && saveData.accountUsername) {
+                syncToCloud();
+            }
+        }
+
+        async function syncToCloud() {
+            if (!db || !fbUser || !saveData.accountUsername) return;
+            const unameKey = normalizeUsername(saveData.accountUsername);
+            if (!unameKey) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey), {
+                    username: saveData.accountUsername,
+                    usernameLower: unameKey,
+                    highScore: Math.floor(saveData.highScore),
+                    coins: saveData.coins,
+                    unlockedCars: saveData.unlockedCars,
+                    unlockedColors: saveData.unlockedColors,
+                    unlockedThemes: saveData.unlockedThemes,
+                    selectedCar: saveData.selectedCar,
+                    selectedColor: saveData.selectedColor,
+                    selectedTheme: saveData.selectedTheme,
+                    unlockedHoleMode: !!saveData.unlockedHoleMode,
+                    isAdmin: !!(saveData.isAdmin || creatorUnlocked),
+                    duelWins: saveData.duelWins || 0,
+                    duelLosses: saveData.duelLosses || 0,
+                    lastSeen: Date.now()
+                }, { merge: true });
+            } catch (e) {}
+        }
+
+        async function syncFromCloud(username) {
+            if (!db || !fbUser || !username) return;
+            const unameKey = normalizeUsername(username);
+            try {
+                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey));
+                if (!snap.exists()) return;
+                const d = snap.data();
+                saveData.accountUsername = d.username || username;
+                saveData.highScore = Math.max(saveData.highScore, d.highScore || 0);
+                if (typeof d.coins === 'number') saveData.coins = d.coins;
+                if (Array.isArray(d.unlockedCars)) saveData.unlockedCars = Array.from(new Set([...saveData.unlockedCars, ...d.unlockedCars]));
+                if (Array.isArray(d.unlockedColors)) saveData.unlockedColors = Array.from(new Set([...saveData.unlockedColors, ...d.unlockedColors]));
+                if (Array.isArray(d.unlockedThemes)) saveData.unlockedThemes = Array.from(new Set([...saveData.unlockedThemes, ...d.unlockedThemes]));
+                if (d.selectedCar) saveData.selectedCar = d.selectedCar;
+                if (d.selectedColor) saveData.selectedColor = d.selectedColor;
+                if (d.selectedTheme) saveData.selectedTheme = d.selectedTheme;
+                if (typeof d.unlockedHoleMode === 'boolean') saveData.unlockedHoleMode = saveData.unlockedHoleMode || d.unlockedHoleMode;
+                if (d.isAdmin) {
+                    saveData.isAdmin = true;
+                    creatorUnlocked = true;
+                }
+                if (typeof d.duelWins === 'number') saveData.duelWins = Math.max(saveData.duelWins || 0, d.duelWins);
+                if (typeof d.duelLosses === 'number') saveData.duelLosses = Math.max(saveData.duelLosses || 0, d.duelLosses);
+                writeSaveData(false);
+                updateUIStats();
+                updateAccountStatusUI();
+            } catch (e) {}
+        }
+
+        function applyLiveEventState(data) {
+            const prevBg = liveEventState.eventBg;
+            liveEventState = { ...liveEventState, ...data };
+
+            const banner = document.getElementById('global-event-banner');
+            const textEl = document.getElementById('global-event-text');
+            const claimBtn = document.getElementById('btn-claim-event-gift');
+
+            if (liveEventState.announcement && liveEventState.announcement.trim() !== '') {
+                banner.classList.remove('hidden');
+                textEl.textContent = liveEventState.announcement;
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            if (liveEventState.giftId && liveEventState.giftAmount > 0 && !(saveData.claimedGiftIds || []).includes(liveEventState.giftId)) {
+                claimBtn.classList.remove('hidden');
+                claimBtn.textContent = `Claim +€${liveEventState.giftAmount}`;
+                claimBtn.onclick = () => {
+                    if ((saveData.claimedGiftIds || []).includes(liveEventState.giftId)) return;
+                    saveData.claimedGiftIds = [...(saveData.claimedGiftIds || []), liveEventState.giftId];
+                    saveData.coins += liveEventState.giftAmount;
+                    writeSaveData();
+                    updateUIStats();
+                    playSound('gift');
+                    claimBtn.classList.add('hidden');
+                    showToast(`Je hebt +€${liveEventState.giftAmount} gratis muntjes geclaimd!`);
+                };
+            } else {
+                claimBtn.classList.add('hidden');
+            }
+
+            if (prevBg !== liveEventState.eventBg && (gameState === 'START' || gameState === 'PLAYING')) {
+                const activeTheme = getEffectiveTheme();
+                buildRoad(activeTheme);
+                applyTheme(activeTheme);
+            }
+        }
+
+        function publishRunnerLiveState() {
+            const now = Date.now();
+            if (!db || !fbUser || gameState !== 'PLAYING' || !playerCar || now - lastRunnerLiveSync < 450) return;
+            lastRunnerLiveSync = now;
+            setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', holeSessionId), {
+                username: saveData.accountUsername || 'GastRacer',
+                carId: saveData.selectedCar,
+                colorHex: getSelectedPaint().hexNum,
+                x: playerCar.position.x,
+                y: playerCar.position.y,
+                score: Math.floor(score),
+                updatedAt: now
+            }).catch(() => {});
+        }
+
+        // ==========================================
+        // 3. THREE.JS SCENE & 3D ENGINE
+        // ==========================================
+        let scene, camera, renderer;
+        let playerCar, roadGroup, showroomFloor;
+        let roadSegments = [];
+        let carWheels = [];
+        let policeBeacons = [];
+        let obstacles = [];
+        let coins = [];
+        let particles = [];
+
+        const LANES = [-3.2, 0, 3.2];
+        let currentLane = 1;
+        let targetX = 0;
+        let isJumping = false;
+        let velocityY = 0;
+        const GRAVITY = 0.018;
+        const JUMP_FORCE = 0.36;
+
+        let gameState = 'START';
+        let shopReturnScreen = 'START';
+        let score = 0;
+        let runCoins = 0;
+        let baseSpeed = 0.48;
+        let maxSpeed = 1.15;
+        let currentSpeed = 0.48;
+        let spawnTimer = 0;
+        let coinSpawnTimer = 0;
+        let shakeTime = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const hud = document.getElementById('hud');
+        const holeHud = document.getElementById('hole-hud');
+        const shopModal = document.getElementById('shop-modal');
+        const scoreDisplay = document.getElementById('score-display');
+        const highscoreHud = document.getElementById('highscore-hud');
+        const coinsDisplay = document.getElementById('coins-display');
+        const speedDisplay = document.getElementById('speed-display');
+        const coinHudBox = document.getElementById('coin-hud-box');
+
+        function initThree() {
+            const container = document.getElementById('game-container');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 350);
+            camera.position.set(0, 3.6, 7.2);
+            camera.lookAt(0, 1.0, -10);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.05);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+            dirLight.position.set(14, 24, 16);
+            scene.add(dirLight);
+
+            showroomFloor = new THREE.Mesh(
+                new THREE.CircleGeometry(9, 48).rotateX(-Math.PI / 2),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.1 })
+            );
+            showroomFloor.visible = false;
+            scene.add(showroomFloor);
+
+            const activeTheme = getEffectiveTheme();
+            buildRoad(activeTheme);
+            applyTheme(activeTheme);
+            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+
+            window.addEventListener('resize', () => {
+                if (!camera || !renderer) return;
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
         }
 
         async function initFirebase() {
@@ -1023,278 +1258,43 @@
                 });
                 if (gameState === 'SPECTATE') updateSpectatorUI();
             }, () => {});
-        }
 
-        function publishRunnerLiveState() {
-            if (!db || !fbUser || gameState !== 'PLAYING' || !playerCar) return;
-            const now = Date.now();
-            if (now - lastRunnerLiveSync < 550) return;
-            lastRunnerLiveSync = now;
-            setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', holeSessionId), {
-                username: saveData.accountUsername || 'GastRacer',
-                carId: saveData.selectedCar,
-                colorHex: getSelectedPaint().hexNum,
-                x: playerCar.position.x,
-                y: playerCar.position.y,
-                score: Math.floor(score),
-                updatedAt: now
-            }).catch(() => {});
-        }
-
-        function applyLiveEventState(data) {
-            const prevBg = liveEventState.eventBg;
-            liveEventState = {
-                announcement: data.announcement || '',
-                eventBg: data.eventBg || 'normal',
-                giftId: data.giftId || '',
-                giftAmount: Number(data.giftAmount) || 0
-            };
-
-            const banner = document.getElementById('global-event-banner');
-            const bannerText = document.getElementById('global-event-text');
-            const claimBtn = document.getElementById('btn-claim-event-gift');
-
-            const hasUnclaimedGift = liveEventState.giftId && liveEventState.giftAmount > 0 && !(saveData.claimedGiftIds || []).includes(liveEventState.giftId);
-            if (liveEventState.announcement || hasUnclaimedGift) {
-                banner.classList.remove('hidden');
-                bannerText.textContent = liveEventState.announcement || `Creator Cadeau: Claim +${liveEventState.giftAmount} gratis muntjes!`;
-                if (hasUnclaimedGift) {
-                    claimBtn.classList.remove('hidden');
-                    claimBtn.textContent = `Claim +${liveEventState.giftAmount}`;
-                } else {
-                    claimBtn.classList.add('hidden');
-                }
-            } else {
-                banner.classList.add('hidden');
-            }
-
-            if (prevBg !== liveEventState.eventBg && scene && roadGroup && gameState !== 'SHOP' && gameState !== 'HOLE') {
-                const activeTheme = getEffectiveTheme();
-                buildRoad(activeTheme);
-                applyTheme(activeTheme);
-            }
-        }
-
-        function getEffectiveTheme() {
-            if (liveEventState.eventBg && liveEventState.eventBg !== 'normal' && EVENT_THEMES[liveEventState.eventBg]) {
-                return EVENT_THEMES[liveEventState.eventBg];
-            }
-            return THEMES.find(t => t.id === saveData.selectedTheme) || THEMES[0];
-        }
-
-        async function syncToCloud() {
-            if (!db || !fbUser || !saveData.accountUsername) return;
-            const unameKey = normalizeUsername(saveData.accountUsername);
-            if (!unameKey) return;
-            try {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey), {
-                    username: saveData.accountUsername,
-                    usernameLower: unameKey,
-                    highScore: Math.floor(saveData.highScore),
-                    coins: saveData.coins,
-                    unlockedCars: saveData.unlockedCars,
-                    unlockedColors: saveData.unlockedColors,
-                    unlockedThemes: saveData.unlockedThemes,
-                    selectedCar: saveData.selectedCar,
-                    selectedColor: saveData.selectedColor,
-                    selectedTheme: saveData.selectedTheme,
-                    unlockedHoleMode: !!saveData.unlockedHoleMode,
-                    isAdmin: !!(saveData.isAdmin || creatorUnlocked),
-                    duelWins: saveData.duelWins || 0,
-                    duelLosses: saveData.duelLosses || 0,
-                    lastSeen: Date.now()
-                }, { merge: true });
-            } catch (e) {}
-        }
-
-        async function syncFromCloud(username) {
-            if (!db || !fbUser) return false;
-            const unameKey = normalizeUsername(username);
-            if (!unameKey) return false;
-            try {
-                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey));
-                if (!snap.exists()) return false;
-                const data = snap.data();
-                saveData = {
-                    ...saveData,
-                    highScore: Math.max(saveData.highScore, data.highScore || 0),
-                    coins: data.coins ?? saveData.coins,
-                    unlockedCars: Array.isArray(data.unlockedCars) && data.unlockedCars.length ? data.unlockedCars : saveData.unlockedCars,
-                    unlockedColors: Array.isArray(data.unlockedColors) && data.unlockedColors.length ? data.unlockedColors : saveData.unlockedColors,
-                    unlockedThemes: Array.isArray(data.unlockedThemes) && data.unlockedThemes.length ? data.unlockedThemes : saveData.unlockedThemes,
-                    selectedCar: data.selectedCar || saveData.selectedCar,
-                    selectedColor: data.selectedColor || saveData.selectedColor,
-                    selectedTheme: data.selectedTheme || saveData.selectedTheme,
-                    unlockedHoleMode: Boolean(saveData.unlockedHoleMode || data.unlockedHoleMode),
-                    isAdmin: Boolean(saveData.isAdmin || data.isAdmin),
-                    accountUsername: data.username || username,
-                    duelWins: data.duelWins || 0,
-                    duelLosses: data.duelLosses || 0
-                };
-                if (saveData.isAdmin) creatorUnlocked = true;
-                writeSaveData(false);
-                updateUIStats();
-                updateAccountStatusUI();
-                return true;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function loadSaveData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    saveData = {
-                        ...saveData,
-                        ...parsed,
-                        unlockedCars: Array.isArray(parsed.unlockedCars) && parsed.unlockedCars.length ? parsed.unlockedCars : ['supercar_gt'],
-                        unlockedColors: Array.isArray(parsed.unlockedColors) && parsed.unlockedColors.length ? parsed.unlockedColors : ['red'],
-                        unlockedThemes: Array.isArray(parsed.unlockedThemes) && parsed.unlockedThemes.length ? parsed.unlockedThemes : ['forest_drive'],
-                        claimedGiftIds: Array.isArray(parsed.claimedGiftIds) ? parsed.claimedGiftIds : []
-                    };
-                }
-            } catch (e) {}
-        }
-
-        function writeSaveData(shouldSyncCloud = true) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
-            } catch (e) {}
-            if (shouldSyncCloud && saveData.accountUsername) syncToCloud();
-        }
-
-        function getSelectedPaint() {
-            return PAINT_COLORS.find(c => c.id === saveData.selectedColor) || PAINT_COLORS[0];
-        }
-
-        function getSelectedCarModel() {
-            return CAR_MODELS.find(c => c.id === saveData.selectedCar) || CAR_MODELS[0];
-        }
-
-        function createHexGridTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, 256, 256);
-            ctx.strokeStyle = '#cbd5e1';
-            ctx.lineWidth = 4;
-            const r = 32, dx = r * 1.5, dy = r * Math.sqrt(3);
-            for (let col = -1; col < 6; col++) {
-                for (let row = -1; row < 6; row++) {
-                    const cx = col * dx;
-                    const cy = row * dy + (Math.abs(col) % 2 === 1 ? dy / 2 : 0);
-                    ctx.beginPath();
-                    for (let i = 0; i < 6; i++) {
-                        const angle = (Math.PI / 3) * i;
-                        const px = cx + r * Math.cos(angle);
-                        const py = cy + r * Math.sin(angle);
-                        if (i === 0) ctx.moveTo(px, py);
-                        else ctx.lineTo(px, py);
+            const presenceCol = collection(db, 'artifacts', appId, 'public', 'data', 'online_presence');
+            onSnapshot(presenceCol, (snap) => {
+                const now = Date.now();
+                onlinePresencePlayers = [];
+                snap.forEach(d => {
+                    const p = d.data();
+                    if (d.id !== holeSessionId && now - (p.updatedAt || 0) < 20000) {
+                        onlinePresencePlayers.push({ sessionId: d.id, ...p });
                     }
-                    ctx.closePath();
-                    ctx.stroke();
-                }
-            }
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(28, 28);
-            return tex;
+                });
+                if (gameState === 'SPECTATE') updateSpectatorUI();
+            }, () => {});
         }
 
-        // ==========================================
-        // 3. THREE.JS SCENE & GAME VARIABLES
-        // ==========================================
-        let scene, camera, renderer;
-        let playerCar;
-        let carWheels = [];
-        let policeBeacons = [];
-        let showroomFloor;
-        let roadGroup;
-        let roadSegments = [];
-        let obstacles = [];
-        let coins = [];
-        let particles = [];
-
-        const LANES = [-3.2, 0, 3.2];
-        let currentLane = 1;
-        let targetX = LANES[1];
-
-        let isJumping = false;
-        let velocityY = 0;
-        const JUMP_FORCE = 0.29;
-        const GRAVITY = 0.015;
-
-        let gameState = 'START';
-        let score = 0;
-        let runCoins = 0;
-        let baseSpeed = 0.46;
-        let currentSpeed = baseSpeed;
-        let maxSpeed = 1.45;
-        let spawnTimer = 0;
-        let coinSpawnTimer = 0;
-        let shakeTime = 0;
-        let shopReturnScreen = 'START';
-
-        const hud = document.getElementById('hud');
-        const holeHud = document.getElementById('hole-hud');
-        const startScreen = document.getElementById('start-screen');
-        const gameoverScreen = document.getElementById('gameover-screen');
-        const shopModal = document.getElementById('shop-modal');
-        const scoreDisplay = document.getElementById('score-display');
-        const highscoreHud = document.getElementById('highscore-hud');
-        const coinsDisplay = document.getElementById('coins-display');
-        const speedDisplay = document.getElementById('speed-display');
-        const coinHudBox = document.getElementById('coin-hud-box');
-
-        function initThree() {
-            const container = document.getElementById('game-container');
-            scene = new THREE.Scene();
-            const theme = getEffectiveTheme();
-            scene.background = new THREE.Color(theme.sky);
-            scene.fog = new THREE.FogExp2(theme.fog, 0.011);
-
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 260);
-            camera.position.set(0, 3.6, 7.2);
-            camera.lookAt(0, 1.0, -10);
-
-            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            container.appendChild(renderer.domElement);
-
-            scene.add(new THREE.AmbientLight(0xffffff, 0.88));
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
-            dirLight.position.set(12, 24, 14);
-            dirLight.castShadow = true;
-            scene.add(dirLight);
-
-            const rimLight = new THREE.DirectionalLight(0xfce7f3, 0.45);
-            rimLight.position.set(-10, 8, -8);
-            scene.add(rimLight);
-
-            const floorGeo = new THREE.CircleGeometry(36, 64);
-            floorGeo.rotateX(-Math.PI / 2);
-            showroomFloor = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ map: createHexGridTexture(), roughness: 0.45, metalness: 0.05 }));
-            showroomFloor.position.set(0, -0.01, 0);
-            showroomFloor.visible = false;
-            scene.add(showroomFloor);
-
-            buildRoad(theme);
-            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
-            applyTheme(theme);
-
-            window.addEventListener('resize', () => {
-                if (!camera || !renderer) return;
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
+        function startGlobalPresenceHeartbeat() {
+            clearInterval(globalPresenceInterval);
+            const sendHeartbeat = () => {
+                if (!db || !fbUser || gameState === 'SPECTATE') return;
+                setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', holeSessionId), {
+                    username: saveData.accountUsername || 'GastRacer',
+                    carId: saveData.selectedCar,
+                    colorHex: getSelectedPaint().hexNum,
+                    state: gameState,
+                    score: Math.floor(score),
+                    highScore: Math.floor(saveData.highScore),
+                    updatedAt: Date.now()
+                }).catch(() => {});
+            };
+            sendHeartbeat();
+            globalPresenceInterval = setInterval(sendHeartbeat, 4000);
+            window.addEventListener('beforeunload', () => {
+                if (db && fbUser) {
+                    deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', holeSessionId)).catch(() => {});
+                    deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', holeSessionId)).catch(() => {});
+                    deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hole_players', holeSessionId)).catch(() => {});
+                }
             });
         }
 
@@ -2845,7 +2845,7 @@
                 spectatorRunnerCarId = null;
             }
 
-            // Bouw een levendige arena-omgeving zodat zowel Arena- als Runner-spelers zichtbaar zijn
+            // Bouw een levendige arena-omgeving voor echt online spelers
             holeCurrentWorld = 1;
             holeGroup = new THREE.Group();
             scene.add(holeGroup);
@@ -2853,7 +2853,7 @@
             for (let i = 0; i < 35; i++) spawnSingleHoleEdible(1);
             for (let i = 0; i < 18; i++) spawnSingleHoleEdible(2);
             for (let i = 0; i < 12; i++) spawnSingleHoleEdible(3);
-            spawnHoleBots(1);
+            holeBots = [];
 
             if (playerCar) playerCar.visible = false;
             roadGroup.visible = false;
@@ -2900,7 +2900,7 @@
             const liveEntries = [];
             const seenKeys = new Set();
 
-            // 1. Live spelers in Turbo Hole
+            // 1. Echte online spelers in Turbo Hole
             holeRemotePlayers.forEach(rp => {
                 const k = normalizeUsername(rp.username || rp.sessionId);
                 if (seenKeys.has(k)) return;
@@ -2915,7 +2915,7 @@
                 });
             });
 
-            // 2. Live spelers in Endless Runner
+            // 2. Echte online spelers in Endless Runner
             runnerRemotePlayers.forEach(rr => {
                 const k = normalizeUsername(rr.username || rr.sessionId);
                 if (seenKeys.has(k)) return;
@@ -2930,34 +2930,19 @@
                 });
             });
 
-            // 3. Geregistreerde profielen (ook zichtbaar als Runner-feed)
-            allProfilesCache.forEach(p => {
-                const k = p.usernameLower;
-                if (!k || seenKeys.has(k)) return;
-                if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === k) return;
-                seenKeys.add(k);
-                liveEntries.push({
-                    key: k,
-                    name: p.username,
-                    mode: 'Endless Runner',
-                    info: `Record ${p.highScore || 0}`,
-                    type: 'runner_profile',
-                    data: p
-                });
-            });
-
-            // 4. Vul aan met actieve Arena-spelers zodat het raster altijd mooi gevuld is
-            holeBots.slice(0, 6).forEach(b => {
-                const k = normalizeUsername(b.name);
+            // 3. Echte online spelers in het menu of de garage
+            onlinePresencePlayers.forEach(op => {
+                const k = normalizeUsername(op.username || op.sessionId);
                 if (seenKeys.has(k)) return;
                 seenKeys.add(k);
+                const modeLabel = op.state === 'SHOP' ? 'In Garage' : (op.state === 'GAMEOVER' ? 'Game Over' : 'Startscherm');
                 liveEntries.push({
                     key: k,
-                    name: b.name,
-                    mode: 'Turbo Hole',
-                    info: `Grootte ${b.size.toFixed(1)}`,
-                    type: 'hole_bot',
-                    data: b
+                    name: op.username || 'Speler',
+                    mode: modeLabel,
+                    info: `Record ${op.highScore || 0}`,
+                    type: 'online_lobby',
+                    data: op
                 });
             });
 
@@ -2977,41 +2962,55 @@
 
             if (!spectatorTarget) {
                 titleEl.textContent = 'Iedereen Tegelijk (Raster)';
-                detailsEl.textContent = `${spectatorGridSlots.length} live camera-vakjes actief (klik op een vakje om groot te kijken)`;
+                detailsEl.textContent = spectatorGridSlots.length > 0
+                    ? `${spectatorGridSlots.length} echte online speler(s) actief (klik op een vakje om groot te kijken)`
+                    : 'Er zijn op dit moment nog geen andere echte spelers online.';
                 gridOverlay.classList.remove('hidden');
 
-                const count = Math.max(1, spectatorGridSlots.length);
-                const cols = count <= 1 ? 1 : (count <= 4 ? 2 : 3);
-                const rows = Math.ceil(count / cols);
-                gridCellsEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-                gridCellsEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
-
-                gridCellsEl.innerHTML = spectatorGridSlots.map((slot, idx) => `
-                    <div data-slot-idx="${idx}" class="spectator-cell pointer-events-auto relative rounded-2xl border-2 ${slot.mode === 'Endless Runner' ? 'border-cyan-400/80' : 'border-emerald-400/80'} shadow-2xl overflow-hidden flex flex-col justify-between p-2.5 cursor-pointer hover:border-amber-300 transition">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2 py-0.5 rounded-lg bg-slate-950/85 text-white font-arcade text-[11px] font-black truncate">${slot.name}</span>
-                            <span class="px-2 py-0.5 rounded-lg ${slot.mode === 'Endless Runner' ? 'bg-cyan-500/90 text-slate-950' : 'bg-emerald-500/90 text-slate-950'} font-arcade text-[10px] font-black uppercase">${slot.mode}</span>
+                if (spectatorGridSlots.length === 0) {
+                    gridCellsEl.style.gridTemplateColumns = 'minmax(0, 1fr)';
+                    gridCellsEl.style.gridTemplateRows = 'minmax(0, 1fr)';
+                    gridCellsEl.innerHTML = `
+                        <div class="rounded-2xl border-2 border-slate-700/80 bg-slate-950/75 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+                            <div class="text-3xl mb-2">&#128225;</div>
+                            <div class="font-arcade text-base sm:text-lg font-black text-white">GEEN ANDERE SPELERS ONLINE</div>
+                            <p class="text-xs sm:text-sm text-slate-300 max-w-md mt-1">Zodra een vriend of klasgenoot de game opent (op een andere telefoon, Chromebook of in een ander tabblad), verschijnt diegene hier direct live!</p>
                         </div>
-                        <div class="self-start px-2 py-0.5 rounded-lg bg-slate-950/80 text-amber-300 font-arcade text-[10px] font-bold">
-                            ${slot.info}
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                } else {
+                    const count = spectatorGridSlots.length;
+                    const cols = count <= 1 ? 1 : (count <= 4 ? 2 : 3);
+                    const rows = Math.ceil(count / cols);
+                    gridCellsEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                    gridCellsEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
 
-                gridCellsEl.querySelectorAll('.spectator-cell').forEach(cell => {
-                    cell.onclick = () => {
-                        const idx = Number(cell.getAttribute('data-slot-idx'));
-                        if (spectatorGridSlots[idx]) {
-                            spectatorTarget = spectatorGridSlots[idx].key;
-                            updateSpectatorUI();
-                        }
-                    };
-                });
+                    gridCellsEl.innerHTML = spectatorGridSlots.map((slot, idx) => `
+                        <div data-slot-idx="${idx}" class="spectator-cell pointer-events-auto relative rounded-2xl border-2 ${slot.mode === 'Turbo Hole' ? 'border-emerald-400/80' : 'border-cyan-400/80'} shadow-2xl overflow-hidden flex flex-col justify-between p-2.5 cursor-pointer hover:border-amber-300 transition">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2 py-0.5 rounded-lg bg-slate-950/85 text-white font-arcade text-[11px] font-black truncate">${slot.name}</span>
+                                <span class="px-2 py-0.5 rounded-lg ${slot.mode === 'Turbo Hole' ? 'bg-emerald-500/90 text-slate-950' : 'bg-cyan-500/90 text-slate-950'} font-arcade text-[10px] font-black uppercase">${slot.mode}</span>
+                            </div>
+                            <div class="self-start px-2 py-0.5 rounded-lg bg-slate-950/80 text-amber-300 font-arcade text-[10px] font-bold">
+                                ${slot.info}
+                            </div>
+                        </div>
+                    `).join('');
+
+                    gridCellsEl.querySelectorAll('.spectator-cell').forEach(cell => {
+                        cell.onclick = () => {
+                            const idx = Number(cell.getAttribute('data-slot-idx'));
+                            if (spectatorGridSlots[idx]) {
+                                spectatorTarget = spectatorGridSlots[idx].key;
+                                updateSpectatorUI();
+                            }
+                        };
+                    });
+                }
             } else {
                 gridOverlay.classList.add('hidden');
                 const found = liveEntries.find(e => e.key === spectatorTarget);
                 titleEl.textContent = found ? found.name : spectatorTarget;
-                detailsEl.textContent = found ? `${found.mode} • ${found.info}` : 'Speler volgen...';
+                detailsEl.textContent = found ? `${found.mode} • ${found.info}` : 'Deze speler is momenteel niet online';
             }
 
             chipsEl.innerHTML = '';
@@ -3057,26 +3056,8 @@
                     targetMesh.position.z + Math.cos(h) * camDist
                 );
                 camera.lookAt(targetMesh.position.x, 1.0 * sc, targetMesh.position.z);
-            } else if (entry.type === 'hole_bot') {
-                if (spectatorRunnerCar) spectatorRunnerCar.visible = false;
-                if (roadGroup) roadGroup.visible = false;
-                if (holeGroup) holeGroup.visible = true;
-                scene.background = new THREE.Color(0x0f172a);
-                scene.fog = new THREE.FogExp2(0x1e293b, 0.0022);
-
-                const botMatch = entry.data;
-                const targetMesh = botMatch.mesh;
-                const sc = getHoleVisualScale(botMatch.size);
-                const camDist = 9 + sc * 4.2;
-                const camH = 6.5 + sc * 3.4;
-                camera.position.set(
-                    targetMesh.position.x + Math.sin(botMatch.heading) * camDist,
-                    camH,
-                    targetMesh.position.z + Math.cos(botMatch.heading) * camDist
-                );
-                camera.lookAt(targetMesh.position.x, 1.0 * sc, targetMesh.position.z);
             } else {
-                // Endless Runner speler (live of via profiel)
+                // Endless Runner of Startscherm/Garage van echte online speler
                 const info = entry.data || {};
                 if (holeGroup) holeGroup.visible = false;
                 if (roadGroup) roadGroup.visible = true;
@@ -3097,12 +3078,13 @@
                 if (entry.type === 'runner_live') {
                     spectatorRunnerCar.position.x = info.x || 0;
                     spectatorRunnerCar.position.y = info.y || 0;
+                    spectatorRunnerCar.rotation.y = 0;
                     spectatorRunnerCar.rotation.z = 0;
                 } else {
-                    const phase = entry.key.length * 0.9;
-                    spectatorRunnerCar.position.x = Math.sin(t * 1.5 + phase) * 2.5;
+                    spectatorRunnerCar.position.x = 0;
                     spectatorRunnerCar.position.y = 0;
-                    spectatorRunnerCar.rotation.z = -Math.cos(t * 1.5 + phase) * 0.08;
+                    spectatorRunnerCar.rotation.y = Math.sin(t * 0.8) * 0.35;
+                    spectatorRunnerCar.rotation.z = 0;
                 }
                 camera.position.set(0, 3.8, 7.6);
                 camera.lookAt(spectatorRunnerCar.position.x, 1.0, -8);
@@ -3111,21 +3093,6 @@
 
         function updateAndRenderSpectator() {
             const t = Date.now() * 0.001;
-
-            // Beweeg arena-bots & snelweg-segmenten
-            holeBots.forEach(bot => {
-                bot.turnTimer--;
-                if (bot.turnTimer <= 0) {
-                    bot.heading += (Math.random() - 0.5) * 1.1;
-                    bot.turnTimer = 25 + Math.floor(Math.random() * 25);
-                }
-                bot.mesh.position.x -= Math.sin(bot.heading) * 0.22;
-                bot.mesh.position.z -= Math.cos(bot.heading) * 0.22;
-                if (Math.abs(bot.mesh.position.x) > holeArenaHalf - 6 || Math.abs(bot.mesh.position.z) > holeArenaHalf - 6) {
-                    bot.heading = Math.atan2(bot.mesh.position.x, bot.mesh.position.z);
-                }
-                bot.mesh.rotation.y = bot.heading;
-            });
 
             roadSegments.forEach(seg => {
                 seg.position.z += 0.55;
@@ -3168,6 +3135,20 @@
             const fullH = window.innerHeight;
 
             if (!spectatorTarget) {
+                if (spectatorGridSlots.length === 0) {
+                    renderer.setScissorTest(false);
+                    renderer.setViewport(0, 0, fullW, fullH);
+                    camera.aspect = fullW / fullH;
+                    camera.updateProjectionMatrix();
+                    if (spectatorRunnerCar) spectatorRunnerCar.visible = false;
+                    if (roadGroup) roadGroup.visible = false;
+                    if (holeGroup) holeGroup.visible = true;
+                    camera.position.set(0, 48, 56);
+                    camera.lookAt(0, 0, 0);
+                    renderer.render(scene, camera);
+                    return;
+                }
+
                 // Multi-Cam Raster: render elk camera-vakje in zijn eigen viewport
                 const cells = document.querySelectorAll('#spectator-grid-cells .spectator-cell');
                 renderer.setScissorTest(true);
@@ -4696,7 +4677,7 @@
         updateUIStats();
         updateAccountStatusUI();
         initThree();
-        initFirebase();
+        initFirebase().then(() => startGlobalPresenceHeartbeat());
         animate();
     </script>
 </body>
