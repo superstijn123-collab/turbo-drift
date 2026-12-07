@@ -4326,6 +4326,7 @@
             const pin = document.getElementById('auth-pin-input').value.trim();
             const feedback = document.getElementById('auth-feedback');
             const unameKey = normalizeUsername(rawName);
+            const store = getLocalAccountsStore();
 
             if (unameKey.length < 3) {
                 feedback.textContent = 'Gebruikersnaam moet minimaal 3 tekens hebben.';
@@ -4339,7 +4340,6 @@
             feedback.textContent = 'Bezig...';
 
             if (!db || !fbUser) {
-                const store = getLocalAccountsStore();
                 if (isRegister) {
                     if (store[unameKey]) {
                         feedback.textContent = 'Deze gebruikersnaam bestaat al! Kies een andere of log in.';
@@ -4353,7 +4353,7 @@
                     };
                     localStorage.setItem('turbo_drift_local_accounts_v2', JSON.stringify(store));
                 } else {
-                    if (!store[unameKey] || store[unameKey].pin !== pin) {
+                    if (!store[unameKey] || String(store[unameKey].pin).trim() !== pin) {
                         feedback.textContent = 'Onjuiste gebruikersnaam of pincode.';
                         return;
                     }
@@ -4403,20 +4403,37 @@
                         lastSeen: Date.now()
                     });
                 } else {
-                    if (!snap.exists()) {
+                    const localAcc = store[unameKey];
+                    const localPinMatches = localAcc && String(localAcc.pin).trim() === pin;
+
+                    if (!snap.exists() && !localPinMatches) {
                         feedback.textContent = 'Account niet gevonden. Klik op "Account Maken".';
                         return;
                     }
-                    const d = snap.data();
-                    if (d.pin !== pin) {
-                        feedback.textContent = 'Verkeerde pincode!';
-                        return;
+
+                    if (snap.exists()) {
+                        const d = snap.data();
+                        const cloudPin = d.pin !== undefined && d.pin !== null ? String(d.pin).trim() : '';
+                        if (cloudPin !== pin && !localPinMatches) {
+                            feedback.textContent = 'Verkeerde pincode!';
+                            return;
+                        }
+                        if (localPinMatches && cloudPin !== pin) {
+                            await setDoc(profRef, { pin }, { merge: true });
+                        }
+                        saveData.accountUsername = d.username || (localAcc ? localAcc.displayName : rawName);
+                        await syncFromCloud(saveData.accountUsername);
+                    } else if (localPinMatches) {
+                        if (localAcc.saveSnapshot) {
+                            saveData = { ...saveData, ...localAcc.saveSnapshot };
+                            if (saveData.isAdmin) creatorUnlocked = true;
+                        }
+                        saveData.accountUsername = localAcc.displayName || rawName;
+                        await syncToCloud();
+                        await setDoc(profRef, { pin }, { merge: true });
                     }
-                    saveData.accountUsername = d.username || rawName;
-                    await syncFromCloud(saveData.accountUsername);
                 }
 
-                const store = getLocalAccountsStore();
                 store[unameKey] = {
                     displayName: saveData.accountUsername,
                     pin,
@@ -4426,11 +4443,26 @@
 
                 feedback.textContent = '';
                 writeSaveData(false);
+                updateUIStats();
                 updateAccountStatusUI();
                 openSocialModal();
                 showToast(`Welkom terug, ${saveData.accountUsername}!`);
             } catch (e) {
-                feedback.textContent = 'Fout bij verbinden. Probeer opnieuw.';
+                if (store[unameKey] && String(store[unameKey].pin).trim() === pin) {
+                    if (store[unameKey].saveSnapshot) {
+                        saveData = { ...saveData, ...store[unameKey].saveSnapshot };
+                        if (saveData.isAdmin) creatorUnlocked = true;
+                    }
+                    saveData.accountUsername = store[unameKey].displayName;
+                    feedback.textContent = '';
+                    writeSaveData(false);
+                    updateUIStats();
+                    updateAccountStatusUI();
+                    openSocialModal();
+                    showToast(`Welkom terug, ${saveData.accountUsername}!`);
+                } else {
+                    feedback.textContent = 'Fout bij verbinden. Probeer opnieuw.';
+                }
             }
         }
 
