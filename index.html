@@ -549,6 +549,18 @@
                     </button>
                 </div>
 
+                <div class="bg-slate-800/70 border border-rose-500/50 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-arcade font-bold uppercase text-rose-400">6. Spelers / Test-Accounts Verwijderen</div>
+                    <p class="text-[11px] text-slate-300">Verwijder test-accounts permanent zodat ze niet meer bij Zoeken of in de game voorkomen:</p>
+                    <div class="flex gap-2">
+                        <input id="creator-delete-player-input" type="text" placeholder="Gebruikersnaam om te wissen..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-rose-400">
+                        <button id="btn-creator-delete-player" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 font-arcade text-xs font-black text-white uppercase cursor-pointer shadow">
+                            Wis Account
+                        </button>
+                    </div>
+                    <div id="creator-accounts-list" class="max-h-36 overflow-y-auto space-y-1.5 pt-1"></div>
+                </div>
+
                 <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
                     <input id="creator-new-code" type="text" placeholder="Nieuwe Admin Code..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
                     <button id="btn-change-creator-code" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white cursor-pointer">
@@ -1282,6 +1294,7 @@
                     }
                 }
                 if (!document.getElementById('social-modal').classList.contains('hidden')) renderSocialDashboard();
+                if (!document.getElementById('creator-modal').classList.contains('hidden') && creatorUnlocked) renderCreatorAccountsList();
                 updateSocialNotifBadge();
             }, () => {});
 
@@ -4766,12 +4779,108 @@
         // ==========================================
         // 11. CREATOR / ADMIN PANEL EVENTS
         // ==========================================
+        async function deletePlayerAccountAsAdmin(targetRawName) {
+            const targetKey = normalizeUsername(targetRawName);
+            if (!targetKey) {
+                showToast('Vul eerst een gebruikersnaam in om te verwijderen!');
+                return;
+            }
+            if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === targetKey) {
+                showToast('Je kunt je eigen ingelogde Admin-account niet wissen!');
+                return;
+            }
+
+            // Verwijder ook uit de lokale snelkoppelingen op dit apparaat
+            try {
+                const store = getLocalAccountsStore();
+                if (store[targetKey]) {
+                    delete store[targetKey];
+                    localStorage.setItem('turbo_drift_local_accounts_v2', JSON.stringify(store));
+                }
+            } catch (e) {}
+
+            // Verwijder uit de lokale cache zodat zoeken direct bijwerkt
+            allProfilesCache = allProfilesCache.filter(p => p.usernameLower !== targetKey);
+
+            if (db && fbUser) {
+                try {
+                    const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
+                    await deleteDoc(profRef);
+
+                    // Verwijder eventuele achtergebleven live-sessies van dit account
+                    holeRemotePlayers.filter(rp => normalizeUsername(rp.username || '') === targetKey).forEach(rp => {
+                        deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hole_players', rp.sessionId)).catch(() => {});
+                    });
+                    runnerRemotePlayers.filter(rr => normalizeUsername(rr.username || '') === targetKey).forEach(rr => {
+                        deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', rr.sessionId)).catch(() => {});
+                    });
+                    onlinePresencePlayers.filter(op => normalizeUsername(op.username || '') === targetKey).forEach(op => {
+                        deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', op.sessionId)).catch(() => {});
+                    });
+                } catch (e) {
+                    showToast('Fout bij verwijderen uit database.');
+                    return;
+                }
+            }
+
+            renderCreatorAccountsList();
+            showToast(`Account "${targetRawName}" is permanent verwijderd!`);
+        }
+
+        function renderCreatorAccountsList() {
+            const listEl = document.getElementById('creator-accounts-list');
+            if (!listEl) return;
+            const myKey = normalizeUsername(saveData.accountUsername || '');
+            const combined = new Map();
+
+            allProfilesCache.forEach(p => {
+                if (p.usernameLower) combined.set(p.usernameLower, { key: p.usernameLower, name: p.username || p.usernameLower, highScore: p.highScore || 0 });
+            });
+            Object.entries(getLocalAccountsStore()).forEach(([k, acc]) => {
+                if (!combined.has(k)) combined.set(k, { key: k, name: acc.displayName || k, highScore: acc.saveSnapshot?.highScore || 0 });
+            });
+
+            const items = Array.from(combined.values()).filter(item => item.key !== myKey);
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">Geen andere accounts gevonden.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(item => `
+                <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5">
+                    <div class="truncate pr-2">
+                        <span class="text-xs font-bold text-white">${item.name}</span>
+                        <span class="text-[10px] text-slate-400 ml-1.5">(Record: ${item.highScore})</span>
+                    </div>
+                    <button type="button" data-del-acc="${item.name}" class="px-2.5 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-500 font-arcade text-[10px] font-black text-white uppercase cursor-pointer shrink-0">
+                        Wis
+                    </button>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('[data-del-acc]').forEach(btn => {
+                btn.onclick = () => deletePlayerAccountAsAdmin(btn.getAttribute('data-del-acc'));
+            });
+        }
+
+        document.getElementById('btn-creator-delete-player').onclick = () => {
+            const input = document.getElementById('creator-delete-player-input');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('Typ eerst een gebruikersnaam!');
+                return;
+            }
+            deletePlayerAccountAsAdmin(val);
+            input.value = '';
+        };
+
         document.getElementById('btn-open-creator-panel').onclick = () => {
             document.getElementById('creator-modal').classList.remove('hidden');
             document.getElementById('creator-lock-error').textContent = '';
             if (creatorUnlocked) {
                 document.getElementById('creator-lock-view').classList.add('hidden');
                 document.getElementById('creator-controls-view').classList.remove('hidden');
+                renderCreatorAccountsList();
             } else {
                 document.getElementById('creator-lock-view').classList.remove('hidden');
                 document.getElementById('creator-controls-view').classList.add('hidden');
@@ -4791,6 +4900,7 @@
                 updateAccountStatusUI();
                 document.getElementById('creator-lock-view').classList.add('hidden');
                 document.getElementById('creator-controls-view').classList.remove('hidden');
+                renderCreatorAccountsList();
                 playSound('gift');
                 showToast('Admin Panel ontgrendeld! Je hebt nu het Admin Checkmark!');
             } else {
