@@ -3904,10 +3904,6 @@
                 currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00014);
                 speedDisplay.textContent = Math.round(currentSpeed * 225);
 
-                // Continu doorlopende score inclusief auto-multiplier
-                score += currentSpeed * 0.25 * carMult;
-                scoreDisplay.textContent = Math.floor(score);
-
                 if (saveData.activeAdventQuest && (saveData.activeAdventQuest.id === 'run_score_1500' || saveData.activeAdventQuest.id === 'run_score_3500' || saveData.activeAdventQuest.id === 'run_score_5000')) {
                     updateActiveQuestProgress('RUNNER', score);
                 }
@@ -3960,10 +3956,10 @@
                         break;
                     }
 
-                    // Punten per ontweken obstakel vermenigvuldigd met jouw auto-multiplier (bijv. 4x = +40)!
+                    // 1 punt per ontweken obstakel vermenigvuldigd met jouw auto-multiplier (bijv. 4x = +4)!
                     if (!obs.userData.scored && obs.position.z > 2.4) {
                         obs.userData.scored = true;
-                        const gained = 10 * carMult;
+                        const gained = 1 * carMult;
                         score += gained;
                         scoreDisplay.textContent = Math.floor(score);
                         runDodgesCount++;
@@ -3988,9 +3984,6 @@
                     if (Math.abs(coin.position.z - playerCar.position.z) < 1.85 && Math.abs(coin.position.x - playerCar.position.x) < 1.15 && Math.abs(coin.position.y - (playerCar.position.y + 0.6)) < 1.35) {
                         runCoins++;
                         saveData.coins++;
-                        const coinPts = 5 * carMult;
-                        score += coinPts;
-                        scoreDisplay.textContent = Math.floor(score);
                         coinsDisplay.textContent = saveData.coins;
                         coinHudBox.classList.remove('coin-pop');
                         void coinHudBox.offsetWidth;
