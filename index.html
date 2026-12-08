@@ -1935,6 +1935,145 @@
                     carGrp.add(box);
                 });
                 addLights(-2.22, 2.2, 0.52, 0.7);
+            } else if (modelId === 'f1_racer') {
+                const chassisPts = [[-2.1, 0.22], [2.1, 0.22], [2.25, 0.44], [0.8, 0.56], [-0.4, 0.72], [-1.3, 0.52], [-2.25, 0.34]];
+                carGrp.add(createSmoothBody(chassisPts, 0.75, paintMat, 0.08));
+                const sidePodPts = [[-1.1, 0.24], [0.9, 0.24], [0.85, 0.54], [-0.9, 0.54]];
+                carGrp.add(createSmoothBody(sidePodPts, 1.52, paintMat, 0.08));
+                const frontWing = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.06, 0.38), carbonBlackMat);
+                frontWing.position.set(0, 0.22, -2.18);
+                const rearWing = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 0.34), carbonBlackMat);
+                rearWing.position.set(0, 1.05, 1.98);
+                const rearPillar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.25), carbonBlackMat);
+                rearPillar.position.set(0, 0.75, 1.95);
+                const halo = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.05, 10, 20, Math.PI).rotateX(Math.PI / 2), carbonBlackMat);
+                halo.position.set(0, 0.76, -0.15);
+                carGrp.add(frontWing, rearWing, rearPillar, halo);
+                [[-1.02, 0.38, 1.35], [1.02, 0.38, 1.35], [-1.02, 0.36, -1.35], [1.02, 0.36, -1.35]].forEach(p => carGrp.add(createDetailedWheel(0.38, 0.36, ...p, 8, colorHex, isPlayer)));
+            } else if (modelId === 'rally_buggy') {
+                const bodyPts = [[-1.65, 0.42], [1.65, 0.42], [1.75, 0.76], [0.65, 0.85], [0.1, 1.32], [-0.85, 1.32], [-1.35, 0.82], [-1.72, 0.65]];
+                carGrp.add(createSmoothBody(bodyPts, 1.48, paintMat, 0.1));
+                const cageMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.7, roughness: 0.25 });
+                [[-0.65, 1.05], [0.65, 1.05]].forEach(cx => {
+                    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.3, 10).rotateX(Math.PI / 2), cageMat);
+                    bar.position.set(cx[0], 1.36, -0.35);
+                    carGrp.add(bar);
+                });
+                [-0.45, -0.15, 0.15, 0.45].forEach(lx => {
+                    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12).rotateX(Math.PI / 2), headLightMat);
+                    lamp.position.set(lx, 1.44, -0.82);
+                    carGrp.add(lamp);
+                });
+                addLights(-1.74, 1.72, 0.64, 0.56);
+                [[-1.02, 0.46, 1.15], [1.02, 0.46, 1.15], [-1.02, 0.46, -1.15], [1.02, 0.46, -1.15]].forEach(p => carGrp.add(createDetailedWheel(0.46, 0.36, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'pickup_raptor') {
+                const bodyPts = [[-1.98, 0.46], [1.98, 0.46], [2.04, 0.98], [0.55, 0.98], [0.45, 1.54], [-0.85, 1.54], [-1.15, 1.05], [-2.02, 0.96]];
+                carGrp.add(createSmoothBody(bodyPts, 1.78, paintMat, 0.12));
+                const cabinPts = [[-0.8, 1.04], [0.42, 1.04], [0.35, 1.48], [-0.74, 1.48]];
+                carGrp.add(createSmoothBody(cabinPts, 1.54, glassMat, 0.07));
+                const bed = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.25, 1.25), matteBlackMat);
+                bed.position.set(0, 0.95, 1.25);
+                const bullbar = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.32, 0.16), matteBlackMat);
+                bullbar.position.set(0, 0.72, -2.08);
+                carGrp.add(bed, bullbar);
+                addLights(-2.04, 2.02, 0.84, 0.68);
+                [[-1.04, 0.48, 1.28], [1.04, 0.48, 1.28], [-1.04, 0.48, -1.28], [1.04, 0.48, -1.28]].forEach(p => carGrp.add(createDetailedWheel(0.48, 0.38, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'ambulance_pro') {
+                const whiteBody = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.45, 3.85), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }));
+                whiteBody.position.set(0, 1.08, 0.1);
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.26, 3.88), paintMat);
+                stripe.position.set(0, 0.95, 0.1);
+                const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.56, 0.85), glassMat);
+                cabGlass.position.set(0, 1.36, -1.45);
+                const blueB = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.24), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                blueB.position.set(-0.4, 1.88, -1.1);
+                const redB = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.24), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+                redB.position.set(0.4, 1.88, -1.1);
+                if (isPlayer) policeBeacons.push(blueB, redB);
+                carGrp.add(whiteBody, stripe, cabGlass, blueB, redB);
+                addLights(-1.86, 2.04, 0.66, 0.68);
+                [[-0.98, 0.42, 1.3], [0.98, 0.42, 1.3], [-0.98, 0.42, -1.3], [0.98, 0.42, -1.3]].forEach(p => carGrp.add(createDetailedWheel(0.42, 0.32, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'fire_engine') {
+                const truckBody = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.5, 4.35), paintMat);
+                truckBody.position.set(0, 1.12, 0);
+                const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.62, 0.8), glassMat);
+                cabGlass.position.set(0, 1.4, -1.8);
+                const ladderMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+                const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 3.6), ladderMat);
+                ladder.position.set(0, 1.98, 0.25);
+                const siren = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.15, 0.24), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                siren.position.set(0, 1.96, -1.75);
+                carGrp.add(truckBody, cabGlass, ladder, siren);
+                addLights(-2.2, 2.2, 0.68, 0.72);
+                [[-1.02, 0.44, 1.5], [1.02, 0.44, 1.5], [-1.02, 0.44, -1.45], [1.02, 0.44, -1.45]].forEach(p => carGrp.add(createDetailedWheel(0.44, 0.34, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'cyber_truck') {
+                const wedgeShape = new THREE.Shape();
+                wedgeShape.moveTo(-2.05, 0.42);
+                wedgeShape.lineTo(2.05, 0.42);
+                wedgeShape.lineTo(2.12, 1.05);
+                wedgeShape.lineTo(-0.25, 1.58);
+                wedgeShape.lineTo(-2.12, 0.82);
+                wedgeShape.closePath();
+                const wedgeGeo = new THREE.ExtrudeGeometry(wedgeShape, { depth: 1.84, bevelEnabled: false });
+                wedgeGeo.translate(0, 0, -0.92);
+                wedgeGeo.rotateY(Math.PI / 2);
+                const steelMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.88, roughness: 0.18 });
+                carGrp.add(new THREE.Mesh(wedgeGeo, steelMat));
+                const ledBar = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                ledBar.position.set(0, 0.82, -2.14);
+                carGrp.add(ledBar);
+                [[-1.02, 0.46, 1.32], [1.02, 0.46, 1.32], [-1.02, 0.46, -1.32], [1.02, 0.46, -1.32]].forEach(p => carGrp.add(createDetailedWheel(0.46, 0.36, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'lux_limo') {
+                const limoPts = [[-2.55, 0.26], [2.55, 0.26], [2.62, 0.68], [1.6, 0.76], [1.25, 1.16], [-1.35, 1.16], [-1.75, 0.76], [-2.62, 0.58]];
+                carGrp.add(createSmoothBody(limoPts, 1.76, paintMat, 0.12));
+                const limoGlass = [[-1.3, 0.76], [1.2, 0.76], [1.1, 1.12], [-1.2, 1.12]];
+                carGrp.add(createSmoothBody(limoGlass, 1.54, glassMat, 0.06));
+                addLights(-2.64, 2.62, 0.52, 0.66);
+                [[-0.96, 0.38, 1.78], [0.96, 0.38, 1.78], [-0.96, 0.38, -1.78], [0.96, 0.38, -1.78]].forEach(p => carGrp.add(createDetailedWheel(0.38, 0.28, ...p, 8, colorHex, isPlayer)));
+            } else if (modelId === 'le_mans_proto') {
+                const lmpPts = [[-2.12, 0.2], [2.12, 0.2], [2.18, 0.56], [0.85, 0.66], [0.1, 0.98], [-0.75, 0.98], [-1.55, 0.56], [-2.18, 0.38]];
+                carGrp.add(createSmoothBody(lmpPts, 1.84, paintMat, 0.12));
+                const sharkFin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 1.45), paintMat);
+                sharkFin.position.set(0, 0.96, 0.95);
+                const rearWing = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 0.35), carbonBlackMat);
+                rearWing.position.set(0, 1.05, 1.98);
+                carGrp.add(sharkFin, rearWing);
+                addLights(-2.18, 2.16, 0.42, 0.72);
+                [[-0.98, 0.38, 1.28], [0.98, 0.38, 1.28], [-0.98, 0.38, -1.28], [0.98, 0.38, -1.28]].forEach(p => carGrp.add(createDetailedWheel(0.38, 0.32, ...p, 7, colorHex, isPlayer)));
+            } else if (modelId === 'jet_dragster') {
+                const nose = new THREE.Mesh(new THREE.ConeGeometry(0.48, 3.9, 20).rotateX(-Math.PI / 2), paintMat);
+                nose.position.set(0, 0.55, -0.35);
+                const turbine = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.4, 20).rotateX(Math.PI / 2), carbonBlackMat);
+                turbine.position.set(0, 0.65, 1.55);
+                const flame = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.95, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                flame.position.set(0, 0.65, 2.65);
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.36), paintMat);
+                wing.position.set(0, 1.25, 1.85);
+                carGrp.add(nose, turbine, flame, wing);
+                [[-0.95, 0.48, 1.45], [0.95, 0.48, 1.45], [-0.62, 0.28, -1.65], [0.62, 0.28, -1.65]].forEach(p => carGrp.add(createDetailedWheel(p[1], 0.32, ...p, 6, colorHex, isPlayer)));
+            } else if (modelId === 'turbo_tank') {
+                const hull = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.72, 3.6), paintMat);
+                hull.position.set(0, 0.66, 0);
+                const turret = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.54, 1.55), paintMat);
+                turret.position.set(0, 1.25, 0.15);
+                const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.35, 14).rotateX(Math.PI / 2), matteBlackMat);
+                barrel.position.set(0, 1.26, -1.65);
+                [-1.08, 1.08].forEach(tx => {
+                    const track = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.62, 3.85), matteBlackMat);
+                    track.position.set(tx, 0.34, 0);
+                    carGrp.add(track);
+                });
+                carGrp.add(hull, turret, barrel);
+                addLights(-1.82, 1.82, 0.78, 0.72);
+            } else if (modelId === 'ufo_hovercar') {
+                const saucer = new THREE.Mesh(new THREE.SphereGeometry(1.85, 28, 16), paintMat);
+                saucer.scale.set(1.05, 0.28, 1.15);
+                saucer.position.set(0, 0.78, 0);
+                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.88, 22, 16), glassMat);
+                dome.position.set(0, 1.05, 0);
+                const plasmaRing = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.08, 12, 36).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+                plasmaRing.position.set(0, 0.76, 0);
+                carGrp.add(saucer, dome, plasmaRing);
             } else if (modelId === 'monster_truck') {
                 const bodyPts = [[-1.75, 0.72], [1.75, 0.72], [1.82, 1.18], [0.75, 1.28], [0.32, 1.78], [-0.88, 1.78], [-1.15, 1.28], [-1.82, 1.24]];
                 carGrp.add(createSmoothBody(bodyPts, 1.72, paintMat, 0.12));
