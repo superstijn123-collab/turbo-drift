@@ -4221,8 +4221,6 @@
                 // Versnelt continu door tot bijna onmogelijke topsnelheid
                 currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00028);
                 const pointMultiplier = getSelectedCarModel().multiplier || 1;
-                score += currentSpeed * 0.45 * pointMultiplier;
-                scoreDisplay.textContent = Math.floor(score);
                 speedDisplay.textContent = Math.round(currentSpeed * 225);
 
                 if (saveData.activeAdventQuest && ['run_score_1500', 'run_score_3500', 'run_score_5000'].includes(saveData.activeAdventQuest.id)) {
@@ -4277,6 +4275,7 @@
                         obs.userData.scored = true;
                         const bonusPoints = 10 * pointMultiplier;
                         score += bonusPoints;
+                        scoreDisplay.textContent = Math.floor(score);
                         runDodgesCount++;
                         if (saveData.activeAdventQuest && saveData.activeAdventQuest.id === 'run_dodges_30') {
                             updateActiveQuestProgress('RUNNER', runDodgesCount);
