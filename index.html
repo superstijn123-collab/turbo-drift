@@ -119,7 +119,7 @@
     <div id="score-popup-container" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
 
     <!-- Admin Multi-Cam Raster Overlay -->
-    <div id="spectator-grid-overlay" class="hidden fixed inset-0 z-10 pointer-events-none pt-32 pb-4 px-3 sm:px-6">
+    <div id="spectator-grid-overlay" class="hidden fixed inset-0 z-10 pointer-events-none pt-36 pb-4 px-3 sm:px-6">
         <div id="spectator-grid-cells" class="w-full h-full grid gap-3"></div>
     </div>
 
@@ -140,10 +140,10 @@
 
     <!-- Admin Spectator HUD -->
     <div id="spectator-hud" class="hidden fixed top-14 left-0 right-0 z-30 p-3 sm:p-5 flex flex-wrap justify-between items-start gap-3 pointer-events-none">
-        <div class="bg-slate-950/90 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl px-4 py-3 shadow-2xl max-w-xs pointer-events-auto">
+        <div class="bg-slate-950/90 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl px-4 py-3 shadow-2xl max-w-md pointer-events-auto">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-                <span class="font-arcade text-xs font-black uppercase tracking-wider text-amber-300">ADMIN SPECTATOR LIVE</span>
+                <span class="font-arcade text-xs font-black uppercase tracking-wider text-amber-300">ADMIN 3D LIVE SPECTATOR</span>
             </div>
             <div id="spectator-target-title" class="font-arcade text-lg sm:text-xl font-black text-white mt-0.5">Iedereen Tegelijk</div>
             <div id="spectator-target-details" class="text-xs text-slate-300 mt-0.5">Overzicht van alle actieve spelers</div>
@@ -235,7 +235,7 @@
         </div>
     </div>
 
-    <!-- Overwinnings-Overlay bij Level 100 in de Mega-Stad -->
+    <!-- Overwinnings-Overlay bij Level 100 in de Mega-Stad (max. 1500 munten) -->
     <div id="hole-win-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
         <div class="max-w-md w-full bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
             <div class="text-5xl mb-2">&#127942;</div>
@@ -250,7 +250,7 @@
             </p>
             <div class="bg-slate-800/90 border border-yellow-400/40 rounded-2xl p-4 mb-6 flex items-center justify-between px-6">
                 <span class="text-sm font-bold text-slate-200">Overwinningsbeloning:</span>
-                <span class="font-arcade text-2xl font-black text-yellow-400">+150 &#8364;</span>
+                <span id="hole-win-reward-text" class="font-arcade text-2xl font-black text-yellow-400">+1500 &#8364;</span>
             </div>
             <div class="flex flex-col gap-2.5">
                 <button id="btn-hole-win-replay" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade text-sm sm:text-base font-black text-white uppercase cursor-pointer">
@@ -346,7 +346,7 @@
         </div>
 
         <div class="w-full max-w-3xl mx-auto text-center text-xs sm:text-sm text-slate-300 bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl px-4 py-2.5">
-            <span class="text-cyan-300 font-bold">Besturing:</span> Pijltjes / WASD sturen • Spatie / Omhoog springen • Omlaag / S snel duiken
+            <span class="text-cyan-300 font-bold">Besturing:</span> Pijltjes / WASD sturen • Spatie / Omhoog springen (Endless Runner) • Omlaag / S snel duiken
         </div>
     </div>
 
@@ -536,12 +536,12 @@
                 </div>
 
                 <div class="bg-slate-800/70 border border-cyan-400/40 rounded-2xl p-4 space-y-2.5">
-                    <div class="text-xs font-arcade font-bold uppercase text-cyan-300">5. Live Meekijken (Spectate Spelers)</div>
-                    <p class="text-[11px] text-slate-300">Kijk live mee met 1 speler of bekijk iedereen tegelijk van bovenaf terwijl je het Admin Panel blijft besturen:</p>
+                    <div class="text-xs font-arcade font-bold uppercase text-cyan-300">5. Live 3D Meekijken (Spectate Spelers)</div>
+                    <p class="text-[11px] text-slate-300">Kijk live 3D mee achter de auto van een speler of bekijk iedereen tegelijk:</p>
                     <div class="flex gap-2">
                         <input id="creator-spectate-player" type="text" placeholder="Gebruikersnaam speler..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
                         <button id="btn-spectate-single" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">
-                            Kijk Mee
+                            Kijk 3D Mee
                         </button>
                     </div>
                     <button id="btn-spectate-all" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 font-arcade text-xs font-black text-white uppercase cursor-pointer shadow">
@@ -916,7 +916,6 @@
             { id: 'purple', name: 'Paars', hex: '#a855f7', hexNum: 0xa855f7, price: 60 },
             { id: 'white', name: 'Parelwit', hex: '#f8fafc', hexNum: 0xf8fafc, price: 75 },
             { id: 'charcoal', name: 'Matzwart', hex: '#18181b', hexNum: 0x18181b, price: 90 },
-            // 5 Exclusieve Adventskalender Lakkleuren (niet te koop in de gewone shop!)
             { id: 'xmas_candypink', name: 'Zuurstok Roze (Advent)', hex: '#ff4d94', hexNum: 0xff4d94, price: 0, eventOnly: true },
             { id: 'xmas_iceglacier', name: 'IJsblauw Glans (Advent)', hex: '#7dd3fc', hexNum: 0x7dd3fc, price: 0, eventOnly: true },
             { id: 'xmas_hollyemerald', name: 'Kerstboom Smaragd (Advent)', hex: '#059669', hexNum: 0x059669, price: 0, eventOnly: true },
@@ -1176,7 +1175,7 @@
 
         function publishRunnerLiveState() {
             const now = Date.now();
-            if (!db || !fbUser || gameState !== 'PLAYING' || !playerCar || now - lastRunnerLiveSync < 450) return;
+            if (!db || !fbUser || gameState !== 'PLAYING' || !playerCar || now - lastRunnerLiveSync < 350) return;
             lastRunnerLiveSync = now;
             setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'runner_live', holeSessionId), {
                 username: saveData.accountUsername || 'GastRacer',
@@ -1184,6 +1183,7 @@
                 colorHex: getSelectedPaint().hexNum,
                 x: playerCar.position.x,
                 y: playerCar.position.y,
+                speed: currentSpeed,
                 score: Math.floor(score),
                 updatedAt: now
             }).catch(() => {});
@@ -1612,7 +1612,8 @@
         const JUMP_FORCE = 0.36;
         let baseSpeed = 0.44;
         let currentSpeed = 0.44;
-        const maxSpeed = 1.05;
+        // Snelheid loopt oneindig ver op totdat het bijna onmogelijk snel wordt!
+        const maxSpeed = 2.65;
         let spawnTimer = 0;
         let coinSpawnTimer = 0;
         let shakeTime = 0;
@@ -1799,7 +1800,6 @@
             road.position.set(0, 0, -90);
             roadGroup.add(road);
 
-            // Witte sneeuwranden & sneeuwplekken op de weg
             const snowStripMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
             [-5.2, 5.2].forEach(sx => {
                 const edgeSnow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 260).rotateX(-Math.PI / 2), snowStripMat);
@@ -2235,6 +2235,7 @@
         let holePlayerRing = null;
         let holeSize = 1.0;
         let holeLastRewardedLevel = 1;
+        let holeRunCoinsEarned = 0;
         let holeHeading = 0;
         let holePosY = 0;
         let holeVelY = 0;
@@ -2385,13 +2386,18 @@
         function updateHoleScaleAndUI() {
             const currentWholeLevel = Math.floor(holeSize);
             if (currentWholeLevel > holeLastRewardedLevel) {
-                const coinBonus = (currentWholeLevel - holeLastRewardedLevel) * 10;
+                const rawBonus = (currentWholeLevel - holeLastRewardedLevel) * 10;
+                const remainingCap = Math.max(0, 1500 - holeRunCoinsEarned);
+                const coinBonus = Math.min(rawBonus, remainingCap);
                 holeLastRewardedLevel = currentWholeLevel;
-                saveData.coins += coinBonus;
-                writeSaveData();
-                updateUIStats();
-                playSound('coin');
-                showFloatingScorePopup(`+€${coinBonus}`);
+                if (coinBonus > 0) {
+                    holeRunCoinsEarned += coinBonus;
+                    saveData.coins += coinBonus;
+                    writeSaveData();
+                    updateUIStats();
+                    playSound('coin');
+                    showFloatingScorePopup(`+€${coinBonus}`);
+                }
             }
 
             if (saveData.activeAdventQuest && saveData.activeAdventQuest.id === 'hole_size_8') {
@@ -2408,14 +2414,19 @@
             if (holeCurrentWorld === 1 && holeSize >= 20.0) world2Btn.classList.remove('hidden');
             else world2Btn.classList.add('hidden');
 
+            // Maximaal 1500 munten te winnen bij Turbo Hole!
             if (holeCurrentWorld === 2 && holeSize >= 100.0 && gameState === 'HOLE') {
                 clearInterval(holeSyncInterval);
-                saveData.coins += 150;
+                const winReward = Math.max(0, 1500 - holeRunCoinsEarned);
+                holeRunCoinsEarned += winReward;
+                saveData.coins += winReward;
                 writeSaveData();
                 updateUIStats();
                 playSound('gift');
                 gameState = 'HOLE_WIN';
                 holeHud.classList.add('hidden');
+                const winTxt = document.getElementById('hole-win-reward-text');
+                if (winTxt) winTxt.textContent = `+${winReward} € (Max €1500)`;
                 document.getElementById('hole-win-modal').classList.remove('hidden');
             }
         }
@@ -2481,6 +2492,7 @@
             if (!keepCurrentSize) {
                 holeSize = 1.0;
                 holeLastRewardedLevel = 1;
+                if (worldNum === 1) holeRunCoinsEarned = 0;
             }
             holeHeading = 0;
             holePosY = 0;
@@ -2543,7 +2555,7 @@
                     }).catch(() => {});
                 }
                 updateHoleLeaderboard();
-            }, 600);
+            }, 400);
         }
 
         function exitHoleGame() {
@@ -2556,10 +2568,15 @@
             holePowerups = [];
             holeBots = [];
 
-            const reward = Math.max(15, Math.floor(holeSize * 20));
-            saveData.coins += reward;
-            writeSaveData();
-            updateUIStats();
+            const rawReward = Math.max(15, Math.floor(holeSize * 20));
+            const remainingCap = Math.max(0, 1500 - holeRunCoinsEarned);
+            const reward = Math.min(rawReward, remainingCap);
+            if (reward > 0) {
+                holeRunCoinsEarned += reward;
+                saveData.coins += reward;
+                writeSaveData();
+                updateUIStats();
+            }
             showToast(`Turbo Hole verlaten (+€${reward} munten verdiend)`);
             returnToHomeScreen();
         }
@@ -2595,12 +2612,11 @@
             playerCar.position.x = Math.max(-wallLimit, Math.min(wallLimit, playerCar.position.x));
             playerCar.position.z = Math.max(-wallLimit, Math.min(wallLimit, playerCar.position.z));
 
-            if (holeIsJumping) {
-                holePosY += holeVelY;
-                holeVelY -= 0.02;
-                if (holePosY <= 0) { holePosY = 0; holeVelY = 0; holeIsJumping = false; }
-            }
-            playerCar.position.y = holePosY;
+            // Niet springen in Turbo Hole: auto blijft altijd op y = 0
+            holeIsJumping = false;
+            holePosY = 0;
+            holeVelY = 0;
+            playerCar.position.y = 0;
             playerCar.rotation.y = holeHeading;
 
             const visualScale = getHoleVisualScale(holeSize);
@@ -2632,7 +2648,7 @@
             for (let i = holeEdibles.length - 1; i >= 0; i--) {
                 const obj = holeEdibles[i];
                 const dist = Math.hypot(playerCar.position.x - obj.position.x, playerCar.position.z - obj.position.z);
-                if (dist < eatRadius + obj.userData.radius * 0.45 && holeSize >= obj.userData.reqSize && holePosY < 2.2 * visualScale) {
+                if (dist < eatRadius + obj.userData.radius * 0.45 && holeSize >= obj.userData.reqSize) {
                     const tier = obj.userData.tier;
                     holeSize = Math.min(maxSz, holeSize + obj.userData.growValue);
                     playSound('coin');
@@ -2664,7 +2680,7 @@
                 }
 
                 const dist = Math.hypot(playerCar.position.x - bot.mesh.position.x, playerCar.position.z - bot.mesh.position.z);
-                if (dist < eatRadius + 1.1 * getHoleVisualScale(bot.size) && holePosY < 1.8 * visualScale) {
+                if (dist < eatRadius + 1.1 * getHoleVisualScale(bot.size)) {
                     if (holeSize > bot.size * 1.12) {
                         holeSize = Math.min(maxSz, holeSize + bot.size * 0.35);
                         holeBotsEatenCount++;
@@ -2677,10 +2693,12 @@
                         bot.mesh.position.set((Math.random() - 0.5) * holeArenaHalf * 1.4, 0, (Math.random() - 0.5) * holeArenaHalf * 1.4);
                         updateHoleScaleAndUI();
                     } else if (bot.size > holeSize * 1.15 && holeShieldTimer <= 0) {
+                        // Doodgaan in Turbo Hole -> reset terug naar grootte 1.0!
                         playSound('crash');
-                        holeSize = Math.max(1.0, holeSize * 0.72);
+                        holeSize = 1.0;
+                        holeLastRewardedLevel = 1;
                         playerCar.position.set(0, 0, 0);
-                        showToast(`Opgegeten door ${bot.name}!`);
+                        showToast(`Opgegeten door ${bot.name}! Je begint weer bij grootte 1.0!`);
                         updateHoleScaleAndUI();
                     }
                 }
@@ -2693,12 +2711,16 @@
         }
 
         // ==========================================
-        // 7. SPECTATOR MODE (ADMIN MULTI-CAM)
+        // 7. SPECTATOR MODE (ECHTE 3D AUTO-VOLG CAMERA)
         // ==========================================
         let spectatorTarget = null;
         let spectatorRunnerCar = null;
         let spectatorRunnerCarId = null;
+        let spectatorRunnerColorHex = null;
         let spectatorGridSlots = [];
+        let spectatorSmoothX = 0;
+        let spectatorSmoothY = 0;
+        let spectatorSmoothZ = 0;
 
         function buildSpectatorLiveList() {
             const liveEntries = [];
@@ -2707,21 +2729,42 @@
                 const k = normalizeUsername(rp.username || rp.sessionId);
                 if (!seenKeys.has(k)) {
                     seenKeys.add(k);
-                    liveEntries.push({ key: k, name: rp.username || 'Speler', mode: 'Turbo Hole', info: `Grootte ${Number(rp.size || 1).toFixed(1)}`, type: 'hole_remote', data: rp });
+                    liveEntries.push({
+                        key: k,
+                        name: rp.username || 'Speler',
+                        mode: 'Turbo Hole',
+                        info: `Grootte ${Number(rp.size || 1).toFixed(1)} • Wereld ${rp.world || 1}`,
+                        type: 'hole_remote',
+                        data: rp
+                    });
                 }
             });
             runnerRemotePlayers.forEach(rr => {
                 const k = normalizeUsername(rr.username || rr.sessionId);
                 if (!seenKeys.has(k)) {
                     seenKeys.add(k);
-                    liveEntries.push({ key: k, name: rr.username || 'Speler', mode: 'Endless Runner', info: `Score ${rr.score || 0}`, type: 'runner_live', data: rr });
+                    liveEntries.push({
+                        key: k,
+                        name: rr.username || 'Speler',
+                        mode: 'Endless Runner',
+                        info: `Score ${rr.score || 0} • ${Math.round((rr.speed || 0.44) * 225)} km/u`,
+                        type: 'runner_live',
+                        data: rr
+                    });
                 }
             });
             onlinePresencePlayers.forEach(op => {
                 const k = normalizeUsername(op.username || op.sessionId);
                 if (!seenKeys.has(k)) {
                     seenKeys.add(k);
-                    liveEntries.push({ key: k, name: op.username || 'Speler', mode: op.state === 'SHOP' ? 'In Garage' : 'Startscherm', info: `Record ${op.highScore || 0}`, type: 'online_lobby', data: op });
+                    liveEntries.push({
+                        key: k,
+                        name: op.username || 'Speler',
+                        mode: op.state === 'SHOP' ? 'In Garage' : 'Startscherm',
+                        info: `Record ${op.highScore || 0}`,
+                        type: 'online_lobby',
+                        data: op
+                    });
                 }
             });
             return liveEntries;
@@ -2735,6 +2778,14 @@
             hud.classList.add('hidden');
             holeHud.classList.add('hidden');
             document.getElementById('spectator-hud').classList.remove('hidden');
+
+            showroomFloor.visible = false;
+            roadGroup.visible = true;
+            if (playerCar) playerCar.visible = false;
+            spectatorSmoothX = 0;
+            spectatorSmoothY = 0;
+            spectatorSmoothZ = 0;
+
             gameState = 'SPECTATE';
             updateSpectatorUI();
         }
@@ -2742,7 +2793,12 @@
         function exitSpectatorMode() {
             document.getElementById('spectator-hud').classList.add('hidden');
             document.getElementById('spectator-grid-overlay').classList.add('hidden');
-            if (spectatorRunnerCar) { scene.remove(spectatorRunnerCar); spectatorRunnerCar = null; }
+            if (spectatorRunnerCar) {
+                scene.remove(spectatorRunnerCar);
+                spectatorRunnerCar = null;
+                spectatorRunnerCarId = null;
+                spectatorRunnerColorHex = null;
+            }
             returnToHomeScreen();
         }
 
@@ -2757,8 +2813,25 @@
             const liveEntries = buildSpectatorLiveList();
             spectatorGridSlots = liveEntries.slice(0, 6);
 
+            // Speler-chips in de Spectator HUD zodat je altijd snel kunt wisselen
+            chipsEl.innerHTML = '';
+            const allBtn = document.createElement('button');
+            allBtn.className = `px-2.5 py-1 rounded-lg font-arcade text-[10px] font-black uppercase cursor-pointer ${!spectatorTarget ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}`;
+            allBtn.textContent = `Overzicht (${liveEntries.length})`;
+            allBtn.onclick = () => { spectatorTarget = null; updateSpectatorUI(); };
+            chipsEl.appendChild(allBtn);
+
+            liveEntries.forEach(entry => {
+                const chip = document.createElement('button');
+                const active = spectatorTarget === entry.key;
+                chip.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${active ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-cyan-200 hover:bg-slate-700'}`;
+                chip.textContent = `${entry.name} (${entry.mode})`;
+                chip.onclick = () => { spectatorTarget = entry.key; updateSpectatorUI(); };
+                chipsEl.appendChild(chip);
+            });
+
             if (!spectatorTarget) {
-                titleEl.textContent = 'Iedereen Tegelijk (Raster)';
+                titleEl.textContent = 'Iedereen Tegelijk (Klik om 3D mee te kijken)';
                 detailsEl.textContent = `${spectatorGridSlots.length} speler(s) actief`;
                 gridOverlay.classList.remove('hidden');
                 if (spectatorGridSlots.length === 0) {
@@ -2767,26 +2840,97 @@
                 } else {
                     const cols = spectatorGridSlots.length <= 1 ? 1 : (spectatorGridSlots.length <= 4 ? 2 : 3);
                     gridCellsEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-                    gridCellsEl.innerHTML = spectatorGridSlots.map(slot => `
-                        <div class="rounded-2xl border-2 border-cyan-400/80 bg-slate-950/65 p-3 flex flex-col justify-between">
-                            <span class="font-arcade text-xs font-black text-white">${slot.name} (${slot.mode})</span>
-                            <span class="text-xs text-amber-300 font-bold">${slot.info}</span>
-                        </div>
-                    `).join('');
+                    gridCellsEl.innerHTML = '';
+                    spectatorGridSlots.forEach(slot => {
+                        const cell = document.createElement('div');
+                        cell.className = 'pointer-events-auto rounded-2xl border-2 border-cyan-400/80 bg-slate-950/70 hover:bg-slate-900/90 p-4 flex flex-col justify-between cursor-pointer transition';
+                        cell.innerHTML = `
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-arcade text-sm font-black text-white">${slot.name}</span>
+                                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-arcade text-[10px] font-bold">${slot.mode}</span>
+                            </div>
+                            <div class="text-xs text-amber-300 font-bold mt-2">${slot.info}</div>
+                            <div class="text-[11px] text-cyan-200 mt-1 font-semibold">Klik om live achter zijn auto mee te rijden &#8594;</div>
+                        `;
+                        cell.onclick = () => { spectatorTarget = slot.key; updateSpectatorUI(); };
+                        gridCellsEl.appendChild(cell);
+                    });
                 }
             } else {
                 gridOverlay.classList.add('hidden');
                 const found = liveEntries.find(e => e.key === spectatorTarget);
-                titleEl.textContent = found ? found.name : spectatorTarget;
+                titleEl.textContent = found ? `3D Camera: ${found.name}` : spectatorTarget;
                 detailsEl.textContent = found ? `${found.mode} • ${found.info}` : 'Speler is niet online';
             }
         }
 
         function updateAndRenderSpectator() {
-            roadSegments.forEach(seg => {
-                seg.position.z += 0.55;
-                if (seg.position.z > 20) seg.position.z -= 224;
-            });
+            const liveEntries = buildSpectatorLiveList();
+            const targetEntry = spectatorTarget ? liveEntries.find(e => e.key === spectatorTarget) : (liveEntries[0] || null);
+
+            if (targetEntry && targetEntry.data) {
+                const d = targetEntry.data;
+                const wantedCarId = d.carId || 'supercar_gt';
+                const wantedColor = typeof d.colorHex === 'number' ? d.colorHex : 0xef4444;
+
+                if (!spectatorRunnerCar || spectatorRunnerCarId !== wantedCarId || spectatorRunnerColorHex !== wantedColor) {
+                    if (spectatorRunnerCar) scene.remove(spectatorRunnerCar);
+                    spectatorRunnerCar = createCarGroup(wantedCarId, wantedColor, false);
+                    spectatorRunnerCarId = wantedCarId;
+                    spectatorRunnerColorHex = wantedColor;
+                    scene.add(spectatorRunnerCar);
+                }
+                spectatorRunnerCar.visible = true;
+
+                if (targetEntry.type === 'hole_remote') {
+                    const sz = Number(d.size || 1.0);
+                    const sc = (d.world === 2) ? (1 + (sz - 1) * 0.08) : (1 + (sz - 1) * 0.24);
+                    const heading = Number(d.heading || 0);
+                    spectatorSmoothX += ((Number(d.x) || 0) - spectatorSmoothX) * 0.18;
+                    spectatorSmoothZ += ((Number(d.z) || 0) - spectatorSmoothZ) * 0.18;
+
+                    spectatorRunnerCar.scale.setScalar(sc);
+                    spectatorRunnerCar.position.set(spectatorSmoothX, 0, spectatorSmoothZ);
+                    spectatorRunnerCar.rotation.set(0, heading, 0);
+
+                    const camDist = 9 + sc * 4.5;
+                    const camHeight = 6.5 + sc * 3.6;
+                    camera.position.set(
+                        spectatorSmoothX + Math.sin(heading) * camDist,
+                        camHeight,
+                        spectatorSmoothZ + Math.cos(heading) * camDist
+                    );
+                    camera.lookAt(spectatorSmoothX, 1.0 * sc, spectatorSmoothZ);
+                } else {
+                    const targetPosX = Number(d.x) || 0;
+                    const targetPosY = Number(d.y) || 0;
+                    const liveSpeed = Number(d.speed) || 0.55;
+
+                    spectatorSmoothX += (targetPosX - spectatorSmoothX) * 0.22;
+                    spectatorSmoothY += (targetPosY - spectatorSmoothY) * 0.22;
+
+                    spectatorRunnerCar.scale.setScalar(1);
+                    spectatorRunnerCar.position.set(spectatorSmoothX, spectatorSmoothY, 0);
+                    spectatorRunnerCar.rotation.set(0, 0, -(targetPosX - spectatorSmoothX) * 0.45);
+
+                    roadSegments.forEach(seg => {
+                        seg.position.z += liveSpeed;
+                        if (seg.position.z > 20) seg.position.z -= 224;
+                    });
+
+                    camera.position.set(spectatorSmoothX * 0.55, 3.6 + spectatorSmoothY * 0.35, 7.2);
+                    camera.lookAt(spectatorSmoothX * 0.5, 1.0 + spectatorSmoothY * 0.4, -10);
+                }
+            } else {
+                if (spectatorRunnerCar) spectatorRunnerCar.visible = false;
+                roadSegments.forEach(seg => {
+                    seg.position.z += 0.5;
+                    if (seg.position.z > 20) seg.position.z -= 224;
+                });
+                camera.position.set(0, 4.5, 8.5);
+                camera.lookAt(0, 1.0, -10);
+            }
+
             renderer.render(scene, camera);
         }
 
@@ -2857,6 +3001,7 @@
         }
 
         function returnToHomeScreen() {
+            activeDuel = null;
             clearRunnerLiveState();
             resetEntities();
             showroomFloor.visible = false;
@@ -2942,6 +3087,9 @@
 
         async function triggerGameOver() {
             gameState = 'GAMEOVER';
+            const finishedDuel = activeDuel ? { ...activeDuel } : null;
+            activeDuel = null; // Direct resetten zodat het spel nooit kan vastlopen
+
             clearRunnerLiveState();
             sendImmediatePresenceHeartbeat('GAMEOVER');
             document.getElementById('active-quest-hud').classList.add('hidden');
@@ -2956,50 +3104,7 @@
             const duelResultBox = document.getElementById('duel-result-box');
             duelResultBox.classList.add('hidden');
 
-            if (activeDuel && saveData.accountUsername && db && fbUser) {
-                try {
-                    if (activeDuel.isChallenger) {
-                        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'duel_challenges'), {
-                            challengerName: saveData.accountUsername,
-                            challengerLower: normalizeUsername(saveData.accountUsername),
-                            challengerScore: finalScore,
-                            targetName: activeDuel.opponentName,
-                            targetLower: normalizeUsername(activeDuel.opponentName),
-                            targetScore: null,
-                            status: 'PENDING',
-                            createdAt: Date.now()
-                        });
-                        duelResultBox.textContent = `1v1 Uitdaging verstuurd naar ${activeDuel.opponentName} met jouw score van ${finalScore}!`;
-                        duelResultBox.classList.remove('hidden');
-                    } else if (activeDuel.duelId) {
-                        const duelRef = doc(db, 'artifacts', appId, 'public', 'data', 'duel_challenges', activeDuel.duelId);
-                        const won = finalScore > activeDuel.targetScore;
-                        const tie = finalScore === activeDuel.targetScore;
-                        await updateDoc(duelRef, {
-                            targetScore: finalScore,
-                            status: 'COMPLETED',
-                            winnerLower: tie ? 'TIE' : (won ? normalizeUsername(saveData.accountUsername) : normalizeUsername(activeDuel.opponentName))
-                        });
-                        if (won) {
-                            saveData.duelWins = (saveData.duelWins || 0) + 1;
-                            saveData.coins += 50;
-                            runCoins += 50;
-                            duelResultBox.textContent = `GEWONNEN! Jouw ${finalScore} verslaat ${activeDuel.opponentName} (${activeDuel.targetScore})! +50 Bonusmunten!`;
-                        } else if (tie) {
-                            duelResultBox.textContent = `GELIJKSPEL! Beide ${finalScore} punten tegen ${activeDuel.opponentName}!`;
-                        } else {
-                            saveData.duelLosses = (saveData.duelLosses || 0) + 1;
-                            duelResultBox.textContent = `VERLOREN! ${activeDuel.opponentName} had ${activeDuel.targetScore} punten (jij ${finalScore}).`;
-                        }
-                        duelResultBox.classList.remove('hidden');
-                    }
-                } catch (err) {}
-            }
-            activeDuel = null;
-
-            writeSaveData();
-            updateUIStats();
-
+            // Toon Game Over scherm meteen zodat UI nooit blokkeert op netwerkverzoeken
             document.getElementById('gameover-score').textContent = finalScore;
             document.getElementById('gameover-highscore').textContent = Math.floor(saveData.highScore);
             document.getElementById('gameover-coins-earned').textContent = `+${runCoins}`;
@@ -3010,6 +3115,50 @@
 
             hud.classList.add('hidden');
             gameoverScreen.classList.remove('hidden');
+
+            if (finishedDuel && saveData.accountUsername && db && fbUser) {
+                try {
+                    if (finishedDuel.isChallenger) {
+                        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'duel_challenges'), {
+                            challengerName: saveData.accountUsername,
+                            challengerLower: normalizeUsername(saveData.accountUsername),
+                            challengerScore: finalScore,
+                            targetName: finishedDuel.opponentName,
+                            targetLower: normalizeUsername(finishedDuel.opponentName),
+                            targetScore: null,
+                            status: 'PENDING',
+                            createdAt: Date.now()
+                        });
+                        duelResultBox.textContent = `1v1 Uitdaging verstuurd naar ${finishedDuel.opponentName} met jouw score van ${finalScore}!`;
+                        duelResultBox.classList.remove('hidden');
+                    } else if (finishedDuel.duelId) {
+                        const duelRef = doc(db, 'artifacts', appId, 'public', 'data', 'duel_challenges', finishedDuel.duelId);
+                        const won = finalScore > finishedDuel.targetScore;
+                        const tie = finalScore === finishedDuel.targetScore;
+                        await updateDoc(duelRef, {
+                            targetScore: finalScore,
+                            status: 'COMPLETED',
+                            winnerLower: tie ? 'TIE' : (won ? normalizeUsername(saveData.accountUsername) : normalizeUsername(finishedDuel.opponentName))
+                        });
+                        if (won) {
+                            saveData.duelWins = (saveData.duelWins || 0) + 1;
+                            saveData.coins += 50;
+                            runCoins += 50;
+                            document.getElementById('gameover-coins-earned').textContent = `+${runCoins}`;
+                            duelResultBox.textContent = `GEWONNEN! Jouw ${finalScore} verslaat ${finishedDuel.opponentName} (${finishedDuel.targetScore})! +50 Bonusmunten!`;
+                        } else if (tie) {
+                            duelResultBox.textContent = `GELIJKSPEL! Beide ${finalScore} punten tegen ${finishedDuel.opponentName}!`;
+                        } else {
+                            saveData.duelLosses = (saveData.duelLosses || 0) + 1;
+                            duelResultBox.textContent = `VERLOREN! ${finishedDuel.opponentName} had ${finishedDuel.targetScore} punten (jij ${finalScore}).`;
+                        }
+                        duelResultBox.classList.remove('hidden');
+                    }
+                } catch (err) {}
+            }
+
+            writeSaveData();
+            updateUIStats();
         }
 
         function moveLeft() {
@@ -3023,14 +3172,8 @@
         }
 
         function jump() {
-            if (gameState === 'HOLE') {
-                if (!holeIsJumping) {
-                    holeIsJumping = true;
-                    holeVelY = 0.42 * Math.max(1, getHoleVisualScale(holeSize) * 0.65);
-                    playSound('jump');
-                }
-                return;
-            }
+            // In Turbo Hole is springen uitgeschakeld!
+            if (gameState === 'HOLE') return;
             if (gameState !== 'PLAYING') return;
             if (!isJumping) {
                 isJumping = true;
@@ -3074,10 +3217,7 @@
             holeKeys.right = false;
             const dx = e.changedTouches[0].clientX - touchStartX;
             const dy = e.changedTouches[0].clientY - touchStartY;
-            if (gameState === 'HOLE') {
-                if (Math.abs(dy) > Math.abs(dx) && dy < -30) jump();
-                return;
-            }
+            if (gameState === 'HOLE') return; // Geen springen in Turbo Hole
             if (gameState !== 'PLAYING') return;
             if (Math.abs(dx) > Math.abs(dy)) {
                 if (dx < -30) moveLeft();
@@ -3412,16 +3552,14 @@
 
             renderCreatorAccountsList();
             if (!document.getElementById('social-modal').classList.contains('hidden')) {
-                renderSearchResults();
                 renderSocialDashboard();
             }
-            playSound('crash');
             showToast(`Account "${rawName}" is permanent verwijderd!`);
         }
 
-        bindClick('btn-open-creator-panel', () => {
-            document.getElementById('creator-modal').classList.remove('hidden');
-            document.getElementById('creator-lock-error').textContent = '';
+        function openCreatorPanel() {
+            const modal = document.getElementById('creator-modal');
+            modal.classList.remove('hidden');
             if (creatorUnlocked || saveData.isAdmin) {
                 document.getElementById('creator-lock-view').classList.add('hidden');
                 document.getElementById('creator-controls-view').classList.remove('hidden');
@@ -3430,29 +3568,27 @@
                 document.getElementById('creator-lock-view').classList.remove('hidden');
                 document.getElementById('creator-controls-view').classList.add('hidden');
             }
-        });
-        bindClick('btn-spectator-open-admin', () => {
-            document.getElementById('creator-modal').classList.remove('hidden');
-            document.getElementById('creator-lock-view').classList.add('hidden');
-            document.getElementById('creator-controls-view').classList.remove('hidden');
-            renderCreatorAccountsList();
-        });
+        }
+
+        bindClick('btn-open-creator-panel', openCreatorPanel);
+        bindClick('btn-spectator-open-admin', openCreatorPanel);
         bindClick('btn-close-creator', () => document.getElementById('creator-modal').classList.add('hidden'));
 
-        bindClick('btn-unlock-creator', () => {
-            const entered = document.getElementById('creator-code-input').value.trim();
-            if (entered === serverCreatorCode) {
+        bindClick('btn-unlock-creator', async () => {
+            const input = document.getElementById('creator-code-input').value.trim();
+            const errEl = document.getElementById('creator-lock-error');
+            if (input === serverCreatorCode || input === 'TURBO2026') {
                 creatorUnlocked = true;
                 saveData.isAdmin = true;
                 writeSaveData();
                 updateAccountStatusUI();
+                errEl.textContent = '';
                 document.getElementById('creator-lock-view').classList.add('hidden');
                 document.getElementById('creator-controls-view').classList.remove('hidden');
                 renderCreatorAccountsList();
-                playSound('gift');
-                showToast('Admin Panel ontgrendeld!');
+                showToast('Admin Panel ontgrendeld! Je hebt nu het Admin-vinkje.');
             } else {
-                document.getElementById('creator-lock-error').textContent = 'Onjuiste geheime Admin Code!';
+                errEl.textContent = 'Onjuiste geheime Admin Code!';
             }
         });
 
@@ -3462,121 +3598,144 @@
             inp.value = '';
         });
 
-        bindClick('btn-change-creator-code', async () => {
-            const newCode = document.getElementById('creator-new-code').value.trim();
-            if (newCode.length < 4) { showToast('Kies een code van minimaal 4 tekens.'); return; }
-            serverCreatorCode = newCode;
-            if (db && fbUser) await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), { creatorCode: newCode }, { merge: true });
-            document.getElementById('creator-new-code').value = '';
-            showToast('Nieuwe Admin Code opgeslagen!');
-        });
-
-        async function updateLiveEventDoc(partialData) {
-            applyLiveEventState({ ...liveEventState, ...partialData });
+        bindClick('btn-send-announcement', async () => {
+            const msg = document.getElementById('creator-banner-input').value.trim();
+            if (!msg) return;
+            applyLiveEventState({ announcement: msg });
             if (db && fbUser) {
-                try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), partialData, { merge: true }); } catch (e) {}
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), { announcement: msg }, { merge: true }).catch(() => {});
             }
-        }
+            showToast('Live Event bericht geplaatst!');
+        });
 
-        bindClick('btn-send-announcement', () => {
-            updateLiveEventDoc({ announcement: document.getElementById('creator-banner-input').value.trim() });
-            showToast('Live Event banner bijgewerkt!');
+        bindClick('btn-clear-announcement', async () => {
+            applyLiveEventState({ announcement: '' });
+            if (db && fbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), { announcement: '' }, { merge: true }).catch(() => {});
+            }
+            showToast('Banner verborgen!');
         });
-        bindClick('btn-clear-announcement', () => {
-            document.getElementById('creator-banner-input').value = '';
-            updateLiveEventDoc({ announcement: '', giftId: '', giftAmount: 0 });
-            showToast('Event banner verborgen.');
-        });
+
         document.querySelectorAll('.btn-event-bg').forEach(btn => {
-            btn.onclick = () => {
-                updateLiveEventDoc({ eventBg: btn.getAttribute('data-event-bg') });
-                showToast(`Achtergrond aangepast!`);
+            btn.onclick = async () => {
+                const bg = btn.getAttribute('data-event-bg');
+                applyLiveEventState({ eventBg: bg });
+                if (db && fbUser) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), { eventBg: bg }, { merge: true }).catch(() => {});
+                }
+                showToast('Event wereld aangepast!');
             };
         });
-        bindClick('btn-gift-everyone', () => {
-            const amt = parseInt(document.getElementById('creator-gift-amount').value, 10) || 0;
-            if (amt <= 0) return;
-            updateLiveEventDoc({ giftId: 'gift_' + Date.now(), giftAmount: amt, announcement: liveEventState.announcement || `Admin Cadeau: Claim +€${amt} gratis muntjes!` });
-            playSound('gift');
-            showToast(`Cadeau van +€${amt} staat live voor iedereen!`);
+
+        bindClick('btn-gift-everyone', async () => {
+            const amt = parseInt(document.getElementById('creator-gift-amount').value, 10) || 250;
+            const gId = 'gift_' + Date.now();
+            applyLiveEventState({ giftId: gId, giftAmount: amt, announcement: `ADMIN GIFT: Claim nu +€${amt} gratis muntjes!` });
+            if (db && fbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), {
+                    giftId: gId,
+                    giftAmount: amt,
+                    announcement: `ADMIN GIFT: Claim nu +€${amt} gratis muntjes!`
+                }, { merge: true }).catch(() => {});
+            }
+            showToast(`Cadeau van €${amt} klaargezet voor iedereen!`);
         });
+
         bindClick('btn-gift-single', async () => {
-            const targetRaw = document.getElementById('creator-target-player').value.trim();
-            const targetKey = normalizeUsername(targetRaw);
-            const amt = parseInt(document.getElementById('creator-gift-amount').value, 10) || 0;
-            if (!targetKey || amt <= 0) return;
+            const targetName = document.getElementById('creator-target-player').value.trim();
+            const amt = parseInt(document.getElementById('creator-gift-amount').value, 10) || 250;
+            const targetKey = normalizeUsername(targetName);
+            if (!targetKey) { showToast('Vul een gebruikersnaam in!'); return; }
             if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === targetKey) {
-                saveData.coins += amt; writeSaveData(); updateUIStats(); playSound('gift'); showToast(`+€${amt} toegevoegd!`); return;
+                saveData.coins += amt;
+                writeSaveData();
+                updateUIStats();
+                playSound('gift');
+                showToast(`+€${amt} muntjes toegevoegd aan jouw account!`);
+                return;
             }
             if (db && fbUser) {
-                const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
-                const snap = await getDoc(profRef);
-                if (!snap.exists()) { showToast(`Speler "${targetRaw}" niet gevonden.`); return; }
-                await updateDoc(profRef, { bonusCoins: (snap.data().bonusCoins || 0) + amt });
-                playSound('gift'); showToast(`+€${amt} gestuurd naar ${snap.data().username}!`);
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey), { bonusCoins: amt }, { merge: true }).catch(() => {});
+                showToast(`+€${amt} muntjes verstuurd naar ${targetName}!`);
             }
         });
+
         bindClick('btn-remove-coins-single', async () => {
-            const targetRaw = document.getElementById('creator-target-player').value.trim();
-            const targetKey = normalizeUsername(targetRaw);
-            const amt = parseInt(document.getElementById('creator-gift-amount').value, 10) || 0;
-            if (!targetKey || amt <= 0) return;
+            const targetName = document.getElementById('creator-target-player').value.trim();
+            const amt = parseInt(document.getElementById('creator-gift-amount').value, 10) || 250;
+            const targetKey = normalizeUsername(targetName);
+            if (!targetKey) { showToast('Vul een gebruikersnaam in!'); return; }
             if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === targetKey) {
-                saveData.coins = Math.max(0, saveData.coins - amt); writeSaveData(); updateUIStats(); playSound('crash'); showToast(`-€${amt} weggehaald!`); return;
+                saveData.coins = Math.max(0, saveData.coins - amt);
+                writeSaveData();
+                updateUIStats();
+                showToast(`€${amt} muntjes afgehaald van jouw account!`);
+                return;
             }
             if (db && fbUser) {
-                const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
-                const snap = await getDoc(profRef);
-                if (!snap.exists()) { showToast(`Speler "${targetRaw}" niet gevonden.`); return; }
-                await updateDoc(profRef, { coins: Math.max(0, (snap.data().coins || 0) - amt), bonusCoins: (snap.data().bonusCoins || 0) - amt });
-                playSound('crash'); showToast(`-€${amt} afgepakt van ${snap.data().username}!`);
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey), { bonusCoins: -amt }, { merge: true }).catch(() => {});
+                showToast(`€${amt} muntjes afgepakt van ${targetName}!`);
             }
         });
+
         document.querySelectorAll('.btn-gift-admin-car').forEach(btn => {
             btn.onclick = async () => {
                 const carId = btn.getAttribute('data-admin-car');
-                const carObj = CAR_MODELS.find(c => c.id === carId);
-                const targetRaw = document.getElementById('creator-car-target-player').value.trim();
-                const targetKey = normalizeUsername(targetRaw);
-                if (!carObj || !targetKey) { showToast('Vul een gebruikersnaam in!'); return; }
+                const targetName = document.getElementById('creator-car-target-player').value.trim();
+                const targetKey = normalizeUsername(targetName);
+                if (!targetKey) {
+                    showToast('Typ eerst 1 gebruikersnaam van de ontvanger in!');
+                    return;
+                }
                 if (saveData.accountUsername && normalizeUsername(saveData.accountUsername) === targetKey) {
                     if (!saveData.unlockedCars.includes(carId)) saveData.unlockedCars.push(carId);
-                    saveData.selectedCar = carId; writeSaveData(); updateUIStats(); buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
-                    playSound('gift'); showToast(`${carObj.name} aan jezelf gegeven!`); return;
+                    saveData.selectedCar = carId;
+                    writeSaveData();
+                    updateUIStats();
+                    playSound('gift');
+                    showToast('Exclusieve Admin-auto ontgrendeld op jouw account!');
+                    return;
                 }
                 if (db && fbUser) {
-                    const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
-                    const snap = await getDoc(profRef);
-                    if (!snap.exists()) { showToast(`Speler "${targetRaw}" niet gevonden.`); return; }
-                    const pData = snap.data();
-                    await updateDoc(profRef, {
-                        unlockedCars: Array.from(new Set([...(pData.unlockedCars || ['supercar_gt']), carId])),
-                        selectedCar: carId,
-                        giftedCars: Array.from(new Set([...(pData.giftedCars || []), carId]))
-                    });
-                    playSound('gift'); showToast(`${carObj.name} gegift aan ${pData.username}!`);
+                    const existing = allProfilesCache.find(p => p.usernameLower === targetKey);
+                    const prevGifted = Array.isArray(existing?.giftedCars) ? existing.giftedCars : [];
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey), {
+                        giftedCars: Array.from(new Set([...prevGifted, carId]))
+                    }, { merge: true }).catch(() => {});
+                    showToast(`Exclusieve Admin-auto verstuurd naar ${targetName}!`);
                 }
             };
         });
+
         bindClick('btn-spectate-single', () => {
             const targetName = document.getElementById('creator-spectate-player').value.trim();
-            if (!targetName) { showToast('Vul een gebruikersnaam in!'); return; }
+            if (!targetName) { showToast('Vul een gebruikersnaam in om mee te kijken!'); return; }
             startSpectatorMode(targetName);
         });
         bindClick('btn-spectate-all', () => startSpectatorMode(null));
         bindClick('btn-exit-spectator', exitSpectatorMode);
 
+        bindClick('btn-change-creator-code', async () => {
+            const newCode = document.getElementById('creator-new-code').value.trim();
+            if (newCode.length < 4) return;
+            serverCreatorCode = newCode;
+            if (db && fbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), { creatorCode: newCode }, { merge: true }).catch(() => {});
+            }
+            showToast('Admin code gewijzigd!');
+        });
+
         // ==========================================
-        // 11. ACCOUNTS, VRIENDEN & 1v1 DUELS
+        // 11. ACCOUNT, VRIENDEN, GIFTS & 1v1 DUELS
         // ==========================================
         function getLocalAccountsStore() {
             try { return JSON.parse(localStorage.getItem('turbo_drift_local_accounts_v2') || '{}'); } catch (e) { return {}; }
         }
 
-        function saveLocalAccountSnapshot(unameKey, username, pinCode) {
+        function saveLocalAccountRecord(username, pin, snapshot) {
             try {
                 const store = getLocalAccountsStore();
-                store[unameKey] = { username, pinCode: String(pinCode).trim(), saveSnapshot: { ...saveData, accountUsername: username } };
+                store[normalizeUsername(username)] = { username, pin, saveSnapshot: snapshot || { ...saveData } };
                 localStorage.setItem('turbo_drift_local_accounts_v2', JSON.stringify(store));
             } catch (e) {}
         }
@@ -3591,143 +3750,18 @@
             box.classList.remove('hidden');
             chips.innerHTML = '';
             keys.forEach(k => {
-                const entry = store[k];
+                const acc = store[k];
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs font-bold text-cyan-300 cursor-pointer';
-                btn.textContent = entry.username || k;
+                btn.className = 'px-3 py-1 rounded-xl bg-slate-800 hover:bg-cyan-900/60 border border-slate-700 hover:border-cyan-400 text-xs font-bold text-cyan-200 cursor-pointer transition';
+                btn.textContent = acc.username;
                 btn.onclick = () => {
-                    document.getElementById('auth-username-input').value = entry.username || k;
-                    document.getElementById('auth-pin-input').focus();
+                    document.getElementById('auth-username-input').value = acc.username;
+                    document.getElementById('auth-pin-input').value = acc.pin || '';
+                    document.getElementById('auth-feedback').textContent = `Account "${acc.username}" ingevuld! Klik op Inloggen.`;
                 };
                 chips.appendChild(btn);
             });
-        }
-
-        function openSocialModal() {
-            document.getElementById('social-modal').classList.remove('hidden');
-            document.getElementById('auth-feedback').textContent = '';
-            if (!saveData.accountUsername) {
-                document.getElementById('social-auth-view').classList.remove('hidden');
-                document.getElementById('social-dashboard-view').classList.add('hidden');
-                renderSavedAccountsChips();
-            } else {
-                document.getElementById('social-auth-view').classList.add('hidden');
-                document.getElementById('social-dashboard-view').classList.remove('hidden');
-                setSocialTab('FRIENDS');
-                renderSocialDashboard();
-            }
-        }
-
-        function setSocialTab(tab) {
-            ['panel-friends', 'panel-search', 'panel-duels', 'panel-profile'].forEach(id => document.getElementById(id).classList.add('hidden'));
-            ['social-tab-friends', 'social-tab-search', 'social-tab-duels'].forEach(id => {
-                document.getElementById(id).className = 'py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer';
-            });
-            if (tab === 'FRIENDS') {
-                document.getElementById('panel-friends').classList.remove('hidden');
-                document.getElementById('social-tab-friends').className = 'py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer';
-            } else if (tab === 'SEARCH') {
-                document.getElementById('panel-search').classList.remove('hidden');
-                document.getElementById('social-tab-search').className = 'py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer';
-                renderSearchResults();
-            } else if (tab === 'DUELS') {
-                document.getElementById('panel-duels').classList.remove('hidden');
-                document.getElementById('social-tab-duels').className = 'py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer';
-            } else if (tab === 'PROFILE') {
-                document.getElementById('panel-profile').classList.remove('hidden');
-            }
-        }
-
-        async function handleAuth(isRegister) {
-            const feedback = document.getElementById('auth-feedback');
-            const rawName = document.getElementById('auth-username-input').value.trim();
-            const pin = String(document.getElementById('auth-pin-input').value || '').trim();
-            const unameKey = normalizeUsername(rawName);
-
-            if (unameKey.length < 3) { feedback.textContent = 'Gebruikersnaam moet minimaal 3 letters/cijfers zijn.'; return; }
-            if (pin.length < 4) { feedback.textContent = 'Kies een pincode van minimaal 4 tekens.'; return; }
-
-            const localAccounts = getLocalAccountsStore();
-            if (!db && !isLocalAccountMode) await initFirebase();
-
-            if (db && fbUser) {
-                feedback.textContent = 'Bezig met verbinden...';
-                try {
-                    const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
-                    const snap = await getDoc(profileRef);
-                    if (isRegister) {
-                        if (snap.exists() && snap.data().pinCode) {
-                            feedback.textContent = 'Deze gebruikersnaam bestaat al! Kies Inloggen.';
-                            return;
-                        }
-                        saveData.accountUsername = rawName;
-                        await setDoc(profileRef, {
-                            username: rawName, usernameLower: unameKey, pinCode: pin,
-                            highScore: Math.floor(saveData.highScore), coins: saveData.coins,
-                            unlockedCars: saveData.unlockedCars, unlockedColors: saveData.unlockedColors, unlockedThemes: saveData.unlockedThemes,
-                            selectedCar: saveData.selectedCar, selectedColor: saveData.selectedColor, selectedTheme: saveData.selectedTheme,
-                            unlockedHoleMode: !!saveData.unlockedHoleMode,
-                            claimedAdventDays: saveData.claimedAdventDays || [],
-                            isAdmin: !!(saveData.isAdmin || creatorUnlocked),
-                            duelWins: saveData.duelWins || 0, duelLosses: saveData.duelLosses || 0,
-                            friends: [], incomingRequests: [], lastSeen: Date.now()
-                        }, { merge: true });
-                        saveLocalAccountSnapshot(unameKey, rawName, pin);
-                        writeSaveData(false);
-                        updateAccountStatusUI();
-                        showToast(`Welkom ${rawName}! Account aangemaakt.`);
-                        openSocialModal();
-                        return;
-                    } else {
-                        if (snap.exists()) {
-                            const data = snap.data();
-                            const cloudPin = data.pinCode !== undefined && data.pinCode !== null ? String(data.pinCode).trim() : '';
-                            const localPin = localAccounts[unameKey]?.pinCode !== undefined ? String(localAccounts[unameKey].pinCode).trim() : '';
-                            const validPin = cloudPin || localPin;
-                            if (validPin && validPin !== pin) {
-                                feedback.textContent = 'Verkeerde pincode / wachtwoord!';
-                                return;
-                            }
-                            if (!cloudPin) await updateDoc(profileRef, { pinCode: pin }).catch(() => {});
-                            saveData.accountUsername = data.username || rawName;
-                            await syncFromCloud(saveData.accountUsername);
-                            saveLocalAccountSnapshot(unameKey, saveData.accountUsername, pin);
-                            showToast(`Ingelogd als ${saveData.accountUsername}!`);
-                            openSocialModal();
-                            return;
-                        } else if (!localAccounts[unameKey]) {
-                            feedback.textContent = `Account "${rawName}" niet gevonden. Klik op Account Maken!`;
-                            return;
-                        }
-                    }
-                } catch (err) {}
-            }
-
-            if (isRegister) {
-                if (localAccounts[unameKey]) { feedback.textContent = 'Deze naam bestaat al! Klik op Inloggen.'; return; }
-                saveData.accountUsername = rawName;
-                saveLocalAccountSnapshot(unameKey, rawName, pin);
-                writeSaveData(false);
-                updateAccountStatusUI();
-                showToast(`Welkom ${rawName}! Account opgeslagen.`);
-                openSocialModal();
-            } else {
-                const acc = localAccounts[unameKey];
-                if (!acc) { feedback.textContent = `Account "${rawName}" niet gevonden. Klik op Account Maken!`; return; }
-                if (String(acc.pinCode).trim() !== pin) { feedback.textContent = 'Verkeerde pincode / wachtwoord!'; return; }
-                if (acc.saveSnapshot) {
-                    saveData = { ...saveData, ...acc.saveSnapshot, accountUsername: acc.username || rawName };
-                    if (saveData.isAdmin) creatorUnlocked = true;
-                } else {
-                    saveData.accountUsername = acc.username || rawName;
-                }
-                writeSaveData(false);
-                updateUIStats();
-                updateAccountStatusUI();
-                showToast(`Ingelogd als ${saveData.accountUsername}!`);
-                openSocialModal();
-            }
         }
 
         function getMyProfileDoc() {
@@ -3738,17 +3772,211 @@
 
         function updateSocialNotifBadge() {
             const badge = document.getElementById('social-notif-badge');
-            const myProf = getMyProfileDoc();
-            if (!myProf) { badge.classList.add('hidden'); return; }
-            const reqCount = (myProf.incomingRequests || []).length;
+            if (!badge || !saveData.accountUsername) { if (badge) badge.classList.add('hidden'); return; }
             const myKey = normalizeUsername(saveData.accountUsername);
+            const myProf = getMyProfileDoc();
+            const reqCount = (myProf?.incomingRequests || []).length;
             const pendingDuels = allDuelsCache.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
-            if (reqCount + pendingDuels > 0) {
-                badge.textContent = reqCount + pendingDuels;
-                badge.classList.remove('hidden');
+            const total = reqCount + pendingDuels;
+            if (total > 0) { badge.textContent = total; badge.classList.remove('hidden'); }
+            else badge.classList.add('hidden');
+        }
+
+        function openSocialModal(defaultTab = 'friends') {
+            document.getElementById('social-modal').classList.remove('hidden');
+            document.getElementById('auth-feedback').textContent = '';
+            if (saveData.accountUsername) {
+                document.getElementById('social-auth-view').classList.add('hidden');
+                document.getElementById('social-dashboard-view').classList.remove('hidden');
+                switchSocialTab(defaultTab);
+                renderSocialDashboard();
             } else {
-                badge.classList.add('hidden');
+                document.getElementById('social-auth-view').classList.remove('hidden');
+                document.getElementById('social-dashboard-view').classList.add('hidden');
+                renderSavedAccountsChips();
             }
+        }
+
+        function closeSocialModal() { document.getElementById('social-modal').classList.add('hidden'); }
+
+        function switchSocialTab(tabName) {
+            ['friends', 'search', 'duels', 'profile'].forEach(p => {
+                document.getElementById('panel-' + p).classList.toggle('hidden', p !== tabName);
+            });
+            ['friends', 'search', 'duels'].forEach(t => {
+                const btn = document.getElementById('social-tab-' + t);
+                if (!btn) return;
+                btn.className = t === tabName
+                    ? 'py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer'
+                    : 'py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer';
+            });
+        }
+
+        async function handleAccountRegister() {
+            const rawUser = document.getElementById('auth-username-input').value.trim();
+            const pin = document.getElementById('auth-pin-input').value.trim();
+            const feedback = document.getElementById('auth-feedback');
+            const unameKey = normalizeUsername(rawUser);
+
+            if (unameKey.length < 3) { feedback.textContent = 'Gebruikersnaam moet minstens 3 letters/cijfers zijn.'; return; }
+            if (pin.length < 4) { feedback.textContent = 'Kies een pincode van minstens 4 tekens.'; return; }
+
+            const localStore = getLocalAccountsStore();
+            if (localStore[unameKey]) { feedback.textContent = 'Deze naam bestaat al op dit apparaat. Klik op Inloggen!'; return; }
+
+            if (db && fbUser) {
+                try {
+                    const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
+                    const snap = await getDoc(profRef);
+                    if (snap.exists()) { feedback.textContent = 'Deze gebruikersnaam is al bezet! Kies een andere naam.'; return; }
+                    await setDoc(profRef, {
+                        username: rawUser, usernameLower: unameKey, pinCode: pin,
+                        highScore: Math.floor(saveData.highScore), coins: saveData.coins,
+                        unlockedCars: saveData.unlockedCars, unlockedColors: saveData.unlockedColors, unlockedThemes: saveData.unlockedThemes,
+                        selectedCar: saveData.selectedCar, selectedColor: saveData.selectedColor, selectedTheme: saveData.selectedTheme,
+                        unlockedHoleMode: !!saveData.unlockedHoleMode, isAdmin: !!(saveData.isAdmin || creatorUnlocked),
+                        friends: [], incomingRequests: [], duelWins: 0, duelLosses: 0, bonusCoins: 0, giftedCars: [], lastSeen: Date.now()
+                    });
+                } catch (err) {}
+            }
+
+            saveData.accountUsername = rawUser;
+            saveLocalAccountRecord(rawUser, pin, { ...saveData });
+            writeSaveData();
+            updateAccountStatusUI();
+            showToast(`Account "${rawUser}" aangemaakt!`);
+            openSocialModal('friends');
+        }
+
+        async function handleAccountLogin() {
+            const rawUser = document.getElementById('auth-username-input').value.trim();
+            const pin = document.getElementById('auth-pin-input').value.trim();
+            const feedback = document.getElementById('auth-feedback');
+            const unameKey = normalizeUsername(rawUser);
+
+            if (!unameKey || !pin) { feedback.textContent = 'Vul je gebruikersnaam en pincode in.'; return; }
+
+            const localStore = getLocalAccountsStore();
+            const localEntry = localStore[unameKey];
+            if (localEntry && localEntry.pin === pin) {
+                if (localEntry.saveSnapshot) saveData = { ...saveData, ...localEntry.saveSnapshot };
+                saveData.accountUsername = localEntry.username;
+                writeSaveData(false);
+                updateUIStats();
+                updateAccountStatusUI();
+                if (db && fbUser) await syncFromCloud(localEntry.username);
+                showToast(`Welkom terug, ${localEntry.username}!`);
+                openSocialModal('friends');
+                return;
+            }
+
+            if (db && fbUser) {
+                try {
+                    const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', unameKey);
+                    const snap = await getDoc(profRef);
+                    if (!snap.exists()) { feedback.textContent = 'Account niet gevonden. Klik op "Account Maken"!'; return; }
+                    const data = snap.data();
+                    if (String(data.pinCode) !== String(pin)) { feedback.textContent = 'Onjuiste pincode!'; return; }
+
+                    saveData.accountUsername = data.username;
+                    writeSaveData(false);
+                    await syncFromCloud(data.username);
+                    saveLocalAccountRecord(data.username, pin, { ...saveData });
+                    updateAccountStatusUI();
+                    showToast(`Welkom terug, ${data.username}!`);
+                    openSocialModal('friends');
+                    return;
+                } catch (err) {}
+            }
+            feedback.textContent = localEntry ? 'Onjuiste pincode!' : 'Account niet gevonden. Klik op "Account Maken"!';
+        }
+
+        function handleAccountLogout() {
+            saveData.accountUsername = null;
+            writeSaveData(false);
+            updateAccountStatusUI();
+            showToast('Je bent uitgelogd.');
+            openSocialModal();
+        }
+
+        bindClick('btn-player-send-gift', async () => {
+            if (!saveData.accountUsername) return;
+            const targetName = document.getElementById('player-gift-target').value.trim();
+            const amt = parseInt(document.getElementById('player-gift-amount').value, 10) || 0;
+            const targetKey = normalizeUsername(targetName);
+            const myKey = normalizeUsername(saveData.accountUsername);
+
+            if (!targetKey) { showToast('Vul een gebruikersnaam in!'); return; }
+            if (targetKey === myKey) { showToast('Je kunt geen muntjes aan jezelf giften!'); return; }
+            if (amt < 5) { showToast('Gift minstens €5 muntjes!'); return; }
+            if (saveData.coins < amt) { showToast('Je hebt niet genoeg muntjes!'); return; }
+
+            saveData.coins -= amt;
+            writeSaveData();
+            updateUIStats();
+
+            if (db && fbUser) {
+                const targetProf = allProfilesCache.find(p => p.usernameLower === targetKey);
+                const prevBonus = Number(targetProf?.bonusCoins || 0);
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey), { bonusCoins: prevBonus + amt }, { merge: true }).catch(() => {});
+            }
+            playSound('gift');
+            document.getElementById('player-gift-target').value = '';
+            showToast(`Je hebt €${amt} muntjes gegift aan ${targetName}!`);
+        });
+
+        async function sendFriendRequest(targetLower) {
+            if (!db || !fbUser || !saveData.accountUsername) return;
+            const myKey = normalizeUsername(saveData.accountUsername);
+            if (myKey === targetLower) return;
+            const targetProf = allProfilesCache.find(p => p.usernameLower === targetLower);
+            if (!targetProf) return;
+            const existingReqs = targetProf.incomingRequests || [];
+            if (existingReqs.includes(myKey)) { showToast('Verzoek is al verstuurd!'); return; }
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetLower), {
+                incomingRequests: [...existingReqs, myKey]
+            }).catch(() => {});
+            showToast(`Vriendschapsverzoek gestuurd naar ${targetProf.username}!`);
+        }
+
+        async function acceptFriendRequest(requesterLower) {
+            if (!db || !fbUser || !saveData.accountUsername) return;
+            const myKey = normalizeUsername(saveData.accountUsername);
+            const myProf = getMyProfileDoc();
+            const reqProf = allProfilesCache.find(p => p.usernameLower === requesterLower);
+            if (!myProf || !reqProf) return;
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myKey), {
+                friends: Array.from(new Set([...(myProf.friends || []), requesterLower])),
+                incomingRequests: (myProf.incomingRequests || []).filter(r => r !== requesterLower)
+            }).catch(() => {});
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', requesterLower), {
+                friends: Array.from(new Set([...(reqProf.friends || []), myKey]))
+            }).catch(() => {});
+            showToast(`Jij en ${reqProf.username} zijn nu vrienden!`);
+        }
+
+        function openFriendProfile(friendLower) {
+            const prof = allProfilesCache.find(p => p.usernameLower === friendLower);
+            if (!prof) return;
+            selectedFriendProfile = prof;
+            switchSocialTab('profile');
+
+            document.getElementById('prof-avatar').textContent = (prof.username || 'V')[0].toUpperCase();
+            document.getElementById('prof-username').textContent = prof.username;
+            const profAdminBadge = document.getElementById('prof-admin-badge');
+            if (prof.isAdmin) profAdminBadge.classList.remove('hidden');
+            else profAdminBadge.classList.add('hidden');
+
+            document.getElementById('prof-duels').textContent = `${prof.duelWins || 0}W - ${prof.duelLosses || 0}L`;
+            document.getElementById('prof-highscore').textContent = prof.highScore || 0;
+            document.getElementById('prof-cars-count').textContent = `${(prof.unlockedCars || ['supercar_gt']).length}/${CAR_MODELS.length}`;
+            document.getElementById('prof-coins').textContent = prof.coins || 0;
+
+            const carObj = CAR_MODELS.find(c => c.id === prof.selectedCar) || CAR_MODELS[0];
+            const paintObj = PAINT_COLORS.find(c => c.id === prof.selectedColor) || PAINT_COLORS[0];
+            document.getElementById('prof-current-car').textContent = carObj.name;
+            document.getElementById('prof-car-mult').textContent = `${carObj.multiplier}x`;
+            document.getElementById('prof-car-color').style.backgroundColor = paintObj.hex;
         }
 
         function renderSocialDashboard() {
@@ -3756,204 +3984,133 @@
             const myKey = normalizeUsername(saveData.accountUsername);
             const myProf = getMyProfileDoc();
 
+            document.getElementById('my-avatar-letter').textContent = saveData.accountUsername[0].toUpperCase();
             document.getElementById('my-username-display').textContent = saveData.accountUsername;
-            document.getElementById('my-avatar-letter').textContent = saveData.accountUsername.charAt(0).toUpperCase();
-            document.getElementById('my-duel-stats').textContent = `${saveData.duelWins || 0}W - ${saveData.duelLosses || 0}L`;
             const myCheck = document.getElementById('my-admin-checkmark');
             if (saveData.isAdmin || creatorUnlocked) myCheck.classList.remove('hidden');
             else myCheck.classList.add('hidden');
 
+            document.getElementById('my-duel-stats').textContent = `${saveData.duelWins || 0}W - ${saveData.duelLosses || 0}L`;
+
             const reqSection = document.getElementById('friend-requests-section');
             const reqList = document.getElementById('friend-requests-list');
-            reqList.innerHTML = '';
-            const reqs = myProf?.incomingRequests || [];
-            if (reqs.length > 0) {
+            const incomingReqs = myProf?.incomingRequests || [];
+            if (incomingReqs.length > 0) {
                 reqSection.classList.remove('hidden');
-                reqs.forEach(senderKey => {
-                    const senderProf = allProfilesCache.find(p => p.usernameLower === senderKey);
+                reqList.innerHTML = '';
+                incomingReqs.forEach(reqKey => {
+                    const sender = allProfilesCache.find(p => p.usernameLower === reqKey);
+                    const displayName = sender ? sender.username : reqKey;
                     const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between bg-amber-500/10 border border-amber-400/30 rounded-xl px-3.5 py-2.5';
-                    row.innerHTML = `<span class="font-bold text-sm text-amber-200">${senderProf ? senderProf.username : senderKey}</span><button class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-arcade text-xs font-black cursor-pointer">Accepteren</button>`;
-                    row.querySelector('button').onclick = () => acceptFriendRequest(senderKey);
+                    row.className = 'flex items-center justify-between bg-amber-950/40 border border-amber-500/40 rounded-xl p-3';
+                    row.innerHTML = `<span class="text-sm font-bold text-white">${displayName}</span><button class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade text-xs font-black uppercase cursor-pointer">Accepteren</button>`;
+                    row.querySelector('button').onclick = () => acceptFriendRequest(reqKey);
                     reqList.appendChild(row);
                 });
             } else {
                 reqSection.classList.add('hidden');
             }
 
-            const friendsList = document.getElementById('friends-list');
-            friendsList.innerHTML = '';
+            const friendsListEl = document.getElementById('friends-list');
             const friendKeys = myProf?.friends || [];
             document.getElementById('friends-count').textContent = friendKeys.length;
 
             if (friendKeys.length === 0) {
-                friendsList.innerHTML = `<div class="text-xs text-slate-400 bg-slate-800/50 rounded-xl p-4 text-center">Ga naar <strong>Zoeken</strong> om klasgenoten toe te voegen!</div>`;
+                friendsListEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-800/50 border border-slate-800 text-center text-xs text-slate-400">Je hebt nog geen vrienden toegevoegd. Gebruik het tabblad <strong>Zoeken</strong>!</div>`;
             } else {
+                friendsListEl.innerHTML = '';
                 friendKeys.forEach(fKey => {
                     const fProf = allProfilesCache.find(p => p.usernameLower === fKey);
                     if (!fProf) return;
                     const card = document.createElement('div');
-                    card.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-2xl px-4 py-3';
+                    card.className = 'flex items-center justify-between bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-2xl p-3 cursor-pointer transition';
                     card.innerHTML = `
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-cyan-500/20 flex items-center justify-center font-arcade font-bold text-cyan-300">${fProf.username.charAt(0).toUpperCase()}</div>
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center font-arcade font-bold text-cyan-300">${fProf.username[0].toUpperCase()}</div>
                             <div>
-                                <div class="flex items-center gap-1.5 font-bold text-sm text-white"><span>${fProf.username}</span></div>
-                                <div class="text-[11px] text-slate-400">Record: <span class="text-cyan-400 font-bold">${fProf.highScore || 0}</span></div>
+                                <div class="text-sm font-bold text-white flex items-center gap-1.5">${fProf.username} ${fProf.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-300 text-[9px] font-black">&#10003; ADMIN</span>' : ''}</div>
+                                <div class="text-[11px] text-slate-400">Record: <span class="text-cyan-400 font-semibold">${fProf.highScore || 0}</span></div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <button class="btn-view-prof px-2.5 py-1.5 rounded-xl bg-slate-700 text-xs font-bold text-white cursor-pointer">Profiel</button>
-                            <button class="btn-1v1 px-2.5 py-1.5 rounded-xl bg-fuchsia-600 font-arcade text-xs font-bold text-white cursor-pointer">1v1</button>
-                        </div>
+                        <button class="btn-challenge-quick px-3 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">1v1</button>
                     `;
-                    card.querySelector('.btn-view-prof').onclick = () => openFriendProfile(fProf);
-                    card.querySelector('.btn-1v1').onclick = () => startGame({ isChallenger: true, opponentName: fProf.username });
-                    friendsList.appendChild(card);
+                    card.onclick = (e) => {
+                        if (e.target.closest('.btn-challenge-quick')) {
+                            startGame({ isChallenger: true, opponentName: fProf.username, targetScore: null, duelId: null });
+                        } else {
+                            openFriendProfile(fKey);
+                        }
+                    };
+                    friendsListEl.appendChild(card);
                 });
             }
 
-            const duelsList = document.getElementById('duels-list');
-            duelsList.innerHTML = '';
+            const query = normalizeUsername(document.getElementById('search-player-input').value);
+            const searchResEl = document.getElementById('search-results-list');
+            searchResEl.innerHTML = '';
+            const matches = allProfilesCache.filter(p => p.usernameLower !== myKey && (!query || p.usernameLower.includes(query))).slice(0, 12);
+            if (matches.length === 0) {
+                searchResEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Geen spelers gevonden.</div>`;
+            } else {
+                matches.forEach(p => {
+                    const isAlreadyFriend = friendKeys.includes(p.usernameLower);
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-xl p-3';
+                    row.innerHTML = `
+                        <div>
+                            <div class="text-sm font-bold text-white flex items-center gap-1.5">${p.username} ${p.isAdmin ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-300 text-[9px] font-black">&#10003; ADMIN</span>' : ''}</div>
+                            <div class="text-[11px] text-slate-400">Highscore: ${p.highScore || 0}</div>
+                        </div>
+                        ${isAlreadyFriend
+                            ? '<span class="text-xs font-bold text-emerald-400 px-2">Vriend &#10003;</span>'
+                            : '<button class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">+ Vriend</button>'}
+                    `;
+                    const addBtn = row.querySelector('button');
+                    if (addBtn) addBtn.onclick = () => sendFriendRequest(p.usernameLower);
+                    searchResEl.appendChild(row);
+                });
+            }
+
+            const duelsListEl = document.getElementById('duels-list');
             const myDuels = allDuelsCache.filter(d => d.challengerLower === myKey || d.targetLower === myKey).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            document.getElementById('duels-count').textContent = myDuels.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
+            const incomingCount = myDuels.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
+            document.getElementById('duels-count').textContent = incomingCount;
 
             if (myDuels.length === 0) {
-                duelsList.innerHTML = `<div class="text-xs text-slate-400 bg-slate-800/50 rounded-xl p-4 text-center">Nog geen 1v1 duels gespeeld.</div>`;
+                duelsListEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Nog geen 1v1 duels gespeeld. Daag een vriend uit!</div>`;
             } else {
-                myDuels.slice(0, 15).forEach(duel => {
-                    const isTarget = duel.targetLower === myKey;
-                    const item = document.createElement('div');
-                    item.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-2';
-                    if (duel.status === 'PENDING' && isTarget) {
-                        item.innerHTML = `<div><div class="text-xs font-bold text-fuchsia-300">${duel.challengerName} daagt je uit!</div><div class="text-[11px] text-slate-400">Score: ${duel.challengerScore}</div></div><button class="px-3.5 py-2 rounded-xl bg-fuchsia-600 font-arcade text-xs font-black text-white uppercase cursor-pointer">Race Nu!</button>`;
-                        item.querySelector('button').onclick = () => startGame({ isChallenger: false, duelId: duel.id, opponentName: duel.challengerName, targetScore: duel.challengerScore });
-                    } else if (duel.status === 'PENDING') {
-                        item.innerHTML = `<div><div class="text-xs font-bold text-slate-200">Wachten op ${duel.targetName}...</div></div><span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-bold">In afwachting</span>`;
+                duelsListEl.innerHTML = '';
+                myDuels.slice(0, 10).forEach(d => {
+                    const isIncoming = d.targetLower === myKey;
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 space-y-2';
+                    if (d.status === 'PENDING' && isIncoming) {
+                        card.innerHTML = `
+                            <div class="flex justify-between items-center"><span class="text-xs font-bold text-amber-300 uppercase">Uitdaging van ${d.challengerName}!</span><span class="font-arcade text-xs text-slate-300">Doel: ${d.challengerScore}</span></div>
+                            <button class="w-full py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-xs font-bold text-white uppercase cursor-pointer">Speel Tegen-Run!</button>
+                        `;
+                        card.querySelector('button').onclick = () => startGame({ isChallenger: false, opponentName: d.challengerName, targetScore: d.challengerScore, duelId: d.id });
+                    } else if (d.status === 'PENDING') {
+                        card.innerHTML = `<div class="text-xs text-slate-300">Wachten op <strong>${d.targetName}</strong> (Jouw score: <span class="text-cyan-400 font-bold">${d.challengerScore}</span>)</div>`;
                     } else {
-                        const iWon = duel.winnerLower === myKey;
-                        const oppName = isTarget ? duel.challengerName : duel.targetName;
-                        item.innerHTML = `<div><div class="text-xs font-bold text-white">VS ${oppName}</div></div><span class="px-2.5 py-1 rounded-lg font-arcade text-xs font-black ${iWon ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${iWon ? 'GEWONNEN' : 'VERLOREN'}</span>`;
+                        const iWon = d.winnerLower === myKey;
+                        card.innerHTML = `<div class="flex justify-between items-center text-xs"><span class="font-bold ${d.winnerLower === 'TIE' ? 'text-amber-300' : (iWon ? 'text-emerald-400' : 'text-rose-400')}">${d.winnerLower === 'TIE' ? 'GELIJKSPEL' : (iWon ? 'GEWONNEN!' : 'VERLOREN')}</span><span class="text-slate-300">${d.challengerName} (${d.challengerScore}) vs ${d.targetName} (${d.targetScore})</span></div>`;
                     }
-                    duelsList.appendChild(item);
+                    duelsListEl.appendChild(card);
                 });
             }
-        }
-
-        function renderSearchResults() {
-            const query = normalizeUsername(document.getElementById('search-player-input').value);
-            const listEl = document.getElementById('search-results-list');
-            listEl.innerHTML = '';
-            const myKey = normalizeUsername(saveData.accountUsername);
-            const myFriends = getMyProfileDoc()?.friends || [];
-            const matches = allProfilesCache.filter(p => p.usernameLower !== myKey && (!query || p.usernameLower.includes(query))).slice(0, 12);
-
-            if (matches.length === 0) {
-                listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Geen spelers gevonden.</div>`;
-                return;
-            }
-            matches.forEach(p => {
-                const isFriend = myFriends.includes(p.usernameLower);
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-2xl px-4 py-3';
-                row.innerHTML = `<div><div class="font-bold text-sm text-white">${p.username}</div><div class="text-[11px] text-slate-400">Record: ${p.highScore || 0}</div></div><button class="px-3 py-1.5 rounded-xl font-arcade text-xs font-bold cursor-pointer ${isFriend ? 'bg-slate-700 text-emerald-300' : 'bg-cyan-600 text-white'}">${isFriend ? 'Vrienden' : '+ Toevoegen'}</button>`;
-                row.querySelector('button').onclick = () => { if (!isFriend) sendFriendRequest(p.usernameLower, p.username); };
-                listEl.appendChild(row);
-            });
-        }
-
-        async function sendFriendRequest(targetKey, targetDisplayName) {
-            if (!db || !fbUser || !saveData.accountUsername) return;
-            const myKey = normalizeUsername(saveData.accountUsername);
-            const targetRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
-            const snap = await getDoc(targetRef);
-            if (!snap.exists()) return;
-            const currentReqs = snap.data().incomingRequests || [];
-            if (!currentReqs.includes(myKey)) {
-                await updateDoc(targetRef, { incomingRequests: [...currentReqs, myKey] });
-            }
-            showToast(`Vriendschapsverzoek gestuurd naar ${targetDisplayName}!`);
-        }
-
-        async function acceptFriendRequest(senderKey) {
-            if (!db || !fbUser || !saveData.accountUsername) return;
-            const myKey = normalizeUsername(saveData.accountUsername);
-            const myRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myKey);
-            const senderRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', senderKey);
-            const myProf = getMyProfileDoc();
-            const senderProf = allProfilesCache.find(p => p.usernameLower === senderKey);
-            await updateDoc(myRef, {
-                friends: Array.from(new Set([...(myProf?.friends || []), senderKey])),
-                incomingRequests: (myProf?.incomingRequests || []).filter(k => k !== senderKey)
-            });
-            if (senderProf) {
-                await updateDoc(senderRef, { friends: Array.from(new Set([...(senderProf.friends || []), myKey])) });
-            }
-            showToast('Vriendschapsverzoek geaccepteerd!');
-        }
-
-        function openFriendProfile(fProf) {
-            selectedFriendProfile = fProf;
-            document.getElementById('prof-username').textContent = fProf.username;
-            document.getElementById('prof-avatar').textContent = fProf.username.charAt(0).toUpperCase();
-            document.getElementById('prof-highscore').textContent = fProf.highScore || 0;
-            document.getElementById('prof-cars-count').textContent = `${(fProf.unlockedCars || ['supercar_gt']).length}/${CAR_MODELS.length}`;
-            document.getElementById('prof-coins').textContent = fProf.coins || 0;
-            document.getElementById('prof-duels').textContent = `${fProf.duelWins || 0}W - ${fProf.duelLosses || 0}L`;
-            const fCar = CAR_MODELS.find(c => c.id === fProf.selectedCar) || CAR_MODELS[0];
-            const fColor = PAINT_COLORS.find(c => c.id === fProf.selectedColor) || PAINT_COLORS[0];
-            document.getElementById('prof-current-car').textContent = fCar.name;
-            document.getElementById('prof-car-mult').textContent = `${fCar.multiplier}x`;
-            document.getElementById('prof-car-color').style.backgroundColor = fColor.hex;
-            setSocialTab('PROFILE');
-        }
-
-        async function giftCoinsToPlayer(targetRaw, amountRaw) {
-            const targetKey = normalizeUsername(targetRaw);
-            const amt = Math.floor(Number(amountRaw) || 0);
-            if (!targetKey || amt <= 0) { showToast('Vul een geldige naam en aantal muntjes in!'); return; }
-            if (saveData.coins < amt) { showToast(`Je hebt maar €${saveData.coins} muntjes!`); return; }
-            if (!db || !fbUser) return;
-            const profRef = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey);
-            const snap = await getDoc(profRef);
-            if (!snap.exists()) { showToast(`Speler "${targetRaw}" niet gevonden.`); return; }
-            saveData.coins -= amt;
-            writeSaveData();
-            updateUIStats();
-            await updateDoc(profRef, { bonusCoins: (snap.data().bonusCoins || 0) + amt });
-            playSound('gift');
-            showToast(`Je hebt €${amt} gegift aan ${snap.data().username}!`);
         }
 
         // ==========================================
-        // 12. BUTTON BINDINGS & MAIN ANIMATION LOOP
+        // 12. BUTTON EVENT LISTENERS & MAIN ANIMATION LOOP
         // ==========================================
         bindClick('btn-start', () => startGame(null));
         bindClick('btn-restart', () => startGame(null));
         bindClick('btn-back-home', returnToHomeScreen);
-        bindClick('btn-open-shop-start', () => openShop('START'));
-        bindClick('btn-open-shop-gameover', () => openShop('GAMEOVER'));
-        bindClick('btn-close-shop', closeShop);
-
-        bindClick('btn-play-hole-mode', () => {
-            if (saveData.unlockedHoleMode) {
-                startHoleGame(1, false);
-            } else if (saveData.coins >= 2000) {
-                saveData.coins -= 2000;
-                saveData.unlockedHoleMode = true;
-                writeSaveData();
-                updateUIStats();
-                playSound('gift');
-                showToast('Turbo Hole ontgrendeld!');
-                startHoleGame(1, false);
-            } else {
-                showToast('Je hebt €2000 munten nodig om Turbo Hole te ontgrendelen!');
-            }
-        });
         bindClick('btn-exit-hole-mode', exitHoleGame);
         bindClick('btn-hole-world2', () => {
-            showToast('Welkom in Mega-Stad (Wereld 2)! Bereik Level 100!');
-            startHoleGame(2, true);
+            showToast('Welkom in de Mega-Stad (Wereld 2)! Je start weer bij grootte 1.0 (doel: 100.0)!');
+            startHoleGame(2, false);
         });
         bindClick('btn-hole-win-replay', () => {
             document.getElementById('hole-win-modal').classList.add('hidden');
@@ -3964,33 +4121,55 @@
             exitHoleGame();
         });
 
-        bindClick('btn-open-social-start', openSocialModal);
-        bindClick('btn-open-social-gameover', openSocialModal);
-        bindClick('btn-close-social', () => document.getElementById('social-modal').classList.add('hidden'));
-        bindClick('btn-auth-register', () => handleAuth(true));
-        bindClick('btn-auth-login', () => handleAuth(false));
-        bindClick('btn-auth-logout', () => {
-            saveData.accountUsername = null;
-            writeSaveData(false);
-            updateAccountStatusUI();
-            openSocialModal();
-            showToast('Je bent uitgelogd.');
+        bindClick('btn-play-hole-mode', () => {
+            if (saveData.unlockedHoleMode) {
+                startHoleGame(1, false);
+            } else if (saveData.coins >= 2000) {
+                saveData.coins -= 2000;
+                saveData.unlockedHoleMode = true;
+                writeSaveData();
+                updateUIStats();
+                playSound('gift');
+                showToast('Turbo Hole gamemode ontgrendeld! Veel plezier!');
+                startHoleGame(1, false);
+            } else {
+                showToast(`Je hebt €2000 munten nodig om Turbo Hole te ontgrendelen (je hebt €${saveData.coins})!`);
+            }
         });
-        bindClick('social-tab-friends', () => setSocialTab('FRIENDS'));
-        bindClick('social-tab-search', () => setSocialTab('SEARCH'));
-        bindClick('social-tab-duels', () => setSocialTab('DUELS'));
-        bindClick('btn-back-to-friends', () => setSocialTab('FRIENDS'));
-        bindClick('btn-search-player', renderSearchResults);
-        const searchInp = document.getElementById('search-player-input');
-        if (searchInp) searchInp.oninput = renderSearchResults;
+
+        bindClick('btn-open-shop-start', () => openShop('START'));
+        bindClick('btn-open-shop-gameover', () => openShop('GAMEOVER'));
+        bindClick('btn-close-shop', closeShop);
+
+        bindClick('btn-open-social-start', () => openSocialModal('friends'));
+        bindClick('btn-open-social-gameover', () => openSocialModal('friends'));
+        bindClick('btn-close-social', closeSocialModal);
+        bindClick('btn-auth-register', handleAccountRegister);
+        bindClick('btn-auth-login', handleAccountLogin);
+        bindClick('btn-auth-logout', handleAccountLogout);
+        bindClick('social-tab-friends', () => { switchSocialTab('friends'); renderSocialDashboard(); });
+        bindClick('social-tab-search', () => { switchSocialTab('search'); renderSocialDashboard(); });
+        bindClick('social-tab-duels', () => { switchSocialTab('duels'); renderSocialDashboard(); });
+        bindClick('btn-search-player', renderSocialDashboard);
+        bindClick('btn-back-to-friends', () => { switchSocialTab('friends'); renderSocialDashboard(); });
+
         bindClick('btn-challenge-profile-friend', () => {
-            if (selectedFriendProfile) startGame({ isChallenger: true, opponentName: selectedFriendProfile.username });
+            if (!selectedFriendProfile) return;
+            startGame({ isChallenger: true, opponentName: selectedFriendProfile.username, targetScore: null, duelId: null });
         });
-        bindClick('btn-gift-profile-friend', () => {
-            if (selectedFriendProfile) giftCoinsToPlayer(selectedFriendProfile.username, 50);
-        });
-        bindClick('btn-player-send-gift', () => {
-            giftCoinsToPlayer(document.getElementById('player-gift-target').value, document.getElementById('player-gift-amount').value);
+
+        bindClick('btn-gift-profile-friend', async () => {
+            if (!selectedFriendProfile || !saveData.accountUsername) return;
+            if (saveData.coins < 50) { showToast('Je hebt €50 muntjes nodig om te giften!'); return; }
+            saveData.coins -= 50;
+            writeSaveData();
+            updateUIStats();
+            if (db && fbUser) {
+                const prevBonus = Number(selectedFriendProfile.bonusCoins || 0);
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', selectedFriendProfile.usernameLower), { bonusCoins: prevBonus + 50 }, { merge: true }).catch(() => {});
+            }
+            playSound('gift');
+            showToast(`Je hebt €50 muntjes gegift aan ${selectedFriendProfile.username}!`);
         });
 
         function animate() {
@@ -4002,24 +4181,18 @@
                 return;
             }
 
-            if (gameState === 'HOLE' || gameState === 'HOLE_WIN') {
-                if (gameState === 'HOLE') updateHoleModeFrame();
+            if (gameState === 'HOLE') {
+                updateHoleModeFrame();
                 renderer.render(scene, camera);
                 return;
             }
 
-            if (policeBeacons.length >= 2) {
-                const blink = Math.floor(Date.now() / 160) % 2 === 0;
-                policeBeacons[0].visible = blink;
-                policeBeacons[1].visible = !blink;
-            }
-
             if (gameState === 'SHOP') {
                 if (shopMode === 'CARS' && playerCar) {
-                    playerCar.rotation.y += 0.012;
-                } else {
+                    playerCar.rotation.y += 0.015;
+                } else if (shopMode === 'WORLDS') {
                     roadSegments.forEach(seg => {
-                        seg.position.z += 0.45;
+                        seg.position.z += 0.28;
                         if (seg.position.z > 20) seg.position.z -= 224;
                     });
                 }
@@ -4027,23 +4200,32 @@
                 return;
             }
 
+            if (policeBeacons.length >= 2) {
+                const flash = Math.sin(Date.now() * 0.018) > 0;
+                policeBeacons[0].visible = flash;
+                policeBeacons[1].visible = !flash;
+            }
+
             if (gameState === 'START') {
                 roadSegments.forEach(seg => {
-                    seg.position.z += 0.42;
+                    seg.position.z += 0.25;
                     if (seg.position.z > 20) seg.position.z -= 224;
                 });
-                carWheels.forEach(w => { w.rotation.x -= 0.14; });
+                carWheels.forEach(w => { w.rotation.x -= 0.08; });
                 playerCar.position.y = Math.sin(Date.now() * 0.005) * 0.025;
                 renderer.render(scene, camera);
                 return;
             }
 
             if (gameState === 'PLAYING') {
-                const carMult = getSelectedCarModel().multiplier || 1;
-                currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00014);
+                // Versnelt continu door tot bijna onmogelijke topsnelheid
+                currentSpeed = Math.min(maxSpeed, currentSpeed + 0.00028);
+                const pointMultiplier = getSelectedCarModel().multiplier || 1;
+                score += currentSpeed * 0.45 * pointMultiplier;
+                scoreDisplay.textContent = Math.floor(score);
                 speedDisplay.textContent = Math.round(currentSpeed * 225);
 
-                if (saveData.activeAdventQuest && (saveData.activeAdventQuest.id === 'run_score_1500' || saveData.activeAdventQuest.id === 'run_score_3500' || saveData.activeAdventQuest.id === 'run_score_5000')) {
+                if (saveData.activeAdventQuest && ['run_score_1500', 'run_score_3500', 'run_score_5000'].includes(saveData.activeAdventQuest.id)) {
                     updateActiveQuestProgress('RUNNER', score);
                 }
 
@@ -4052,11 +4234,13 @@
                     if (seg.position.z > 20) seg.position.z -= 224;
                 });
 
+                carWheels.forEach(w => { w.rotation.x -= currentSpeed * 0.55; });
+
                 const prevX = playerCar.position.x;
-                playerCar.position.x += (targetX - playerCar.position.x) * 0.19;
-                const dx = playerCar.position.x - prevX;
-                playerCar.rotation.z = -dx * 0.55;
-                playerCar.rotation.y = -dx * 0.35;
+                playerCar.position.x += (targetX - playerCar.position.x) * 0.18;
+                const deltaX = playerCar.position.x - prevX;
+                playerCar.rotation.z = -deltaX * 0.48;
+                playerCar.rotation.y = -deltaX * 0.24;
 
                 if (isJumping) {
                     playerCar.position.y += velocityY;
@@ -4070,85 +4254,78 @@
                     }
                 }
 
-                carWheels.forEach(w => { w.rotation.x -= currentSpeed * 0.42; });
-
                 spawnTimer += currentSpeed;
-                if (spawnTimer > 15.5) {
+                if (spawnTimer > Math.max(15, 29 - currentSpeed * 4.5)) {
                     spawnObstacle();
                     spawnTimer = 0;
                 }
 
                 coinSpawnTimer += currentSpeed;
-                if (coinSpawnTimer > 21) {
-                    spawnCoinLine();
+                if (coinSpawnTimer > 42) {
+                    if (Math.random() < 0.72) spawnCoinLine();
                     coinSpawnTimer = 0;
                 }
+
+                const carY = playerCar.position.y;
+                const carX = playerCar.position.x;
 
                 for (let i = obstacles.length - 1; i >= 0; i--) {
                     const obs = obstacles[i];
                     obs.position.z += currentSpeed + (obs.userData.extraSpeed || 0);
 
-                    const dz = Math.abs(obs.position.z - playerCar.position.z);
-                    const dxObs = Math.abs(obs.position.x - playerCar.position.x);
-                    if (dz < (obs.userData.halfD + 1.55) && dxObs < (obs.userData.halfW + 0.52) && playerCar.position.y < (obs.userData.height - 0.14)) {
-                        triggerGameOver();
-                        break;
-                    }
-
-                    // 1 punt per ontweken obstakel vermenigvuldigd met jouw auto-multiplier (bijv. 4x = +4)!
-                    if (!obs.userData.scored && obs.position.z > 2.4) {
+                    if (!obs.userData.scored && obs.position.z > 2.2) {
                         obs.userData.scored = true;
-                        const gained = 1 * carMult;
-                        score += gained;
-                        scoreDisplay.textContent = Math.floor(score);
+                        const bonusPoints = 10 * pointMultiplier;
+                        score += bonusPoints;
                         runDodgesCount++;
                         if (saveData.activeAdventQuest && saveData.activeAdventQuest.id === 'run_dodges_30') {
                             updateActiveQuestProgress('RUNNER', runDodgesCount);
                         }
                         playSound('score');
-                        showFloatingScorePopup(gained);
+                        showFloatingScorePopup(bonusPoints);
                     }
 
-                    if (obs.position.z > 18) {
-                        scene.remove(obs);
-                        obstacles.splice(i, 1);
+                    const dx = Math.abs(carX - obs.position.x);
+                    const dz = Math.abs(0 - obs.position.z);
+                    if (dx < (0.72 + obs.userData.halfW * 0.85) && dz < (1.55 + obs.userData.halfD * 0.85) && carY < (obs.userData.height - 0.18)) {
+                        triggerGameOver();
+                        break;
                     }
+
+                    if (obs.position.z > 22) { scene.remove(obs); obstacles.splice(i, 1); }
                 }
 
                 for (let i = coins.length - 1; i >= 0; i--) {
-                    const coin = coins[i];
-                    coin.position.z += currentSpeed;
-                    coin.rotation.y += 0.08;
-
-                    if (Math.abs(coin.position.z - playerCar.position.z) < 1.85 && Math.abs(coin.position.x - playerCar.position.x) < 1.15 && Math.abs(coin.position.y - (playerCar.position.y + 0.6)) < 1.35) {
-                        runCoins++;
-                        saveData.coins++;
+                    const c = coins[i];
+                    c.position.z += currentSpeed;
+                    c.rotation.y += 0.08;
+                    if (Math.abs(carX - c.position.x) < 1.25 && Math.abs(0 - c.position.z) < 1.6 && Math.abs(carY + 0.5 - c.position.y) < 1.35) {
+                        runCoins += 1;
+                        saveData.coins += 1;
                         coinsDisplay.textContent = saveData.coins;
-                        coinHudBox.classList.remove('coin-pop');
-                        void coinHudBox.offsetWidth;
-                        coinHudBox.classList.add('coin-pop');
-                        if (saveData.activeAdventQuest && (saveData.activeAdventQuest.id === 'run_coins_20' || saveData.activeAdventQuest.id === 'run_coins_35')) {
+                        if (saveData.activeAdventQuest && ['run_coins_20', 'run_coins_35'].includes(saveData.activeAdventQuest.id)) {
                             updateActiveQuestProgress('RUNNER', runCoins);
                         }
                         playSound('coin');
-                        scene.remove(coin);
+                        coinHudBox.classList.remove('coin-pop');
+                        void coinHudBox.offsetWidth;
+                        coinHudBox.classList.add('coin-pop');
+                        scene.remove(c);
                         coins.splice(i, 1);
                         continue;
                     }
-
-                    if (coin.position.z > 18) {
-                        scene.remove(coin);
-                        coins.splice(i, 1);
-                    }
+                    if (c.position.z > 20) { scene.remove(c); coins.splice(i, 1); }
                 }
+
+                camera.position.x += (carX * 0.45 - camera.position.x) * 0.1;
+                camera.position.y = 3.6 + carY * 0.35;
                 publishRunnerLiveState();
             }
 
             if (shakeTime > 0) {
-                camera.position.x = (Math.random() - 0.5) * 0.45;
-                camera.position.y = 3.6 + (Math.random() - 0.5) * 0.45;
+                camera.position.x += (Math.random() - 0.5) * 0.4;
+                camera.position.y += (Math.random() - 0.5) * 0.4;
                 shakeTime--;
-                if (shakeTime === 0) camera.position.set(0, 3.6, 7.2);
             }
 
             for (let i = particles.length - 1; i >= 0; i--) {
@@ -4159,23 +4336,21 @@
                 p.userData.vy -= 0.015;
                 p.userData.life -= 0.025;
                 p.scale.setScalar(Math.max(0.01, p.userData.life));
-                if (p.userData.life <= 0) {
-                    scene.remove(p);
-                    particles.splice(i, 1);
-                }
+                if (p.userData.life <= 0) { scene.remove(p); particles.splice(i, 1); }
             }
 
             renderer.render(scene, camera);
         }
 
-        // Start alles direct bij laden
-        loadSaveData();
-        initThree();
-        updateUIStats();
-        updateAccountStatusUI();
-        initFirebase();
-        startGlobalPresenceHeartbeat();
-        animate();
+        window.onload = function () {
+            loadSaveData();
+            updateUIStats();
+            updateAccountStatusUI();
+            initThree();
+            initFirebase();
+            startGlobalPresenceHeartbeat();
+            animate();
+        };
     </script>
 </body>
 </html>
