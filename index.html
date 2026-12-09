@@ -561,6 +561,19 @@
                     <div id="creator-accounts-list" class="max-h-36 overflow-y-auto space-y-1.5 pt-1"></div>
                 </div>
 
+                <div class="bg-slate-800/70 border border-emerald-400/50 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-xs font-arcade font-bold uppercase text-emerald-300">7. Adventskalender Preview &amp; Testen</div>
+                    <p class="text-[11px] text-slate-300">Bekijk in één klik hoe de Adventskalender eruitziet als alle 24 dagen zijn geclaimd (inclusief Santa Hyper Sleigh):</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-creator-test-advent-all" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 font-arcade text-[11px] font-black text-white uppercase cursor-pointer shadow">
+                            &#127876; Open Alle 24 Dagen
+                        </button>
+                        <button id="btn-creator-reset-advent" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-600 font-arcade text-[11px] font-bold text-slate-200 uppercase cursor-pointer">
+                            Reset Kalender (0/24)
+                        </button>
+                    </div>
+                </div>
+
                 <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
                     <input id="creator-new-code" type="text" placeholder="Nieuwe Admin Code..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
                     <button id="btn-change-creator-code" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white cursor-pointer">
@@ -1390,9 +1403,15 @@
 
             ADVENT_CALENDAR_REWARDS.forEach(item => {
                 const isClaimed = claimed.includes(item.day);
-                const isDirect = isAdventDayOpenableDirectly(item.day);
+                const isDay24 = item.day === 24;
+                const previousDaysClaimedCount = claimed.filter(d => d >= 1 && d <= 23).length;
+                const allPrevious23Claimed = previousDaysClaimedCount >= 23;
+                const isDirect = isDay24
+                    ? (isAdventDayOpenableDirectly(24) && allPrevious23Claimed)
+                    : isAdventDayOpenableDirectly(item.day);
                 const isFuture = item.day > todayMax && item.day > 7;
-                const isMissed = !isClaimed && !isDirect && !isFuture;
+                const isDay24LockedByMissingDays = isDay24 && !isClaimed && !isFuture && !allPrevious23Claimed;
+                const isMissed = !isClaimed && !isDirect && !isFuture && !isDay24;
 
                 const card = document.createElement('button');
                 card.type = 'button';
@@ -1401,6 +1420,8 @@
                     cls += 'bg-emerald-950/70 border-emerald-400/70 opacity-90';
                 } else if (isDirect) {
                     cls += 'bg-gradient-to-b from-amber-500/25 to-rose-600/25 border-yellow-300 shadow-lg hover:scale-105';
+                } else if (isDay24LockedByMissingDays) {
+                    cls += 'bg-amber-950/50 border-amber-500/60 opacity-85';
                 } else if (isMissed) {
                     cls += 'bg-rose-950/60 border-rose-500/70 hover:border-rose-300';
                 } else {
@@ -1411,6 +1432,7 @@
                 let statusBadge = '';
                 if (isClaimed) statusBadge = '<span class="text-[10px] font-arcade font-black text-emerald-300">GEOPEND &#10003;</span>';
                 else if (isDirect) statusBadge = '<span class="text-[10px] font-arcade font-black text-yellow-300 animate-pulse">OPEN NU!</span>';
+                else if (isDay24LockedByMissingDays) statusBadge = `<span class="text-[9px] font-arcade font-black text-amber-300">&#128274; CLAIM ALLE 23 (${previousDaysClaimedCount}/23)</span>`;
                 else if (isMissed) statusBadge = '<span class="text-[9px] font-arcade font-black text-rose-300">GEMIST • OPDRACHT</span>';
                 else statusBadge = '<span class="text-[10px] font-arcade font-bold text-slate-400">&#128274; BINNENKORT</span>';
 
@@ -1419,13 +1441,15 @@
                         <span class="font-arcade text-xs font-black text-white">DAG ${item.day}</span>
                         <span class="text-lg">${item.icon}</span>
                     </div>
-                    <div class="text-[11px] font-bold text-slate-100 my-1 leading-tight">${isClaimed || isDirect || isMissed ? item.label : 'Verrassing'}</div>
+                    <div class="text-[11px] font-bold text-slate-100 my-1 leading-tight">${isClaimed || isDirect || isMissed || isDay24 ? item.label : 'Verrassing'}</div>
                     ${statusBadge}
                 `;
 
                 card.onclick = () => {
                     if (isClaimed) {
                         showToast(`Dag ${item.day} (${item.label}) heb je al geopend!`);
+                    } else if (isDay24LockedByMissingDays) {
+                        showToast(`Claim eerst alle 23 voorgaande dagen (${previousDaysClaimedCount}/23 geclaimd) om Dag 24 te openen!`);
                     } else if (isDirect) {
                         grantAdventReward(item);
                         renderAdventCalendar();
@@ -1790,48 +1814,269 @@
             }
 
             if (modelId === 'advent_rudolph') {
-                const bodyPts = [[-1.92, 0.24], [1.92, 0.24], [2.0, 0.48], [1.05, 0.68], [0.4, 0.74], [-0.12, 1.06], [-0.95, 1.06], [-1.75, 0.7], [-1.98, 0.56]];
-                carGrp.add(createSmoothBody(bodyPts, 1.7, paintMat, 0.14));
-                const cabinPts = [[-0.9, 0.72], [0.4, 0.72], [-0.12, 1.03], [-0.78, 1.03]];
-                carGrp.add(createSmoothBody(cabinPts, 1.38, glassMat, 0.08));
-                const redNose = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
-                redNose.position.set(0, 0.48, -2.06);
-                const antlerMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 });
-                [-0.45, 0.45].forEach(ax => {
-                    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.75, 10), antlerMat);
-                    stem.position.set(ax, 1.35, -0.35);
-                    stem.rotation.z = ax > 0 ? -0.35 : 0.35;
-                    carGrp.add(stem);
+                // Gestroomlijnde winter-GT met gespierde wielkasten, achterspoiler, vertakt rendiergewei en gouden bellen
+                const bodyPts = [[-2.02, 0.22], [2.02, 0.22], [2.1, 0.5], [1.15, 0.72], [0.45, 0.78], [-0.12, 1.08], [-0.98, 1.08], [-1.8, 0.7], [-2.08, 0.52]];
+                carGrp.add(createSmoothBody(bodyPts, 1.78, paintMat, 0.14));
+                const cabinPts = [[-0.92, 0.74], [0.42, 0.74], [-0.12, 1.05], [-0.82, 1.05]];
+                carGrp.add(createSmoothBody(cabinPts, 1.44, glassMat, 0.08));
+
+                const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.92, roughness: 0.15 });
+                const whiteFurMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+
+                // Voorbumper splitter, grille & witte sneeuw-trim
+                const splitter = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.08, 0.34), carbonBlackMat);
+                splitter.position.set(0, 0.22, -2.06);
+                const grille = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.2, 0.14), carbonBlackMat);
+                grille.position.set(0, 0.36, -2.08);
+                carGrp.add(splitter, grille);
+
+                // Gloeiende rode neus met gouden ring & witte snorharen/accenten
+                const redNose = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), new THREE.MeshStandardMaterial({ color: 0xff1e42, emissive: 0xff1e42, emissiveIntensity: 0.85, roughness: 0.2 }));
+                redNose.position.set(0, 0.52, -2.16);
+                const noseCollar = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.035, 10, 24), goldMat);
+                noseCollar.position.set(0, 0.52, -2.1);
+                carGrp.add(redNose, noseCollar);
+
+                // Twee schattige rendier-oortjes + vertakte gouden geweien op het dak
+                [-0.46, 0.46].forEach(side => {
+                    const sgn = side > 0 ? 1 : -1;
+                    // Oortje
+                    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 12), paintMat);
+                    ear.position.set(sgn * 0.64, 1.15, -0.32);
+                    ear.rotation.z = -sgn * 0.85;
+                    carGrp.add(ear);
+
+                    // Hoofdtak gewei
+                    const mainAntler = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.075, 0.92, 12), goldMat);
+                    mainAntler.position.set(sgn * 0.44, 1.48, -0.36);
+                    mainAntler.rotation.z = -sgn * 0.36;
+                    mainAntler.rotation.x = -0.14;
+
+                    // Zijtak 1 (naar voren/buiten)
+                    const branch1 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.048, 0.44, 10), goldMat);
+                    branch1.position.set(sgn * 0.58, 1.56, -0.44);
+                    branch1.rotation.z = -sgn * 0.88;
+                    branch1.rotation.x = -0.35;
+
+                    // Zijtak 2 (hoger naar binnen)
+                    const branch2 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.042, 0.38, 10), goldMat);
+                    branch2.position.set(sgn * 0.48, 1.76, -0.34);
+                    branch2.rotation.z = sgn * 0.25;
+
+                    // Zijtak 3 (achterste punt)
+                    const branch3 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.045, 0.4, 10), goldMat);
+                    branch3.position.set(sgn * 0.64, 1.72, -0.26);
+                    branch3.rotation.z = -sgn * 0.72;
+                    branch3.rotation.x = 0.25;
+
+                    carGrp.add(mainAntler, branch1, branch2, branch3);
                 });
-                carGrp.add(redNose);
-                addLights(-2.0, 1.98, 0.45, 0.64);
-                [[-0.95, 0.37, 1.2], [0.95, 0.37, 1.2], [-0.95, 0.37, -1.2], [0.95, 0.37, -1.2]].forEach(p => carGrp.add(createDetailedWheel(0.37, 0.28, ...p, 6, 0xef4444, isPlayer)));
+
+                // Gouden kerstbelletjes op de achterklep + rode GT spoiler & dubbele uitlaat
+                const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 0.32), carbonBlackMat);
+                spoiler.position.set(0, 1.06, 1.86);
+                [-0.64, 0.64].forEach(sx => {
+                    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.22), goldMat);
+                    strut.position.set(sx, 0.88, 1.86);
+                    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 14).rotateX(Math.PI / 2), goldMat);
+                    exhaust.position.set(sx * 0.75, 0.32, 2.08);
+                    carGrp.add(strut, exhaust);
+                });
+                [-0.22, 0, 0.22].forEach(bx => {
+                    const bell = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), goldMat);
+                    bell.position.set(bx, 0.76, 1.56);
+                    carGrp.add(bell);
+                });
+                const whiteTail = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), whiteFurMat);
+                whiteTail.position.set(0, 0.56, 2.1);
+                carGrp.add(spoiler, whiteTail);
+
+                addLights(-2.08, 2.08, 0.48, 0.68);
+                [[-1.0, 0.39, 1.24], [1.0, 0.39, 1.24], [-1.0, 0.39, -1.24], [1.0, 0.39, -1.24]].forEach(p => carGrp.add(createDetailedWheel(0.39, 0.3, ...p, 6, 0xfacc15, isPlayer)));
             } else if (modelId === 'advent_candycane') {
-                const bodyPts = [[-1.95, 0.22], [1.95, 0.22], [2.04, 0.46], [1.1, 0.68], [0.42, 0.74], [-0.1, 1.04], [-0.95, 1.04], [-1.72, 0.7], [-1.98, 0.54]];
-                carGrp.add(createSmoothBody(bodyPts, 1.82, paintMat, 0.14));
-                const cabinPts = [[-0.9, 0.72], [0.4, 0.72], [-0.1, 1.01], [-0.78, 1.01]];
-                carGrp.add(createSmoothBody(cabinPts, 1.4, glassMat, 0.08));
-                const whiteStripe = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 3.4), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-                whiteStripe.position.set(0, 0.76, 0);
-                carGrp.add(whiteStripe);
-                addLights(-2.0, 1.98, 0.44, 0.66);
-                [[-1.0, 0.38, 1.2], [1.0, 0.38, 1.2], [-1.0, 0.38, -1.2], [1.0, 0.38, -1.2]].forEach(p => carGrp.add(createDetailedWheel(0.38, 0.32, ...p, 8, 0xffffff, isPlayer)));
+                // Ultra-gedetailleerde Candy Cane Drift bolide met volledige rood-witte zuurstok-striping, 3D zuurstokken, mint-velgen & kerst-spoiler!
+                const bodyPts = [[-2.05, 0.22], [2.05, 0.22], [2.14, 0.48], [1.18, 0.72], [0.46, 0.78], [-0.1, 1.06], [-0.98, 1.06], [-1.8, 0.7], [-2.1, 0.52]];
+                carGrp.add(createSmoothBody(bodyPts, 1.88, paintMat, 0.14));
+                const cabinPts = [[-0.92, 0.74], [0.42, 0.74], [-0.1, 1.03], [-0.82, 1.03]];
+                carGrp.add(createSmoothBody(cabinPts, 1.46, glassMat, 0.08));
+
+                const whiteCandyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2, roughness: 0.22 });
+                const redCandyMat = new THREE.MeshStandardMaterial({ color: 0xff1e42, metalness: 0.25, roughness: 0.22 });
+                const mintGreenMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.35 });
+
+                // Volledige dubbele racestrepen van neus tot achterklep + diagonale zuurstok-blokken op motorkap en dak
+                [-0.26, 0.26].forEach(sx => {
+                    const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 1.55), whiteCandyMat);
+                    hoodStripe.position.set(sx, 0.74, -1.22);
+                    hoodStripe.rotation.x = 0.14;
+                    const roofStripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.92), whiteCandyMat);
+                    roofStripe.position.set(sx, 1.18, -0.45);
+                    const trunkStripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.85), whiteCandyMat);
+                    trunkStripe.position.set(sx, 0.76, 1.48);
+                    carGrp.add(hoodStripe, roofStripe, trunkStripe);
+                });
+
+                // Diagonale rood-witte zuurstok-banden langs de zijkanten en de voorsplitter
+                for (let s = 0; s < 9; s++) {
+                    const zPos = -1.75 + s * 0.43;
+                    const isWhite = s % 2 === 0;
+                    const sideBandL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.28), isWhite ? whiteCandyMat : redCandyMat);
+                    sideBandL.position.set(-1.04, 0.44, zPos);
+                    sideBandL.rotation.x = 0.35;
+                    const sideBandR = sideBandL.clone();
+                    sideBandR.position.x = 1.04;
+                    carGrp.add(sideBandL, sideBandR);
+                }
+
+                // Gestreepte voorbumper splitter & achterdiffuser
+                for (let b = -4; b <= 4; b++) {
+                    const lipSeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.34), b % 2 === 0 ? whiteCandyMat : redCandyMat);
+                    lipSeg.position.set(b * 0.22, 0.22, -2.1);
+                    carGrp.add(lipSeg);
+                }
+
+                // Grote Pepermunt-Lolly op het dak + twee 3D Zuurstokken als spoiler-steunen & een gestreepte achtervleugel
+                const mintDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.1, 24).rotateX(Math.PI / 2), whiteCandyMat);
+                mintDisc.position.set(0, 1.48, -0.42);
+                const mintRim = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.045, 10, 24), redCandyMat);
+                mintRim.position.set(0, 1.48, -0.42);
+                for (let sw = 0; sw < 4; sw++) {
+                    const swirl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.12), redCandyMat);
+                    swirl.position.set(0, 1.48, -0.42);
+                    swirl.rotation.z = (Math.PI / 4) * sw;
+                    carGrp.add(swirl);
+                }
+                const mintStick = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.45, 10), whiteCandyMat);
+                mintStick.position.set(0, 1.24, -0.42);
+                carGrp.add(mintDisc, mintRim, mintStick);
+
+                // Zuurstok-achterspoiler met gekrulde haken aan de uiteinden
+                const wingBoard = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.08, 0.34), whiteCandyMat);
+                wingBoard.position.set(0, 1.14, 1.88);
+                for (let wSeg = -4; wSeg <= 4; wSeg++) {
+                    if (wSeg % 2 !== 0) {
+                        const redStripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.35), redCandyMat);
+                        redStripe.position.set(wSeg * 0.22, 1.14, 1.88);
+                        carGrp.add(redStripe);
+                    }
+                }
+                [-0.78, 0.78].forEach(wx => {
+                    const canePillar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.46, 12), redCandyMat);
+                    canePillar.position.set(wx, 0.92, 1.88);
+                    const caneHook = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.055, 10, 18, Math.PI), whiteCandyMat);
+                    caneHook.position.set(wx, 1.22, 1.88);
+                    caneHook.rotation.y = Math.PI / 2;
+                    // Dubbele zuurstok-uitlaatpijpen
+                    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.3, 14).rotateX(Math.PI / 2), whiteCandyMat);
+                    pipe.position.set(wx * 0.65, 0.32, 2.1);
+                    const pipeTip = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 8, 16), redCandyMat);
+                    pipeTip.position.set(wx * 0.65, 0.32, 2.25);
+                    carGrp.add(canePillar, caneHook, pipe, pipeTip);
+                });
+                carGrp.add(wingBoard);
+
+                // Mintgroene neon onderglow strip onder de dorpels
+                [-0.95, 0.95].forEach(nx => {
+                    const neon = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 3.3), mintGreenMat);
+                    neon.position.set(nx, 0.21, 0);
+                    carGrp.add(neon);
+                });
+
+                addLights(-2.1, 2.1, 0.46, 0.68);
+                // Speciale Pepermunt-wielen (rood-wit gestreepte wieldoppen!)
+                [[-1.04, 0.4, 1.24], [1.04, 0.4, 1.24], [-1.04, 0.4, -1.24], [1.04, 0.4, -1.24]].forEach(p => {
+                    const wGrp = createDetailedWheel(0.4, 0.34, ...p, 8, 0xff1e42, isPlayer);
+                    const sideSign = p[0] > 0 ? 1 : -1;
+                    const candyCap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 20).rotateZ(Math.PI / 2), whiteCandyMat);
+                    candyCap.position.x = sideSign * 0.17;
+                    const capCross = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.1), redCandyMat);
+                    capCross.position.x = sideSign * 0.18;
+                    const capCross2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.42), redCandyMat);
+                    capCross2.position.x = sideSign * 0.18;
+                    wGrp.add(candyCap, capCross, capCross2);
+                    carGrp.add(wGrp);
+                });
             } else if (modelId === 'advent_sleigh') {
-                const sleighPts = [[-2.15, 0.36], [2.15, 0.36], [2.25, 0.95], [1.15, 0.78], [0.25, 0.68], [-1.25, 0.75], [-2.25, 1.15]];
-                carGrp.add(createSmoothBody(sleighPts, 1.85, paintMat, 0.14));
-                const goldRunnerMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.15 });
-                [-0.95, 0.95].forEach(rx => {
-                    const runner = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 4.4), goldRunnerMat);
-                    runner.position.set(rx, 0.14, 0);
-                    carGrp.add(runner);
+                // Luxe Koninklijke Kerstslee met gouden krul-glijders, witte bontrand, koplamp-lantaarns, kerstkrans & cadeautjes met strikken!
+                const sleighPts = [[-2.25, 0.44], [2.25, 0.44], [2.36, 1.18], [1.25, 0.92], [0.25, 0.78], [-1.35, 0.85], [-2.35, 1.32]];
+                carGrp.add(createSmoothBody(sleighPts, 1.94, paintMat, 0.15));
+
+                const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.92, roughness: 0.14 });
+                const whiteFurMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+                const hollyGreenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 });
+
+                // Witte pluche bontrand langs de bovenkant van de slee & gouden zij-sierlijsten
+                [-0.98, 0.98].forEach(sx => {
+                    const furTrim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 4.35), whiteFurMat);
+                    furTrim.position.set(sx, 0.94, 0);
+                    const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 4.2), goldMat);
+                    goldTrim.position.set(sx * 1.04, 0.64, 0);
+                    carGrp.add(furTrim, goldTrim);
                 });
-                const giftColors = [0x10b981, 0x38bdf8, 0xfacc15];
-                [-0.4, 0.35, 0].forEach((gx, idx) => {
-                    const box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshStandardMaterial({ color: giftColors[idx] }));
-                    box.position.set(gx, 0.95 + idx * 0.12, 1.15 - idx * 0.25);
-                    carGrp.add(box);
+                const backFur = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.16, 0.22), whiteFurMat);
+                backFur.position.set(0, 1.24, 2.28);
+                carGrp.add(backFur);
+
+                // Gedetailleerde gouden glijders met omhoog krullende neus & steunpilaren
+                [-1.02, 1.02].forEach(rx => {
+                    const runnerBase = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 4.75), goldMat);
+                    runnerBase.position.set(rx, 0.14, 0.05);
+                    const frontCurl = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.065, 12, 22, Math.PI * 1.25).rotateY(Math.PI / 2), goldMat);
+                    frontCurl.position.set(rx, 0.48, -2.32);
+                    const rearCurl = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 10, 18, Math.PI).rotateY(-Math.PI / 2), goldMat);
+                    rearCurl.position.set(rx, 0.36, 2.38);
+
+                    [-1.35, 0, 1.35].forEach(pz => {
+                        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.38, 10), goldMat);
+                        strut.position.set(rx, 0.32, pz);
+                        carGrp.add(strut);
+                    });
+                    carGrp.add(runnerBase, frontCurl, rearCurl);
                 });
-                addLights(-2.22, 2.2, 0.52, 0.7);
+
+                // Kerstkrans met rode bessen en strik op de neus + 2 gouden koplamp-lantaarns
+                const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.09, 12, 24), hollyGreenMat);
+                wreath.position.set(0, 0.88, -2.38);
+                const wreathBow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.12), new THREE.MeshBasicMaterial({ color: 0xff1e42 }));
+                wreathBow.position.set(0, 0.56, -2.42);
+                carGrp.add(wreath, wreathBow);
+
+                [-0.78, 0.78].forEach(lx => {
+                    const lanternFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.34, 8), goldMat);
+                    lanternFrame.position.set(lx, 1.15, -2.25);
+                    const lanternGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.22, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+                    lanternGlow.position.set(lx, 1.15, -2.25);
+                    carGrp.add(lanternFrame, lanternGlow);
+                });
+
+                // Luxe cadeautjes met gouden en witte kruis-linten & strikken achterin de slee
+                const giftsData = [
+                    { x: -0.45, y: 1.05, z: 1.15, w: 0.62, h: 0.58, d: 0.62, boxCol: 0x10b981, ribCol: 0xfacc15 },
+                    { x: 0.42, y: 1.08, z: 1.1, w: 0.58, h: 0.64, d: 0.58, boxCol: 0x38bdf8, ribCol: 0xffffff },
+                    { x: 0.0, y: 1.24, z: 1.55, w: 0.72, h: 0.68, d: 0.64, boxCol: 0xfacc15, ribCol: 0xef4444 },
+                    { x: -0.35, y: 1.48, z: 1.12, w: 0.44, h: 0.42, d: 0.44, boxCol: 0xa855f7, ribCol: 0xfacc15 }
+                ];
+                giftsData.forEach(g => {
+                    const gGroup = new THREE.Group();
+                    const box = new THREE.Mesh(new THREE.BoxGeometry(g.w, g.h, g.d), new THREE.MeshStandardMaterial({ color: g.boxCol, roughness: 0.35 }));
+                    const ribMat = new THREE.MeshStandardMaterial({ color: g.ribCol, metalness: 0.5, roughness: 0.25 });
+                    const rib1 = new THREE.Mesh(new THREE.BoxGeometry(g.w + 0.03, g.h + 0.03, 0.1), ribMat);
+                    const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, g.h + 0.03, g.d + 0.03), ribMat);
+                    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 14), ribMat);
+                    bow.position.y = g.h / 2 + 0.06;
+                    gGroup.add(box, rib1, rib2, bow);
+                    gGroup.position.set(g.x, g.y, g.z);
+                    carGrp.add(gGroup);
+                });
+
+                // Blauwe magische turbo-vlammen achter onder de slee
+                [-0.55, 0.55].forEach(fx => {
+                    const boostFlame = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.75, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                    boostFlame.position.set(fx, 0.52, 2.55);
+                    carGrp.add(boostFlame);
+                });
+
+                addLights(-2.32, 2.32, 0.64, 0.74);
             } else if (modelId === 'f1_racer') {
                 const chassisPts = [[-2.1, 0.22], [2.1, 0.22], [2.25, 0.44], [0.8, 0.56], [-0.4, 0.72], [-1.3, 0.52], [-2.25, 0.34]];
                 carGrp.add(createSmoothBody(chassisPts, 0.75, paintMat, 0.08));
@@ -3699,6 +3944,29 @@
             const inp = document.getElementById('creator-delete-player-input');
             deletePlayerAccountAsAdmin(inp.value);
             inp.value = '';
+        });
+
+        bindClick('btn-creator-test-advent-all', () => {
+            ADVENT_CALENDAR_REWARDS.forEach(item => {
+                if (!(saveData.claimedAdventDays || []).includes(item.day)) {
+                    grantAdventReward(item);
+                }
+            });
+            document.getElementById('creator-modal').classList.add('hidden');
+            document.getElementById('advent-modal').classList.remove('hidden');
+            renderAdventCalendar();
+            showToast('Alle 24 Adventsdagen geopend voor preview (incl. Santa Sleigh)!');
+        });
+
+        bindClick('btn-creator-reset-advent', () => {
+            saveData.claimedAdventDays = [];
+            saveData.activeAdventQuest = null;
+            saveData.completedAdventQuestsCount = 0;
+            writeSaveData();
+            updateUIStats();
+            updateAdventNotifBadge();
+            renderAdventCalendar();
+            showToast('Adventskalender gereset naar 0 / 24!');
         });
 
         bindClick('btn-send-announcement', async () => {
