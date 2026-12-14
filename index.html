@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Speel Turbo Drift 3D gratis online! Race in Endless Runner, slok de hele stad op in Turbo Hole en open de Adventskalender.">
     <title>Turbo Drift 3D</title>
     <meta name="claude:search" content="Turbo Drift 3D is een speelbaar 3D-arcadespel in de browser met een winterthema. Je racet in een endless runner, speelt Turbo Hole waarin je steeds groter wordt, opent een adventskalender, koopt auto's in de garage en verkoopt of ruilt dubbele auto's in het Veilinghuis. Lijkt op Subway Surfers en Hole.io.">
@@ -106,7 +111,9 @@
             transform: translateY(-3px);
         }
     </style>
-<script>document.body.className = 'relative w-screen h-screen bg-slate-950 text-white';</script>
+
+</head>
+<body class="relative w-screen h-screen bg-slate-950 text-white">
 
     <!-- 3D Game Canvas Container -->
     <div id="game-container" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;"></div>
@@ -692,7 +699,7 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-3 gap-1 p-2 bg-slate-950/60 border-b border-slate-800">
+                <div class="grid grid-cols-4 gap-1 p-2 bg-slate-950/60 border-b border-slate-800">
                     <button id="social-tab-friends" class="py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer">
                         Vrienden (<span id="friends-count">0</span>)
                     </button>
@@ -701,6 +708,9 @@
                     </button>
                     <button id="social-tab-duels" class="relative py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer">
                         1v1 Duels (<span id="duels-count">0</span>)
+                    </button>
+                    <button id="social-tab-inbox" class="py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer">
+                        Inbox (<span id="inbox-count">0</span>)
                     </button>
                 </div>
 
@@ -731,6 +741,14 @@
                             Speel <strong>Live 1v1</strong> tegelijk op de baan tegen een vriend, of stuur een score-uitdaging voor <strong>+50 bonusmunten</strong>!
                         </div>
                         <div id="duels-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div id="panel-inbox" class="hidden space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Cadeaus voor jou</div>
+                            <button id="btn-claim-all-gifts" type="button" class="hidden px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade text-[11px] font-black text-white uppercase cursor-pointer">Claim alles</button>
+                        </div>
+                        <div id="gift-inbox-list" class="space-y-2"></div>
                     </div>
 
                     <div id="panel-profile" class="hidden space-y-4">
@@ -1262,6 +1280,10 @@
                     const parsed = JSON.parse(raw);
                     saveData = { ...saveData, ...parsed };
                     if (saveData.isAdmin) creatorUnlocked = true;
+                    // Oudere opgeslagen opdrachten hadden alleen een questId; de voortgang zoekt op id
+                    if (saveData.activeAdventQuest && !saveData.activeAdventQuest.id && saveData.activeAdventQuest.questId) {
+                        saveData.activeAdventQuest.id = saveData.activeAdventQuest.questId;
+                    }
                 }
             } catch (e) {}
         }
@@ -1453,22 +1475,22 @@
             }
         }
 
-        function grantAdventReward(reward) {
+        function grantAdventReward(reward, fromQuest = false) {
             if (!saveData.claimedAdventDays) saveData.claimedAdventDays = [];
             if (saveData.claimedAdventDays.includes(reward.day)) return;
             saveData.claimedAdventDays.push(reward.day);
 
             if (reward.type === 'coins') {
                 saveData.coins += reward.amount;
-                showToast(`Dag ${reward.day} geopend: +€${reward.amount} munten!`);
+                showToast(`${fromQuest ? 'Opdracht gehaald! ' : ''}Dag ${reward.day} geopend: +€${reward.amount} munten!`);
             } else if (reward.type === 'color') {
                 if (!saveData.unlockedColors.includes(reward.colorId)) saveData.unlockedColors.push(reward.colorId);
                 saveData.selectedColor = reward.colorId;
-                showToast(`Dag ${reward.day} geopend: Exclusieve lak ${reward.label} vrijgespeeld!`);
+                showToast(`${fromQuest ? 'Opdracht gehaald! ' : ''}Dag ${reward.day} geopend: Exclusieve lak ${reward.label} vrijgespeeld!`);
             } else if (reward.type === 'car') {
                 if (!saveData.unlockedCars.includes(reward.carId)) saveData.unlockedCars.push(reward.carId);
                 saveData.selectedCar = reward.carId;
-                showToast(`Dag ${reward.day} geopend: Exclusieve bolide ${reward.label} vrijgespeeld!`);
+                showToast(`${fromQuest ? 'Opdracht gehaald! ' : ''}Dag ${reward.day} geopend: Exclusieve bolide ${reward.label} vrijgespeeld!`);
             }
 
             playSound('gift');
@@ -1491,6 +1513,7 @@
             const picked = pool[Math.floor(Math.random() * pool.length)] || HARD_ADVENT_QUESTS[0];
             saveData.activeAdventQuest = {
                 day,
+                id: picked.id,
                 questId: picked.id,
                 mode: picked.mode,
                 target: picked.target,
@@ -1521,7 +1544,8 @@
                 saveData.completedAdventQuestsCount = (saveData.completedAdventQuestsCount || 0) + 1;
                 if (hudBox) hudBox.classList.add('hidden');
                 const reward = ADVENT_CALENDAR_REWARDS.find(r => r.day === completedDay);
-                if (reward) grantAdventReward(reward);
+                if (reward) grantAdventReward(reward, true);
+                renderAdventCalendar();
             }
         }
 
@@ -4060,6 +4084,11 @@
                     if (gameState === 'SPECTATE') updateSpectatorUI();
                 }, () => {});
 
+                // Live luisteren naar cadeaus in de inbox
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'gift_inbox'), (snap) => {
+                    setGiftInboxFromSnapshot(snap);
+                }, () => {});
+
                 // Live luisteren naar het Veilinghuis (veilingen en ruilvoorstellen)
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'auction_listings'), (snap) => {
                     setAuctionListingsFromSnapshot(snap);
@@ -5530,8 +5559,10 @@
                 return;
             }
             if (db && fbUser) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey), { bonusCoins: amt }, { merge: true }).catch(() => {});
-                showToast(`+€${amt} muntjes verstuurd naar ${targetName}!`);
+                const adminTarget = allProfilesCache.find(p => p.usernameLower === targetKey);
+                if (!adminTarget) { showToast(`Speler "${targetName}" bestaat niet.`); return; }
+                const adminSent = await giftCoinsToPlayer(targetKey, adminTarget.username, amt, 'Admin');
+                if (adminSent) showToast(`+€${amt} muntjes verstuurd naar de Inbox van ${adminTarget.username}!`);
             }
         });
 
@@ -5693,7 +5724,7 @@
             const myProf = getMyProfileDoc();
             const reqCount = (myProf?.incomingRequests || []).length;
             const pendingDuels = allDuelsCache.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
-            const total = reqCount + pendingDuels;
+            const total = reqCount + pendingDuels + getMyUnclaimedGifts().length;
             if (total > 0) { badge.textContent = total; badge.classList.remove('hidden'); }
             else badge.classList.add('hidden');
         }
@@ -5716,10 +5747,10 @@
         function closeSocialModal() { document.getElementById('social-modal').classList.add('hidden'); }
 
         function switchSocialTab(tabName) {
-            ['friends', 'search', 'duels', 'profile'].forEach(p => {
+            ['friends', 'search', 'duels', 'inbox', 'profile'].forEach(p => {
                 document.getElementById('panel-' + p).classList.toggle('hidden', p !== tabName);
             });
-            ['friends', 'search', 'duels'].forEach(t => {
+            ['friends', 'search', 'duels', 'inbox'].forEach(t => {
                 const btn = document.getElementById('social-tab-' + t);
                 if (!btn) return;
                 btn.className = t === tabName
@@ -5826,20 +5857,229 @@
             if (targetKey === myKey) { showToast('Je kunt geen muntjes aan jezelf giften!'); return; }
             if (amt < 5) { showToast('Gift minstens €5 muntjes!'); return; }
             if (saveData.coins < amt) { showToast('Je hebt niet genoeg muntjes!'); return; }
+            const targetProf = allProfilesCache.find(p => p.usernameLower === targetKey);
+            if (!targetProf) { showToast(`Speler "${targetName}" bestaat niet.`); return; }
 
-            saveData.coins -= amt;
-            writeSaveData();
-            updateUIStats();
-
-            if (db && fbUser) {
-                const targetProf = allProfilesCache.find(p => p.usernameLower === targetKey);
-                const prevBonus = Number(targetProf?.bonusCoins || 0);
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', targetKey), { bonusCoins: prevBonus + amt }, { merge: true }).catch(() => {});
-            }
+            const sent = await giftCoinsToPlayer(targetKey, targetProf.username, amt);
+            if (!sent) return;
             playSound('gift');
             document.getElementById('player-gift-target').value = '';
-            showToast(`Je hebt €${amt} muntjes gegift aan ${targetName}!`);
+            showToast(`Je hebt €${amt} muntjes gegift aan ${targetProf.username}! Ze staan in zijn of haar Inbox.`);
         });
+
+        // ---------- Vriendschapsverzoeken accepteren, weigeren en verwijderen ----------
+        function playerProfileRef(key) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', key);
+        }
+
+        async function acceptFriendRequest(reqKey) {
+            if (!db || !fbUser || !saveData.accountUsername) { showToast('Vrienden accepteren heeft een online verbinding nodig.'); return; }
+            const myKey = normalizeUsername(saveData.accountUsername);
+            try {
+                const [mySnap, theirSnap] = await Promise.all([getDoc(playerProfileRef(myKey)), getDoc(playerProfileRef(reqKey))]);
+                const mine = mySnap.exists() ? mySnap.data() : {};
+                if (!theirSnap.exists()) {
+                    await setDoc(playerProfileRef(myKey), { incomingRequests: (mine.incomingRequests || []).filter(k => k !== reqKey) }, { merge: true });
+                    showToast('Deze speler bestaat niet meer.');
+                    return;
+                }
+                const theirs = theirSnap.data();
+                await setDoc(playerProfileRef(myKey), {
+                    friends: Array.from(new Set([...(mine.friends || []), reqKey])),
+                    incomingRequests: (mine.incomingRequests || []).filter(k => k !== reqKey)
+                }, { merge: true });
+                await setDoc(playerProfileRef(reqKey), {
+                    friends: Array.from(new Set([...(theirs.friends || []), myKey])),
+                    incomingRequests: (theirs.incomingRequests || []).filter(k => k !== myKey)
+                }, { merge: true });
+                playSound('gift');
+                showToast(`Jij en ${theirs.username || reqKey} zijn nu vrienden!`);
+            } catch (e) {
+                showToast('Accepteren mislukt, probeer het opnieuw.');
+            }
+        }
+
+        async function declineFriendRequest(reqKey) {
+            if (!db || !fbUser || !saveData.accountUsername) { showToast('Dit heeft een online verbinding nodig.'); return; }
+            const myKey = normalizeUsername(saveData.accountUsername);
+            try {
+                const mySnap = await getDoc(playerProfileRef(myKey));
+                const mine = mySnap.exists() ? mySnap.data() : {};
+                await setDoc(playerProfileRef(myKey), { incomingRequests: (mine.incomingRequests || []).filter(k => k !== reqKey) }, { merge: true });
+                showToast('Verzoek geweigerd.');
+            } catch (e) {
+                showToast('Weigeren mislukt, probeer het opnieuw.');
+            }
+        }
+
+        async function removeFriend(friendKey) {
+            if (!db || !fbUser || !saveData.accountUsername) { showToast('Dit heeft een online verbinding nodig.'); return; }
+            const myKey = normalizeUsername(saveData.accountUsername);
+            try {
+                const [mySnap, theirSnap] = await Promise.all([getDoc(playerProfileRef(myKey)), getDoc(playerProfileRef(friendKey))]);
+                const mine = mySnap.exists() ? mySnap.data() : {};
+                await setDoc(playerProfileRef(myKey), { friends: (mine.friends || []).filter(k => k !== friendKey) }, { merge: true });
+                if (theirSnap.exists()) {
+                    await setDoc(playerProfileRef(friendKey), { friends: (theirSnap.data().friends || []).filter(k => k !== myKey) }, { merge: true });
+                }
+                selectedFriendProfile = null;
+                switchSocialTab('friends');
+                renderSocialDashboard();
+                showToast('Vriend verwijderd.');
+            } catch (e) {
+                showToast('Verwijderen mislukt, probeer het opnieuw.');
+            }
+        }
+
+        // ---------- Cadeau-inbox: gegifte munten blijven bewaard tot je ze claimt ----------
+        let giftInboxCache = [];
+        let giftKnownIds = null;
+        let giftClaimBusy = false;
+
+        function getMyUnclaimedGifts() {
+            if (!saveData.accountUsername) return [];
+            const myKey = normalizeUsername(saveData.accountUsername);
+            return giftInboxCache
+                .filter(g => g.toLower === myKey && g.status === 'UNCLAIMED')
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function setGiftInboxFromSnapshot(snap) {
+            const list = [];
+            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            giftInboxCache = list;
+            const prev = giftKnownIds;
+            giftKnownIds = new Set(list.map(g => g.id));
+            if (prev && saveData.accountUsername) {
+                const myKey = normalizeUsername(saveData.accountUsername);
+                list.forEach(g => {
+                    if (!prev.has(g.id) && g.toLower === myKey && g.status === 'UNCLAIMED') {
+                        showToast(`${g.fromName || 'Iemand'} stuurde je €${g.amount} munten! Claim ze in je Inbox.`);
+                        playSound('gift');
+                    }
+                });
+            }
+            updateSocialNotifBadge();
+            renderGiftInbox();
+        }
+
+        // Verstuurt munten naar de inbox van een andere speler (de munten gaan pas van jou af als het lukt)
+        async function giftCoinsToPlayer(targetKey, targetName, amount, fromName) {
+            if (!db || !fbUser) { showToast('Munten giften heeft een online verbinding nodig.'); return false; }
+            const sender = fromName || saveData.accountUsername;
+            if (fromName === undefined) {
+                if (saveData.coins < amount) { showToast('Je hebt niet genoeg muntjes!'); return false; }
+                saveData.coins -= amount;
+                writeSaveData();
+                updateUIStats();
+            }
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'gift_inbox'), {
+                    toLower: targetKey,
+                    toName: targetName,
+                    fromName: sender,
+                    amount,
+                    status: 'UNCLAIMED',
+                    createdAt: Date.now()
+                });
+                return true;
+            } catch (e) {
+                if (fromName === undefined) {
+                    saveData.coins += amount;
+                    writeSaveData();
+                    updateUIStats();
+                }
+                showToast('Gift versturen mislukt, probeer het opnieuw.');
+                return false;
+            }
+        }
+
+        async function claimGift(giftId) {
+            if (!db || !fbUser || !saveData.accountUsername) { showToast('Claimen heeft een online verbinding nodig.'); return 0; }
+            const myKey = normalizeUsername(saveData.accountUsername);
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'gift_inbox', giftId);
+            let amount = 0;
+            try {
+                amount = await runTransaction(db, async (tx) => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists()) return 0;
+                    const g = snap.data();
+                    if (g.status !== 'UNCLAIMED' || g.toLower !== myKey) return 0;
+                    tx.update(ref, { status: 'CLAIMED', claimedAt: Date.now() });
+                    return Number(g.amount) || 0;
+                });
+            } catch (e) {
+                showToast('Claimen mislukt, probeer het opnieuw.');
+                return 0;
+            }
+            if (amount > 0) {
+                saveData.coins += amount;
+                writeSaveData();
+                updateUIStats();
+                playSound('coin');
+            }
+            return amount;
+        }
+
+        async function claimOneGift(giftId) {
+            if (giftClaimBusy) return;
+            giftClaimBusy = true;
+            try {
+                const amount = await claimGift(giftId);
+                if (amount > 0) showToast(`+€${amount} munten geclaimd!`);
+            } finally {
+                giftClaimBusy = false;
+            }
+        }
+
+        async function claimAllGifts() {
+            if (giftClaimBusy) return;
+            giftClaimBusy = true;
+            try {
+                let total = 0;
+                for (const g of getMyUnclaimedGifts()) {
+                    total += await claimGift(g.id);
+                }
+                if (total > 0) showToast(`Alle cadeaus geclaimd: +€${total} munten!`);
+            } finally {
+                giftClaimBusy = false;
+            }
+        }
+
+        function renderGiftInbox() {
+            const listEl = document.getElementById('gift-inbox-list');
+            const countEl = document.getElementById('inbox-count');
+            const claimAllBtn = document.getElementById('btn-claim-all-gifts');
+            const gifts = getMyUnclaimedGifts();
+            if (countEl) countEl.textContent = gifts.length;
+            if (claimAllBtn) claimAllBtn.classList.toggle('hidden', gifts.length < 2);
+            if (!listEl) return;
+            if (gifts.length === 0) {
+                listEl.innerHTML = '<div class="p-5 rounded-2xl bg-slate-800/50 border border-slate-800 text-center text-xs text-slate-400">Je inbox is leeg. Als iemand je munten giftt, kun je ze hier claimen wanneer je wilt.</div>';
+                return;
+            }
+            const total = gifts.reduce((sum, g) => sum + (Number(g.amount) || 0), 0);
+            listEl.innerHTML = `<div class="text-[11px] text-slate-400">${gifts.length} cadeau(s) wachten op je, samen €${total} munten.</div>` + gifts.map(g => `
+                <div class="flex items-center justify-between gap-3 bg-amber-950/30 border-2 border-amber-400/50 rounded-2xl p-3">
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-white truncate">&#127873; ${escapeHtml(g.fromName || 'Iemand')}</div>
+                        <div class="text-xs font-arcade font-black text-yellow-300">+€${Number(g.amount) || 0} munten</div>
+                    </div>
+                    <button type="button" data-gift-claim="${escapeHtml(g.id)}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade text-xs font-black text-white uppercase cursor-pointer shrink-0">Claim</button>
+                </div>`).join('');
+        }
+
+        (function wireGiftInbox() {
+            const listEl = document.getElementById('gift-inbox-list');
+            if (listEl) {
+                listEl.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-gift-claim]');
+                    if (btn) claimOneGift(btn.getAttribute('data-gift-claim'));
+                });
+            }
+            bindClick('btn-claim-all-gifts', claimAllGifts);
+            bindClick('social-tab-inbox', () => { switchSocialTab('inbox'); renderSocialDashboard(); });
+        })();
 
         async function sendFriendRequest(targetLower) {
             if (!db || !fbUser || !saveData.accountUsername) return;
@@ -5936,6 +6176,7 @@
             else myCheck.classList.add('hidden');
 
             document.getElementById('my-duel-stats').textContent = `${saveData.duelWins || 0}W - ${saveData.duelLosses || 0}L`;
+            renderGiftInbox();
 
             const reqSection = document.getElementById('friend-requests-section');
             const reqList = document.getElementById('friend-requests-list');
@@ -5948,8 +6189,9 @@
                     const displayName = sender ? sender.username : reqKey;
                     const row = document.createElement('div');
                     row.className = 'flex items-center justify-between bg-amber-950/40 border border-amber-500/40 rounded-xl p-3';
-                    row.innerHTML = `<span class="text-sm font-bold text-white">${displayName}</span><button class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade text-xs font-black uppercase cursor-pointer">Accepteren</button>`;
-                    row.querySelector('button').onclick = () => acceptFriendRequest(reqKey);
+                    row.innerHTML = `<span class="text-sm font-bold text-white truncate">${escapeHtml(displayName)}</span><div class="flex gap-1.5 shrink-0"><button type="button" data-req="accept" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade text-xs font-black uppercase cursor-pointer">Accepteren</button><button type="button" data-req="decline" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-arcade text-xs font-black uppercase cursor-pointer">Weigeren</button></div>`;
+                    row.querySelector('[data-req="accept"]').onclick = () => acceptFriendRequest(reqKey);
+                    row.querySelector('[data-req="decline"]').onclick = () => declineFriendRequest(reqKey);
                     reqList.appendChild(row);
                 });
             } else {
@@ -6112,21 +6354,17 @@
 
         bindClick('btn-remove-profile-friend', () => {
             if (!selectedFriendProfile) return;
-            removeFriend(selectedFriendProfile.usernameLower);
+            const friendKey = selectedFriendProfile.usernameLower;
+            armConfirm(document.getElementById('btn-remove-profile-friend'), 'Zeker?', () => removeFriend(friendKey));
         });
 
         bindClick('btn-gift-profile-friend', async () => {
             if (!selectedFriendProfile || !saveData.accountUsername) return;
             if (saveData.coins < 50) { showToast('Je hebt €50 muntjes nodig om te giften!'); return; }
-            saveData.coins -= 50;
-            writeSaveData();
-            updateUIStats();
-            if (db && fbUser) {
-                const prevBonus = Number(selectedFriendProfile.bonusCoins || 0);
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', selectedFriendProfile.usernameLower), { bonusCoins: prevBonus + 50 }, { merge: true }).catch(() => {});
-            }
+            const sent = await giftCoinsToPlayer(selectedFriendProfile.usernameLower, selectedFriendProfile.username, 50);
+            if (!sent) return;
             playSound('gift');
-            showToast(`Je hebt €50 muntjes gegift aan ${selectedFriendProfile.username}!`);
+            showToast(`Je hebt €50 muntjes gegift aan ${selectedFriendProfile.username}! Ze staan in zijn of haar Inbox.`);
         });
 
         function animate() {
@@ -6319,3 +6557,5 @@
         if (document.readyState === 'complete') bootGame();
         else window.addEventListener('load', bootGame);
     </script>
+</body>
+</html>
