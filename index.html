@@ -1194,7 +1194,29 @@
         let mysteryBoxMesh = null;
         let isOpeningMysteryBox = false;
         let creatorUnlocked = false;
-        let serverCreatorCode = 'TURBO2026';
+        // De Admin-code staat online in het gedeelde event-document, zodat een nieuwe code voor iedereen geldt.
+        // Online wordt alleen een hash bewaard, zodat niemand de code kan uitlezen.
+        const DEFAULT_CREATOR_CODE = 'TURBO2026';
+        const CREATOR_CODE_CACHE_KEY = 'turbo_drift_creator_code_hash_v1';
+        let serverCreatorCode = DEFAULT_CREATOR_CODE;   // alleen voor oude installaties met een leesbare code
+        let serverCreatorCodeHash = '';
+        let creatorCodeLoaded = false;
+        try { serverCreatorCodeHash = localStorage.getItem(CREATOR_CODE_CACHE_KEY) || ''; } catch (e) {}
+
+        async function hashCreatorCode(code) {
+            if (!(window.crypto && window.crypto.subtle)) return null;
+            const bytes = new TextEncoder().encode('turbo-drift-admin:' + code);
+            const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function creatorCodeMatches(input) {
+            if (serverCreatorCodeHash) {
+                const h = await hashCreatorCode(input);
+                return h !== null && h === serverCreatorCodeHash;
+            }
+            return input === serverCreatorCode;
+        }
         let liveEventState = { announcement: '', eventBg: 'normal', giftId: '', giftAmount: 0 };
 
         const HARDCODED_FIREBASE_CONFIG = {
@@ -4204,10 +4226,16 @@
                 onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), (snap) => {
                     if (snap.exists()) {
                         const data = snap.data();
-                        if (data.creatorCode) serverCreatorCode = data.creatorCode;
+                        if (data.creatorCodeHash) {
+                            serverCreatorCodeHash = data.creatorCodeHash;
+                            try { localStorage.setItem(CREATOR_CODE_CACHE_KEY, serverCreatorCodeHash); } catch (e) {}
+                        } else if (data.creatorCode) {
+                            serverCreatorCode = data.creatorCode;
+                        }
                         applyLiveEventState(data);
                     }
-                }, () => {});
+                    creatorCodeLoaded = true;
+                }, () => { creatorCodeLoaded = true; });
 
                 // Live luisteren naar spelers in Endless Runner
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'runner_live'), (snap) => {
@@ -5592,7 +5620,11 @@
         bindClick('btn-unlock-creator', async () => {
             const input = document.getElementById('creator-code-input').value.trim();
             const errEl = document.getElementById('creator-lock-error');
-            if (input === serverCreatorCode || input === 'TURBO2026') {
+            if (db && fbUser && !creatorCodeLoaded) {
+                errEl.textContent = 'Verbinden met de server... probeer het over een paar seconden opnieuw.';
+                return;
+            }
+            if (await creatorCodeMatches(input)) {
                 creatorUnlocked = true;
                 saveData.isAdmin = true;
                 writeSaveData();
@@ -5824,13 +5856,23 @@
         bindClick('btn-exit-spectator', exitSpectatorMode);
 
         bindClick('btn-change-creator-code', async () => {
-            const newCode = document.getElementById('creator-new-code').value.trim();
-            if (newCode.length < 4) return;
-            serverCreatorCode = newCode;
-            if (db && fbUser) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), { creatorCode: newCode }, { merge: true }).catch(() => {});
+            const newCodeInput = document.getElementById('creator-new-code');
+            const newCode = newCodeInput.value.trim();
+            if (newCode.length < 4) { showToast('De nieuwe code moet minstens 4 tekens zijn.'); return; }
+            if (!db || !fbUser) { showToast('Je moet online zijn om de code voor iedereen te wijzigen.'); return; }
+            const newHash = await hashCreatorCode(newCode);
+            if (!newHash) { showToast('Deze browser kan de code niet veilig opslaan. Open het spel via https.'); return; }
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), { creatorCodeHash: newHash, creatorCode: '' }, { merge: true });
+            } catch (e) {
+                showToast('Code wijzigen mislukt, probeer het opnieuw.');
+                return;
             }
-            showToast('Admin code gewijzigd!');
+            serverCreatorCodeHash = newHash;
+            serverCreatorCode = '';
+            try { localStorage.setItem(CREATOR_CODE_CACHE_KEY, newHash); } catch (e) {}
+            newCodeInput.value = '';
+            showToast('Admin code gewijzigd voor iedereen! De oude code werkt niet meer.');
         });
 
         // ==========================================
