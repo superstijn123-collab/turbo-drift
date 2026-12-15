@@ -1682,6 +1682,8 @@
         let auctionTab = 'sell';
         let auctionListingDraftCarId = null;
         let auctionListingDraftWanted = '';
+        let auctionListingDraftType = 'COINS'; // COINS | SHARDS | TRADE
+        let auctionListingDraftPrice = '';
         let auctionOfferDraft = null; // { listingId, carId }
         let auctionKnownOfferIds = null;
         let auctionBusy = false;
@@ -1706,8 +1708,8 @@
         }
 
         function auctionTradeBlocker() {
-            if (!auctionIsOnline()) return auctionNoticeHtml('Ruilen met andere spelers werkt alleen online. Verkopen aan het Veilinghuis kan ook zonder verbinding (tab Verkoop).', false);
-            if (!saveData.accountUsername) return auctionNoticeHtml('Je hebt een account nodig om te ruilen met andere spelers.', true);
+            if (!auctionIsOnline()) return auctionNoticeHtml('Kopen, verkopen en ruilen met andere spelers werkt alleen online.', false);
+            if (!saveData.accountUsername) return auctionNoticeHtml('Je hebt een account nodig om te kopen, verkopen en ruilen met andere spelers.', true);
             return '';
         }
 
@@ -1753,10 +1755,24 @@
             } catch (e) {}
         }
 
-        function getAuctionSellValue(car) {
-            const coins = car.price > 0 ? Math.max(25, Math.round(car.price * 0.4 / 5) * 5) : Math.round((car.multiplier || 1) * 80);
-            const shards = Math.floor((car.multiplier || 1) / 4);
-            return { coins, shards };
+        // Het Veilinghuis betaalt nooit zelf: een andere speler moet je auto kopen
+        const AUCTION_LIMITS = { COINS: { min: 10, max: 10000 }, SHARDS: { min: 1, max: 50 } };
+
+        function getAuctionSuggestedPrice(car, type) {
+            if (type === 'SHARDS') return Math.max(1, Math.floor((car.multiplier || 1) / 4));
+            return car.price > 0 ? Math.max(25, Math.round(car.price * 0.4 / 5) * 5) : Math.round((car.multiplier || 1) * 80);
+        }
+
+        function auctionPriceLabel(type, price) { return type === 'SHARDS' ? `${price} 💎` : `€${price}`; }
+        function isPricedListing(l) { return !!l && (l.saleType === 'COINS' || l.saleType === 'SHARDS'); }
+
+        // Zorgt dat een uitbetaling of levering maar één keer gebeurt
+        function auctionSettleOnce(key) {
+            if (!Array.isArray(saveData.auctionSettled)) saveData.auctionSettled = [];
+            if (saveData.auctionSettled.includes(key)) return false;
+            saveData.auctionSettled.push(key);
+            if (saveData.auctionSettled.length > 300) saveData.auctionSettled.shift();
+            return true;
         }
 
         function ensureAuctionTradeReady() {
@@ -1781,31 +1797,21 @@
             else badge.classList.add('hidden');
         }
 
-        // ---------- Verkopen aan het veilinghuis (direct) ----------
-        function sellSpareCarToHouse(carId, currency) {
-            const car = getCarById(carId);
-            if (!car || getSpareCopies(carId) < 1) { showToast('Je hebt geen dubbele ' + (car ? car.name : 'auto') + ' meer.'); renderAuction(); return; }
-            const val = getAuctionSellValue(car);
-            if (currency === 'shards' && val.shards < 1) { showToast('Deze auto is te weinig waard om voor Shards te verkopen.'); return; }
-            takeCarCopy(carId);
-            if (currency === 'shards') {
-                saveData.shards = (saveData.shards || 0) + val.shards;
-                showToast(`${car.name} verkocht voor ${val.shards} 💎 Shards!`);
-            } else {
-                saveData.coins += val.coins;
-                showToast(`${car.name} verkocht voor €${val.coins} munten!`);
-            }
-            playSound('coin');
-            writeSaveData();
-            updateUIStats();
-            renderAuction();
-        }
-
-        // ---------- Op de markt zetten (ruilen) ----------
-        async function createAuctionListing(carId, wantedCarId) {
+        // ---------- Te koop of te ruil zetten ----------
+        async function createAuctionListing(carId, saleType, wantedCarId, priceRaw) {
             if (!ensureAuctionTradeReady()) return;
             const car = getCarById(carId);
-            if (!car || getSpareCopies(carId) < 1) { showToast('Je hebt geen dubbele auto om te ruilen.'); auctionListingDraftCarId = null; renderAuction(); return; }
+            if (!car || getSpareCopies(carId) < 1) { showToast('Je hebt geen dubbele auto om aan te bieden.'); auctionListingDraftCarId = null; renderAuction(); return; }
+            const type = (saleType === 'COINS' || saleType === 'SHARDS') ? saleType : 'TRADE';
+            let price = 0;
+            if (type !== 'TRADE') {
+                price = Math.floor(Number(priceRaw));
+                const lim = AUCTION_LIMITS[type];
+                if (!Number.isFinite(price) || price < lim.min || price > lim.max) {
+                    showToast(`Kies een prijs tussen ${auctionPriceLabel(type, lim.min)} en ${auctionPriceLabel(type, lim.max)}.`);
+                    return;
+                }
+            }
             takeCarCopy(carId);
             writeSaveData();
             updateUIStats();
@@ -1814,21 +1820,85 @@
                     sellerName: auctionMyName(),
                     sellerLower: auctionMyKey(),
                     carId,
-                    wantedCarId: wantedCarId || '',
+                    saleType: type,
+                    price,
+                    wantedCarId: type === 'TRADE' ? (wantedCarId || '') : '',
                     status: 'OPEN',
                     createdAt: Date.now()
                 });
                 playSound('gift');
-                showToast(`${car.name} staat nu op het Veilinghuis!`);
+                showToast(type === 'TRADE'
+                    ? `${car.name} staat nu te ruil op het Veilinghuis!`
+                    : `${car.name} staat te koop voor ${auctionPriceLabel(type, price)}. Je krijgt je ${type === 'SHARDS' ? 'Shards' : 'munten'} zodra iemand hem koopt.`);
                 auctionTab = 'mine';
+                auctionListingDraftCarId = null;
+                auctionListingDraftWanted = '';
+                auctionListingDraftPrice = '';
             } catch (e) {
                 addCarCopy(carId);
                 writeSaveData();
                 updateUIStats();
                 showToast('Plaatsen mislukt, probeer het opnieuw.');
             }
-            auctionListingDraftCarId = null;
-            auctionListingDraftWanted = '';
+            renderAuction();
+        }
+
+        // Een andere speler koopt een auto die te koop staat voor munten of Shards
+        async function buyAuctionListing(listingId) {
+            if (!ensureAuctionTradeReady()) return;
+            const listing = auctionListingsCache.find(l => l.id === listingId);
+            const myKey = auctionMyKey();
+            if (!listing || listing.status !== 'OPEN' || !isPricedListing(listing)) { showToast('Deze auto is niet meer te koop.'); renderAuction(); return; }
+            if (listing.sellerLower === myKey) { showToast('Je kunt je eigen auto niet kopen.'); return; }
+            const type = listing.saleType;
+            const price = Math.floor(Number(listing.price));
+            const lim = AUCTION_LIMITS[type];
+            if (!Number.isFinite(price) || price < lim.min || price > lim.max) { showToast('Deze veiling heeft een ongeldige prijs.'); return; }
+            const have = type === 'SHARDS' ? (saveData.shards || 0) : (saveData.coins || 0);
+            if (have < price) { showToast(type === 'SHARDS' ? `Je hebt ${price} 💎 Shards nodig.` : `Je hebt €${price} munten nodig.`); return; }
+
+            const pay = (sign) => {
+                if (type === 'SHARDS') saveData.shards = (saveData.shards || 0) + sign * price;
+                else saveData.coins += sign * price;
+                writeSaveData();
+                updateUIStats();
+            };
+            pay(-1);
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'auction_listings', listingId);
+            let bought = false;
+            try {
+                bought = await runTransaction(db, async (tx) => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists()) return false;
+                    const l = snap.data();
+                    if (l.status !== 'OPEN' || l.saleType !== type || Number(l.price) !== price || l.sellerLower === myKey) return false;
+                    tx.update(ref, { status: 'SOLD', soldToLower: myKey, soldToName: auctionMyName(), soldAt: Date.now(), sellerPaid: false, buyerCollected: false });
+                    return true;
+                });
+            } catch (e) {
+                pay(1);
+                showToast('Kopen mislukt, probeer het opnieuw.');
+                return;
+            }
+            if (!bought) {
+                pay(1);
+                showToast('Iemand anders was je voor: deze auto is niet meer te koop.');
+                renderAuction();
+                return;
+            }
+            // De auto meteen bij de koper afleveren (verwerken bij een volgende update is de vangnet)
+            const car = getCarById(listing.carId);
+            let res = 'unknown';
+            if (auctionSettleOnce(listingId + ':b')) {
+                res = addCarCopy(listing.carId);
+                if (res === 'new') showToast(`${car ? car.name : 'Auto'} gekocht voor ${auctionPriceLabel(type, price)}! Je kunt hem nu gebruiken.`);
+                else showToast(`${car ? car.name : 'Auto'} gekocht voor ${auctionPriceLabel(type, price)}! Het is een dubbele auto.`);
+                writeSaveData();
+                updateUIStats();
+                refreshStartCar();
+                updateDoc(ref, { buyerCollected: true }).catch(() => {});
+            }
+            playSound('gift');
             renderAuction();
         }
 
@@ -1848,6 +1918,7 @@
             const myKey = auctionMyKey();
             if (!listing || listing.status !== 'OPEN') { showToast('Deze veiling is niet meer beschikbaar.'); auctionOfferDraft = null; renderAuction(); return; }
             if (listing.sellerLower === myKey) { showToast('Je kunt niet op je eigen veiling bieden.'); return; }
+            if (isPricedListing(listing)) { showToast('Deze auto staat te koop: koop hem met munten of Shards.'); return; }
             if (auctionOffersCache.some(o => o.listingId === listingId && o.offererLower === myKey && o.status === 'PENDING')) {
                 showToast('Je hebt al een voorstel openstaan voor deze auto.');
                 return;
@@ -1976,7 +2047,7 @@
 
         // Levert auto's af / geeft ze terug zodra een voorstel is afgehandeld
         function processAuctionInbound() {
-            if (!auctionOffersLoaded) return;
+            if (!auctionOffersLoaded && !auctionListingsLoaded) return;
             if (auctionIsOnline() && !saveData.accountUsername) return;
             const myKey = auctionMyKey();
             if (!Array.isArray(saveData.auctionSettled)) saveData.auctionSettled = [];
@@ -2021,6 +2092,28 @@
                         auctionDeclineTried.add(o.id);
                         setOfferStatusIfPending(o.id, 'DECLINED');
                     }
+                }
+            });
+
+            // Verkochte auto's: de verkoper krijgt zijn munten of Shards, de koper zijn auto (vangnet)
+            auctionListingsCache.forEach(l => {
+                if (l.status !== 'SOLD' || !isPricedListing(l)) return;
+                const car = getCarById(l.carId);
+                if (l.sellerLower === myKey && !l.sellerPaid && !isSettled(l.id + ':p')) {
+                    settle(l.id + ':p');
+                    const price = Math.floor(Number(l.price)) || 0;
+                    if (l.saleType === 'SHARDS') saveData.shards = (saveData.shards || 0) + price;
+                    else saveData.coins += price;
+                    gotSomething = true;
+                    showToast(`${l.soldToName || 'Iemand'} kocht je ${car ? car.name : 'auto'}! Je kreeg ${auctionPriceLabel(l.saleType, price)}.`);
+                    if (auctionIsOnline()) updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'auction_listings', l.id), { sellerPaid: true }).catch(() => {});
+                }
+                if (l.soldToLower === myKey && !l.buyerCollected && !isSettled(l.id + ':b')) {
+                    settle(l.id + ':b');
+                    const res = addCarCopy(l.carId);
+                    gotSomething = true;
+                    showToast(`Je kocht ${car ? car.name : 'een auto'}${res === 'duplicate' ? ' (dubbel)' : ''}!`);
+                    if (auctionIsOnline()) updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'auction_listings', l.id), { buyerCollected: true }).catch(() => {});
                 }
             });
 
@@ -2094,7 +2187,8 @@
                 ACCEPTED: ['Geaccepteerd', 'bg-emerald-500/20 border-emerald-400 text-emerald-200'],
                 DECLINED: ['Geweigerd', 'bg-rose-500/20 border-rose-400 text-rose-200'],
                 CANCELLED: ['Ingetrokken', 'bg-slate-600/30 border-slate-500 text-slate-300'],
-                SOLD: ['Geruild', 'bg-emerald-500/20 border-emerald-400 text-emerald-200']
+                SOLD: ['Geruild', 'bg-emerald-500/20 border-emerald-400 text-emerald-200'],
+                SOLD_PRICED: ['Verkocht', 'bg-emerald-500/20 border-emerald-400 text-emerald-200']
             };
             const m = map[status] || [status, 'bg-slate-600/30 border-slate-500 text-slate-300'];
             return `<span class="px-2 py-0.5 rounded-full border font-arcade text-[10px] font-black ${m[1]}">${m[0]}</span>`;
@@ -2114,19 +2208,35 @@
 
             let html = `<div class="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-100 leading-relaxed">
                 Krijg je uit een <strong>Mystery Box</strong> een auto die je al hebt? Dan wordt dat een <strong>dubbele auto</strong>.
-                Die kun je hier <strong>verkopen</strong> voor munten of Shards, of <strong>te ruil zetten</strong> voor een andere auto.
+                Zet hem <strong>te koop</strong> voor munten of Shards, of <strong>te ruil</strong> voor een andere auto.
+                Het Veilinghuis koopt niets zelf: je krijgt je munten of Shards pas als een andere speler jouw auto koopt.
             </div>`;
+            const blocked = auctionTradeBlocker();
+            if (blocked) html += blocked;
 
             if (auctionListingDraftCarId && !counts[auctionListingDraftCarId]) auctionListingDraftCarId = null;
             if (auctionListingDraftCarId) {
                 const dc = getCarById(auctionListingDraftCarId);
-                const wantedOptions = ['<option value="">Alles is goed (ik beslis zelf)</option>']
-                    .concat(CAR_MODELS.filter(isTradeableCar).sort((a, b) => b.multiplier - a.multiplier)
-                        .map(c => `<option value="${escapeHtml(c.id)}" ${auctionListingDraftWanted === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${c.multiplier}x)</option>`)).join('');
+                const type = auctionListingDraftType;
+                const typeOptions = [['COINS', 'Verkopen voor munten'], ['SHARDS', 'Verkopen voor Shards'], ['TRADE', 'Ruilen voor een andere auto']]
+                    .map(([v, label]) => `<option value="${v}" ${type === v ? 'selected' : ''}>${label}</option>`).join('');
+                let detailHtml;
+                if (type === 'TRADE') {
+                    const wantedOptions = ['<option value="">Alles is goed (ik beslis zelf)</option>']
+                        .concat(CAR_MODELS.filter(isTradeableCar).sort((a, b) => b.multiplier - a.multiplier)
+                            .map(c => `<option value="${escapeHtml(c.id)}" ${auctionListingDraftWanted === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${c.multiplier}x)</option>`)).join('');
+                    detailHtml = `<label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">Welke auto zoek je? (optioneel, bieders mogen alles voorstellen)</label>
+                        <select id="auction-wanted-select" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">${wantedOptions}</select>`;
+                } else {
+                    const lim = AUCTION_LIMITS[type];
+                    detailHtml = `<label for="auction-price-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">Prijs in ${type === 'SHARDS' ? 'Shards (💎)' : 'munten (€)'} (${lim.min} tot ${lim.max}, advies ${getAuctionSuggestedPrice(dc, type)})</label>
+                        <input id="auction-price-input" type="number" inputmode="numeric" min="${lim.min}" max="${lim.max}" step="1" value="${escapeHtml(auctionListingDraftPrice)}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">`;
+                }
                 html += `<div class="p-4 rounded-2xl bg-fuchsia-950/50 border-2 border-fuchsia-400/60 space-y-2.5">
-                    <div class="font-arcade text-xs font-black text-fuchsia-300 uppercase">Zet te ruil: ${escapeHtml(dc.name)}</div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">Welke auto zoek je? (optioneel, bieders mogen alles voorstellen)</label>
-                    <select id="auction-wanted-select" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">${wantedOptions}</select>
+                    <div class="font-arcade text-xs font-black text-fuchsia-300 uppercase">Aanbieden: ${escapeHtml(dc.name)}</div>
+                    <label for="auction-sale-type" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">Wat wil je doen?</label>
+                    <select id="auction-sale-type" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">${typeOptions}</select>
+                    ${detailHtml}
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" data-auction-action="confirm-listing" class="py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-600 font-arcade text-xs font-black text-white uppercase cursor-pointer">Plaats op Veilinghuis</button>
                         <button type="button" data-auction-action="cancel-draft" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-arcade text-xs font-bold text-slate-200 uppercase cursor-pointer">Annuleer</button>
@@ -2140,21 +2250,12 @@
             }
 
             ids.forEach(id => {
-                const car = getCarById(id);
-                const val = getAuctionSellValue(car);
-                const shardBtn = val.shards >= 1
-                    ? `<button type="button" data-auction-action="sell-shards" data-car="${escapeHtml(id)}" class="py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 font-arcade text-[11px] font-black text-slate-950 uppercase cursor-pointer">&#128142; ${val.shards}</button>`
-                    : `<button type="button" disabled class="py-2 rounded-xl bg-slate-700/60 font-arcade text-[10px] font-bold text-slate-400 uppercase opacity-60 cursor-not-allowed">Geen &#128142;</button>`;
                 html += `<div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         ${carMiniHtml(id)}
                         <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-200 font-arcade text-[10px] font-black shrink-0">${counts[id]}x dubbel</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" data-auction-action="sell-coins" data-car="${escapeHtml(id)}" class="py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 font-arcade text-[11px] font-black text-slate-950 uppercase cursor-pointer">&#8364;${val.coins}</button>
-                        ${shardBtn}
-                        <button type="button" data-auction-action="draft-listing" data-car="${escapeHtml(id)}" class="py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-[11px] font-black text-white uppercase cursor-pointer">Ruilen</button>
-                    </div>
+                    <button type="button" data-auction-action="draft-listing" data-car="${escapeHtml(id)}" class="w-full py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-[11px] font-black text-white uppercase cursor-pointer">Te koop of te ruil zetten</button>
                 </div>`;
             });
             return html;
@@ -2198,22 +2299,36 @@
                 .slice(0, 30);
 
             if (open.length === 0) {
-                html += `<div class="p-5 rounded-2xl bg-slate-800/50 border border-slate-800 text-center text-xs text-slate-400">Er staan nu geen auto's van andere spelers te ruil. Kom later terug!</div>`;
+                html += `<div class="p-5 rounded-2xl bg-slate-800/50 border border-slate-800 text-center text-xs text-slate-400">Er staan nu geen auto's van andere spelers te koop of te ruil. Kom later terug!</div>`;
                 return html;
             }
 
             open.forEach(l => {
+                const priced = isPricedListing(l);
                 const wanted = getCarById(l.wantedCarId);
                 const already = auctionOffersCache.some(o => o.listingId === l.id && o.offererLower === myKey && o.status === 'PENDING');
+                const price = Math.floor(Number(l.price)) || 0;
+                const have = l.saleType === 'SHARDS' ? (saveData.shards || 0) : (saveData.coins || 0);
+                let actionHtml;
+                let infoHtml;
+                if (priced) {
+                    infoHtml = `<div class="text-[11px] text-slate-300">Prijs: <strong class="text-amber-300">${auctionPriceLabel(l.saleType, price)}</strong></div>`;
+                    actionHtml = have >= price
+                        ? `<button type="button" data-auction-action="buy-listing" data-id="${escapeHtml(l.id)}" class="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 font-arcade text-xs font-black text-white uppercase cursor-pointer">Koop voor ${auctionPriceLabel(l.saleType, price)}</button>`
+                        : `<button type="button" disabled class="w-full py-2 rounded-xl bg-slate-700/60 font-arcade text-xs font-bold text-slate-400 uppercase opacity-60 cursor-not-allowed">Te weinig ${l.saleType === 'SHARDS' ? 'Shards' : 'munten'} (${auctionPriceLabel(l.saleType, price)})</button>`;
+                } else {
+                    infoHtml = `<div class="text-[11px] text-slate-300">Zoekt: ${wanted ? `<strong class="text-amber-300">${escapeHtml(wanted.name)} (${wanted.multiplier}x)</strong>` : '<span class="text-slate-400">elk voorstel is welkom</span>'}</div>`;
+                    actionHtml = already
+                        ? '<div class="text-xs font-bold text-amber-300">Voorstel verstuurd, wachten op antwoord...</div>'
+                        : `<button type="button" data-auction-action="start-offer" data-id="${escapeHtml(l.id)}" class="w-full py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 font-arcade text-xs font-black text-white uppercase cursor-pointer">Bied een auto aan</button>`;
+                }
                 html += `<div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         ${carMiniHtml(l.carId)}
                         <span class="text-[11px] text-slate-400 shrink-0">van <strong class="text-slate-200">${escapeHtml(l.sellerName)}</strong></span>
                     </div>
-                    <div class="text-[11px] text-slate-300">Zoekt: ${wanted ? `<strong class="text-amber-300">${escapeHtml(wanted.name)} (${wanted.multiplier}x)</strong>` : '<span class="text-slate-400">elk voorstel is welkom</span>'}</div>
-                    ${already
-                        ? '<div class="text-xs font-bold text-amber-300">Voorstel verstuurd, wachten op antwoord...</div>'
-                        : `<button type="button" data-auction-action="start-offer" data-id="${escapeHtml(l.id)}" class="w-full py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 font-arcade text-xs font-black text-white uppercase cursor-pointer">Bied een auto aan</button>`}
+                    ${infoHtml}
+                    ${actionHtml}
                 </div>`;
             });
             return html;
@@ -2232,14 +2347,32 @@
                 html += '<div class="p-4 rounded-2xl bg-slate-800/50 border border-slate-800 text-center text-xs text-slate-400">Je hebt geen auto\'s te ruil staan.</div>';
             }
             myListings.forEach(l => {
+                const priced = isPricedListing(l);
                 const wanted = getCarById(l.wantedCarId);
                 const pending = auctionOffersCache.filter(o => o.listingId === l.id && o.status === 'PENDING').length;
+                const detail = priced
+                    ? `Te koop voor <strong class="text-amber-300">${auctionPriceLabel(l.saleType, Math.floor(Number(l.price)) || 0)}</strong> &bull; wachten op een koper`
+                    : `Zoekt: ${wanted ? `<strong class="text-amber-300">${escapeHtml(wanted.name)}</strong>` : 'elk voorstel'} &bull; ${pending} voorstel(len) in je inbox`;
                 html += `<div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">${carMiniHtml(l.carId)}${statusBadgeHtml('PENDING')}</div>
-                    <div class="text-[11px] text-slate-300">Zoekt: ${wanted ? `<strong class="text-amber-300">${escapeHtml(wanted.name)}</strong>` : 'elk voorstel'} &bull; ${pending} voorstel(len) in je inbox</div>
+                    <div class="text-[11px] text-slate-300">${detail}</div>
                     <button type="button" data-auction-action="cancel-listing" data-id="${escapeHtml(l.id)}" class="w-full py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 font-arcade text-xs font-bold text-rose-200 uppercase cursor-pointer">Trek veiling in</button>
                 </div>`;
             });
+
+            const mySales = auctionListingsCache
+                .filter(l => l.sellerLower === myKey && l.status === 'SOLD' && isPricedListing(l))
+                .sort((a, b) => (b.soldAt || 0) - (a.soldAt || 0))
+                .slice(0, 8);
+            if (mySales.length > 0) {
+                html += '<div class="text-xs font-bold uppercase tracking-wider text-emerald-300 pt-2">Mijn verkopen</div>';
+                mySales.forEach(l => {
+                    const c = getCarById(l.carId);
+                    html += `<div class="flex items-center justify-between gap-2 bg-slate-800/60 border border-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-300">
+                        <span class="truncate">${escapeHtml(c ? c.name : '?')} aan ${escapeHtml(l.soldToName || '?')} voor ${auctionPriceLabel(l.saleType, Math.floor(Number(l.price)) || 0)}</span>${statusBadgeHtml('SOLD_PRICED')}
+                    </div>`;
+                });
+            }
 
             html += '<div class="text-xs font-bold uppercase tracking-wider text-cyan-300 pt-2">Mijn voorstellen aan anderen</div>';
             const myOffers = auctionOffersCache
@@ -2371,11 +2504,23 @@
                 const action = btn.getAttribute('data-auction-action');
                 const carId = btn.getAttribute('data-car');
                 const id = btn.getAttribute('data-id');
-                if (action === 'sell-coins') sellSpareCarToHouse(carId, 'coins');
-                else if (action === 'sell-shards') sellSpareCarToHouse(carId, 'shards');
-                else if (action === 'draft-listing') { auctionListingDraftCarId = carId; auctionListingDraftWanted = ''; renderAuction(); }
+                if (action === 'draft-listing') {
+                    auctionListingDraftCarId = carId;
+                    auctionListingDraftWanted = '';
+                    auctionListingDraftType = 'COINS';
+                    const dcar = getCarById(carId);
+                    auctionListingDraftPrice = dcar ? String(getAuctionSuggestedPrice(dcar, 'COINS')) : '';
+                    renderAuction();
+                }
                 else if (action === 'cancel-draft') { auctionListingDraftCarId = null; renderAuction(); }
-                else if (action === 'confirm-listing') { if (auctionListingDraftCarId) run(() => createAuctionListing(auctionListingDraftCarId, auctionListingDraftWanted)); }
+                else if (action === 'confirm-listing') {
+                    if (auctionListingDraftCarId) {
+                        const priceInput = document.getElementById('auction-price-input');
+                        if (priceInput) auctionListingDraftPrice = priceInput.value;
+                        run(() => createAuctionListing(auctionListingDraftCarId, auctionListingDraftType, auctionListingDraftWanted, auctionListingDraftPrice));
+                    }
+                }
+                else if (action === 'buy-listing') run(() => buyAuctionListing(id));
                 else if (action === 'start-offer') { auctionOfferDraft = { listingId: id, carId: null }; renderAuction(); }
                 else if (action === 'pick-offer-car') { if (auctionOfferDraft) { auctionOfferDraft.carId = carId; renderAuction(); } }
                 else if (action === 'cancel-offer-draft') { auctionOfferDraft = null; renderAuction(); }
@@ -2387,7 +2532,17 @@
                 else if (action === 'open-account') { closeAuctionModal(); openSocialModal('friends'); }
             });
             contentEl.addEventListener('change', (e) => {
-                if (e.target && e.target.id === 'auction-wanted-select') auctionListingDraftWanted = e.target.value;
+                if (!e.target) return;
+                if (e.target.id === 'auction-wanted-select') auctionListingDraftWanted = e.target.value;
+                else if (e.target.id === 'auction-sale-type') {
+                    auctionListingDraftType = e.target.value;
+                    const dcar = getCarById(auctionListingDraftCarId);
+                    auctionListingDraftPrice = (dcar && auctionListingDraftType !== 'TRADE') ? String(getAuctionSuggestedPrice(dcar, auctionListingDraftType)) : '';
+                    renderAuction();
+                }
+            });
+            contentEl.addEventListener('input', (e) => {
+                if (e.target && e.target.id === 'auction-price-input') auctionListingDraftPrice = e.target.value;
             });
         })();
 
@@ -5350,6 +5505,12 @@
                 }
                 // Openstaande veilingen en ruilvoorstellen van dit account opruimen, zodat er geen auto's terugkomen na de reset
                 try {
+                    auctionListingsCache.forEach(l => {
+                        if (l.status !== 'SOLD' || !isPricedListing(l)) return;
+                        const lref = doc(db, 'artifacts', appId, 'public', 'data', 'auction_listings', l.id);
+                        if (l.sellerLower === targetKey && !l.sellerPaid) updateDoc(lref, { sellerPaid: true }).catch(() => {});
+                        if (l.soldToLower === targetKey && !l.buyerCollected) updateDoc(lref, { buyerCollected: true }).catch(() => {});
+                    });
                     auctionListingsCache.filter(l => l.sellerLower === targetKey && l.status === 'OPEN').forEach(l => {
                         updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'auction_listings', l.id), { status: 'CANCELLED' }).catch(() => {});
                     });
