@@ -305,6 +305,12 @@
 
         <!-- Hoofdmenu Titel & Actieknoppen -->
         <div id="start-main-controls" class="my-auto mx-auto max-w-4xl w-full text-center space-y-5 px-2">
+            <div id="season-banner" class="mx-auto max-w-md rounded-2xl border-2 border-fuchsia-400/70 bg-gradient-to-r from-indigo-950/90 via-fuchsia-950/80 to-indigo-950/90 backdrop-blur-md px-4 py-2.5 shadow-lg">
+                <div id="season-banner-title" class="font-arcade text-[11px] sm:text-xs font-black uppercase tracking-widest text-fuchsia-300">&#127878; Chapter 1 &bull; Season 1</div>
+                <div id="season-banner-main" class="font-arcade text-lg sm:text-2xl font-black text-white mt-0.5"></div>
+                <div id="season-banner-sub" class="text-[11px] sm:text-xs text-slate-300 mt-0.5"></div>
+                <button id="btn-claim-season" type="button" class="hidden mt-2 px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 font-arcade text-xs font-black text-slate-950 uppercase cursor-pointer">Claim welkomstcadeau: &euro;1000</button>
+            </div>
             <div class="space-y-2.5">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-cyan-400/35 text-cyan-200 font-arcade text-[10px] sm:text-xs font-bold tracking-widest uppercase shadow-md">
                     <span>&#10052;</span>
@@ -1225,6 +1231,7 @@
             auctionSettled: [],
             lobbyPaid: [],
             pendingMatchId: '',
+            s1Claimed: false,
             lastResetAt: 0
         };
 
@@ -1330,7 +1337,8 @@
                 activeAdventQuest: null,
                 duplicateCars: [],
                 lobbyPaid: [],
-                pendingMatchId: ''
+                pendingMatchId: '',
+                s1Claimed: false
             };
         }
 
@@ -1390,6 +1398,7 @@
                     unlockedThemes: saveData.unlockedThemes,
                     duplicateCars: saveData.duplicateCars || [],
                     lobbyPaid: saveData.lobbyPaid || [],
+                    s1Claimed: !!saveData.s1Claimed,
                     selectedCar: saveData.selectedCar,
                     selectedColor: saveData.selectedColor,
                     selectedTheme: saveData.selectedTheme,
@@ -1422,6 +1431,7 @@
                 if (Array.isArray(d.claimedAdventDays)) saveData.claimedAdventDays = Array.from(new Set([...(saveData.claimedAdventDays || []), ...d.claimedAdventDays]));
                 if (typeof d.completedAdventQuestsCount === 'number') saveData.completedAdventQuestsCount = Math.max(saveData.completedAdventQuestsCount || 0, d.completedAdventQuestsCount);
                 if (Array.isArray(d.duplicateCars)) saveData.duplicateCars = d.duplicateCars.slice();
+                if (d.s1Claimed) saveData.s1Claimed = true;
                 if (Array.isArray(d.lobbyPaid)) saveData.lobbyPaid = Array.from(new Set([...(saveData.lobbyPaid || []), ...d.lobbyPaid]));
                 if (d.selectedCar) saveData.selectedCar = d.selectedCar;
                 if (d.selectedColor) saveData.selectedColor = d.selectedColor;
@@ -6485,6 +6495,7 @@
         bindClick('btn-restart', () => startGame(null));
         bindClick('btn-back-home', () => { if (lobbyContext) enterLobby(); else returnToHomeScreen(); });
         bindClick('btn-open-lobby-start', enterLobby);
+        bindClick('btn-claim-season', claimSeason1Gift);
         bindClick('btn-lobby-home', exitLobby);
         bindClick('btn-lobby-leave', () => lobbyLeave());
         bindClick('btn-lobby-leave2', () => lobbyLeave());
@@ -7428,6 +7439,53 @@
             btn.addEventListener('pointerleave', off);
         });
 
+        // ==========================================
+        // 12C. CHAPTER 1 - SEASON 1 (automatische release op 1 januari 2027, 00:00 Nederlandse tijd)
+        // ==========================================
+        const SEASON1_RELEASE_AT = Date.parse('2027-01-01T00:00:00+01:00');
+        const SEASON1_GIFT = 1000;
+
+        function isSeason1Released() { return Date.now() >= SEASON1_RELEASE_AT; }
+
+        function updateSeasonBanner() {
+            const main = document.getElementById('season-banner-main');
+            if (!main) return;
+            const sub = document.getElementById('season-banner-sub');
+            const btn = document.getElementById('btn-claim-season');
+            const left = SEASON1_RELEASE_AT - Date.now();
+            if (left > 0) {
+                const sec = Math.floor(left / 1000);
+                const d = Math.floor(sec / 86400);
+                const h = Math.floor((sec % 86400) / 3600);
+                const m = Math.floor((sec % 3600) / 60);
+                const sc = sec % 60;
+                const p2 = (n) => String(n).padStart(2, '0');
+                main.textContent = `${d}d ${p2(h)}u ${p2(m)}m ${p2(sc)}s`;
+                sub.textContent = 'Officiële release op 1 januari. Daarna komt alles erbij!';
+                btn.classList.add('hidden');
+            } else {
+                main.textContent = 'Nu live!';
+                if (saveData.s1Claimed) {
+                    sub.textContent = 'Welkom bij Chapter 1 \u2022 Season 1. Veel plezier!';
+                    btn.classList.add('hidden');
+                } else {
+                    sub.textContent = 'Officiële release! Pak je welkomstcadeau.';
+                    btn.classList.remove('hidden');
+                }
+            }
+        }
+
+        function claimSeason1Gift() {
+            if (!isSeason1Released() || saveData.s1Claimed) return;
+            saveData.s1Claimed = true;
+            saveData.coins = (saveData.coins || 0) + SEASON1_GIFT;
+            writeSaveData();
+            updateUIStats();
+            playSound('gift');
+            showToast(`Welkom bij Chapter 1 Season 1! +\u20AC${SEASON1_GIFT} munten`);
+            updateSeasonBanner();
+        }
+
         function animate() {
             requestAnimationFrame(animate);
             updateSnowParticles();
@@ -7630,7 +7688,8 @@
             initThree();
             initFirebase();
             startGlobalPresenceHeartbeat();
-            setInterval(() => { try { lobbyTick(); } catch (e) {} }, 1000);
+            setInterval(() => { try { lobbyTick(); } catch (e) {} try { updateSeasonBanner(); } catch (e) {} }, 1000);
+            updateSeasonBanner();
             animate();
         }
         if (document.readyState === 'complete') bootGame();
