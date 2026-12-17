@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Speel Turbo Drift 3D gratis online! Race in Endless Runner, slok de hele stad op in Turbo Hole en open de Adventskalender.">
     <title>Turbo Drift 3D</title>
     <meta name="claude:search" content="Turbo Drift 3D is een speelbaar 3D-arcadespel in de browser met een winterthema. Je racet in een endless runner, speelt Turbo Hole waarin je steeds groter wordt, opent een adventskalender, koopt auto's in de garage en verkoopt of ruilt dubbele auto's in het Veilinghuis. Lijkt op Subway Surfers en Hole.io.">
@@ -114,6 +114,7 @@
 
 </head>
 <body class="relative w-screen h-screen bg-slate-950 text-white">
+<script>(function () { function applyBodyClass() { if (document.body) document.body.className = 'relative w-screen h-screen bg-slate-950 text-white'; } if (document.body) applyBodyClass(); else document.addEventListener('DOMContentLoaded', applyBodyClass); })();</script>
 
     <!-- 3D Game Canvas Container -->
     <div id="game-container" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;"></div>
@@ -186,8 +187,8 @@
         </div>
 
         <div id="duel-hud-banner" class="hidden bg-gradient-to-r from-fuchsia-950/90 via-slate-900/90 to-indigo-950/90 backdrop-blur-md border-2 border-fuchsia-400/60 rounded-2xl px-4 py-2 text-center shadow-xl">
-            <div class="text-[10px] font-arcade uppercase tracking-widest text-fuchsia-300 font-bold">1v1 DUEL</div>
-            <div id="duel-hud-target" class="font-arcade text-xs sm:text-sm font-black text-white mt-0.5">VS Tegenstander</div>
+            <div id="duel-hud-label" class="text-[10px] font-arcade uppercase tracking-widest text-fuchsia-300 font-bold">TEAMMATCH</div>
+            <div id="duel-hud-target" class="font-arcade text-xs sm:text-sm font-black text-white mt-0.5">Blauw 0 &ndash; 0 Rood</div>
         </div>
 
         <div class="flex flex-col items-end gap-2">
@@ -359,7 +360,7 @@
             </div>
 
             <!-- Drie Onderste Actieknoppen -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full">
                 <button id="btn-open-shop-start" type="button" class="btn-shop py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 border-2 border-yellow-200/80 font-arcade text-xs sm:text-sm font-black text-slate-950 uppercase cursor-pointer flex items-center justify-center gap-2 shadow-lg">
                     <span class="text-base">&#128663;</span>
                     <span>GARAGE &amp; SHOP</span>
@@ -369,9 +370,13 @@
                     <span>ADVENTSKALENDER</span>
                     <span id="advent-notif-badge" class="hidden absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-yellow-300 text-slate-950 font-arcade text-[10px] font-black shadow">1</span>
                 </button>
+                <button id="btn-open-lobby-start" type="button" class="col-span-2 sm:col-span-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 border-2 border-cyan-200/80 font-arcade text-xs sm:text-sm font-black text-white uppercase cursor-pointer shadow-lg transition flex items-center justify-center gap-2">
+                    <span class="text-base">&#127968;</span>
+                    <span>LOBBY 1V1 &bull; 2V2 &bull; 3V3</span>
+                </button>
                 <button id="btn-open-social-start" type="button" class="relative py-3.5 px-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 border-2 border-fuchsia-300/70 font-arcade text-xs sm:text-sm font-black text-white uppercase cursor-pointer shadow-lg transition flex items-center justify-center gap-2">
                     <span class="text-base">&#128101;</span>
-                    <span>ACCOUNT &amp; 1V1</span>
+                    <span>ACCOUNT &amp; VRIENDEN</span>
                     <span id="social-notif-badge" class="hidden absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-arcade text-[10px] font-black shadow">1</span>
                 </button>
                 <button id="btn-open-auction-start" type="button" class="relative py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 border-2 border-amber-300/70 font-arcade text-xs sm:text-sm font-black text-slate-950 uppercase cursor-pointer shadow-lg transition flex items-center justify-center gap-2">
@@ -387,6 +392,54 @@
                 <span class="text-cyan-300 font-bold">Besturing:</span> Pijltjes / WASD sturen &bull; Spatie / Omhoog springen (Endless Runner) &bull; Omlaag / S snel duiken
             </div>
         </div>
+    </div>
+
+    <!-- Lobby (huisje) overlay -->
+    <div id="lobby-hud" class="hidden fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5 pt-14 sm:pt-16">
+        <div class="w-full">
+        <div id="lobby-compact" class="hidden pointer-events-auto w-full max-w-sm mx-auto bg-slate-900/85 backdrop-blur-md border border-cyan-400/50 rounded-2xl px-3 py-2 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+                <div id="lobby-compact-text" class="text-xs font-bold text-cyan-200 min-w-0 truncate"></div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-lobby-leave2" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 font-arcade text-[10px] font-black text-slate-950 uppercase cursor-pointer">Stop</button>
+                    <button id="btn-lobby-home2" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-500 font-arcade text-[10px] font-bold text-white uppercase cursor-pointer">Start</button>
+                </div>
+            </div>
+            <div id="lobby-compact-names" class="text-[10px] text-slate-300 truncate mt-0.5"></div>
+        </div>
+        <div id="lobby-panel" class="pointer-events-auto w-full max-w-xl mx-auto bg-slate-900/85 backdrop-blur-md border-2 border-cyan-400/50 rounded-3xl p-3 sm:p-4 shadow-2xl space-y-3 max-h-[64vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+                <div class="font-arcade text-sm sm:text-base font-black text-cyan-300 uppercase tracking-wide">&#127968; Lobby</div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-lobby-leave" type="button" class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 font-arcade text-[11px] font-black text-slate-950 uppercase cursor-pointer">Wachtrij verlaten</button>
+                    <button id="btn-lobby-home" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500 font-arcade text-[11px] font-bold text-white uppercase cursor-pointer">Startscherm</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-lobby-mode="1v1" class="py-2.5 rounded-2xl bg-slate-800 border-2 border-slate-600 font-arcade text-sm font-black text-white uppercase cursor-pointer">1v1</button>
+                <button type="button" data-lobby-mode="2v2" class="py-2.5 rounded-2xl bg-slate-800 border-2 border-slate-600 font-arcade text-sm font-black text-white uppercase cursor-pointer">2v2</button>
+                <button type="button" data-lobby-mode="3v3" class="py-2.5 rounded-2xl bg-slate-800 border-2 border-slate-600 font-arcade text-sm font-black text-white uppercase cursor-pointer">3v3</button>
+            </div>
+            <div id="lobby-status" class="space-y-2.5"></div>
+        </div>
+        </div>
+        <div class="flex items-end justify-between gap-3">
+            <div class="bg-slate-900/80 border border-slate-700 rounded-2xl px-3 py-2 text-[11px] sm:text-xs text-slate-200 max-w-[62%]">
+                <span class="text-amber-300 font-bold">Gele cirkel</span> = Garage &bull; <span class="text-fuchsia-300 font-bold">roze cirkel</span> = Endless Runner &bull; Pijltjes / WASD om te rijden
+            </div>
+            <div class="pointer-events-auto grid grid-cols-3 gap-1 select-none" style="touch-action:none;">
+                <div></div>
+                <button id="lobby-pad-up" type="button" class="w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-500 text-white text-lg font-black">&#9650;</button>
+                <div></div>
+                <button id="lobby-pad-left" type="button" class="w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-500 text-white text-lg font-black">&#9664;</button>
+                <button id="lobby-pad-down" type="button" class="w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-500 text-white text-lg font-black">&#9660;</button>
+                <button id="lobby-pad-right" type="button" class="w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-500 text-white text-lg font-black">&#9654;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lobby-countdown" class="hidden fixed inset-0 z-30 flex items-center justify-center pointer-events-none bg-slate-950/50">
+        <div id="lobby-countdown-text" class="font-arcade text-7xl sm:text-8xl font-black text-white text-center drop-shadow-[0_0_30px_rgba(34,211,238,0.9)]"></div>
     </div>
 
     <!-- Game Over Overlay -->
@@ -427,7 +480,7 @@
                         &#128663; Garage
                     </button>
                     <button id="btn-open-social-gameover" type="button" class="py-3 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-xs font-black text-white uppercase cursor-pointer">
-                        &#128101; 1v1 Duels
+                        &#127968; Lobby
                     </button>
                 </div>
                 <button id="btn-back-home" type="button" class="w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-arcade text-xs font-bold text-slate-200 uppercase cursor-pointer">
@@ -699,15 +752,12 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-4 gap-1 p-2 bg-slate-950/60 border-b border-slate-800">
+                <div class="grid grid-cols-3 gap-1 p-2 bg-slate-950/60 border-b border-slate-800">
                     <button id="social-tab-friends" class="py-2 rounded-xl bg-fuchsia-600 text-white font-arcade text-xs font-bold uppercase cursor-pointer">
                         Vrienden (<span id="friends-count">0</span>)
                     </button>
                     <button id="social-tab-search" class="py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer">
                         Zoeken
-                    </button>
-                    <button id="social-tab-duels" class="relative py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer">
-                        1v1 Duels (<span id="duels-count">0</span>)
                     </button>
                     <button id="social-tab-inbox" class="py-2 rounded-xl bg-slate-800/70 text-slate-300 font-arcade text-xs font-bold uppercase cursor-pointer">
                         Inbox (<span id="inbox-count">0</span>)
@@ -734,13 +784,6 @@
                             </button>
                         </div>
                         <div id="search-results-list" class="space-y-2"></div>
-                    </div>
-
-                    <div id="panel-duels" class="hidden space-y-3">
-                        <div class="p-3 rounded-2xl bg-fuchsia-950/40 border border-fuchsia-500/30 text-xs text-fuchsia-200">
-                            Speel <strong>Live 1v1</strong> tegelijk op de baan tegen een vriend, of stuur een score-uitdaging voor <strong>+50 bonusmunten</strong>!
-                        </div>
-                        <div id="duels-list" class="space-y-2.5"></div>
                     </div>
 
                     <div id="panel-inbox" class="hidden space-y-3">
@@ -802,9 +845,6 @@
                                 </div>
                             </div>
 
-                            <button id="btn-challenge-profile-friend" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 font-arcade text-sm font-black text-white uppercase tracking-wider cursor-pointer shadow-lg">
-                                Daag uit voor Live 1v1 Race!
-                            </button>
                             <button id="btn-gift-profile-friend" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 font-arcade text-xs sm:text-sm font-black text-slate-950 uppercase tracking-wider cursor-pointer shadow-lg">
                                 &#127873; Gift €50 Muntjes
                             </button>
@@ -1183,6 +1223,8 @@
             activeAdventQuest: null,
             duplicateCars: [],
             auctionSettled: [],
+            lobbyPaid: [],
+            pendingMatchId: '',
             lastResetAt: 0
         };
 
@@ -1235,8 +1277,11 @@
         let isLocalAccountMode = false;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'turbo-drift-3d-school';
         let allProfilesCache = [];
-        let allDuelsCache = [];
-        let activeDuel = null;
+        let activeMatch = null;          // { lobbyId, mapId, seed } tijdens een teammatch-run
+        let lobbyContext = false;        // true zolang je via de lobby speelt
+        let lobbyGroup = null;
+        let runRng = null;
+        let matchRunEndsAt = 0;
         let selectedFriendProfile = null;
         let runnerRemotePlayers = [];
         let runnerGhostMeshes = {};
@@ -1283,7 +1328,9 @@
                 claimedAdventDays: [],
                 completedAdventQuestsCount: 0,
                 activeAdventQuest: null,
-                duplicateCars: []
+                duplicateCars: [],
+                lobbyPaid: [],
+                pendingMatchId: ''
             };
         }
 
@@ -1342,6 +1389,7 @@
                     unlockedColors: saveData.unlockedColors,
                     unlockedThemes: saveData.unlockedThemes,
                     duplicateCars: saveData.duplicateCars || [],
+                    lobbyPaid: saveData.lobbyPaid || [],
                     selectedCar: saveData.selectedCar,
                     selectedColor: saveData.selectedColor,
                     selectedTheme: saveData.selectedTheme,
@@ -1374,6 +1422,7 @@
                 if (Array.isArray(d.claimedAdventDays)) saveData.claimedAdventDays = Array.from(new Set([...(saveData.claimedAdventDays || []), ...d.claimedAdventDays]));
                 if (typeof d.completedAdventQuestsCount === 'number') saveData.completedAdventQuestsCount = Math.max(saveData.completedAdventQuestsCount || 0, d.completedAdventQuestsCount);
                 if (Array.isArray(d.duplicateCars)) saveData.duplicateCars = d.duplicateCars.slice();
+                if (Array.isArray(d.lobbyPaid)) saveData.lobbyPaid = Array.from(new Set([...(saveData.lobbyPaid || []), ...d.lobbyPaid]));
                 if (d.selectedCar) saveData.selectedCar = d.selectedCar;
                 if (d.selectedColor) saveData.selectedColor = d.selectedColor;
                 if (d.selectedTheme) saveData.selectedTheme = d.selectedTheme;
@@ -1422,7 +1471,7 @@
                 claimBtn.classList.add('hidden');
             }
 
-            if (prevBg !== liveEventState.eventBg && (gameState === 'START' || gameState === 'PLAYING')) {
+            if (prevBg !== liveEventState.eventBg && !activeMatch && (gameState === 'START' || gameState === 'PLAYING')) {
                 const activeTheme = getEffectiveTheme();
                 buildRoad(activeTheme);
                 applyTheme(activeTheme);
@@ -3512,8 +3561,8 @@
         // 5. ENDLESS RUNNER OBSTACLES & COINS
         // ==========================================
         function spawnObstacle() {
-            const laneIdx = Math.floor(Math.random() * 3);
-            const r = Math.random();
+            const laneIdx = Math.floor(rr() * 3);
+            const r = rr();
             const obsGroup = new THREE.Group();
 
             if (r < 0.22) {
@@ -3548,12 +3597,12 @@
                 obsGroup.userData = { type: 'high', height: 2.95, halfW: 0.65, halfD: 0.5, scored: false, extraSpeed: 0 };
             } else {
                 const trafficColors = [0xef4444, 0x3b82f6, 0xfacc15, 0xa855f7, 0x10b981, 0xf97316, 0xf8fafc];
-                const carColor = trafficColors[Math.floor(Math.random() * trafficColors.length)];
+                const carColor = trafficColors[Math.floor(rr() * trafficColors.length)];
                 const models = ['supercar_gt', 'classic_sports', 'jdm_tuner', 'muscle_car', 'cyber_hypercar'];
-                const oncomingCar = createCarGroup(models[Math.floor(Math.random() * models.length)], carColor, false);
+                const oncomingCar = createCarGroup(models[Math.floor(rr() * models.length)], carColor, false);
                 oncomingCar.rotation.y = Math.PI;
                 obsGroup.add(oncomingCar);
-                obsGroup.userData = { type: 'oncoming_car', height: 1.35, halfW: 0.88, halfD: 1.85, scored: false, extraSpeed: 0.34 + Math.random() * 0.18 };
+                obsGroup.userData = { type: 'oncoming_car', height: 1.35, halfW: 0.88, halfD: 1.85, scored: false, extraSpeed: 0.34 + rr() * 0.18 };
             }
 
             obsGroup.position.set(LANES[laneIdx], 0, -140);
@@ -3562,8 +3611,8 @@
         }
 
         function spawnCoinLine() {
-            const laneIdx = Math.floor(Math.random() * 3);
-            const count = 3 + Math.floor(Math.random() * 3);
+            const laneIdx = Math.floor(rr() * 3);
+            const count = 3 + Math.floor(rr() * 3);
             const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 24).rotateX(Math.PI / 2);
             const coinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.18, emissive: 0x854d0e, emissiveIntensity: 0.35 });
             for (let i = 0; i < count; i++) {
@@ -4212,16 +4261,6 @@
                     }
                 }, () => {});
 
-                // Live luisteren naar 1v1 duels
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'duel_challenges'), (snap) => {
-                    allDuelsCache = [];
-                    snap.forEach(d => allDuelsCache.push({ id: d.id, ...d.data() }));
-                    updateSocialNotifBadge();
-                    if (!document.getElementById('social-modal').classList.contains('hidden')) {
-                        renderSocialDashboard();
-                    }
-                }, () => {});
-
                 // Live luisteren naar Events
                 onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'live_events', 'current'), (snap) => {
                     if (snap.exists()) {
@@ -4574,6 +4613,12 @@
 
         function returnToHomeScreen() {
             isGameOverProcessing = false;
+            lobbyContext = false;
+            activeMatch = null;
+            runRng = null;
+            if (lobbyGroup) lobbyGroup.visible = false;
+            lobbyHudShow(false);
+            lobbyLeave();
             clearRunnerLiveState();
             clearRunnerGhostMeshes();
             resetEntities();
@@ -4610,10 +4655,13 @@
             sendImmediatePresenceHeartbeat('START');
         }
 
-        function startGame(duelConfig = null) {
+        function startGame(matchCfg = null) {
             ensureAudioReady();
             isGameOverProcessing = false;
-            activeDuel = duelConfig;
+            activeMatch = matchCfg;
+            runRng = matchCfg ? mulberry32(matchCfg.seed || 1) : null;
+            if (lobbyGroup) lobbyGroup.visible = false;
+            lobbyHudShow(false);
             resetEntities();
 
             if (holeGroup) {
@@ -4623,7 +4671,8 @@
             showroomFloor.visible = false;
             roadGroup.visible = true;
 
-            const activeTheme = getEffectiveTheme();
+            const activeMap = matchCfg ? getMatchMap(matchCfg.mapId) : null;
+            const activeTheme = activeMap || getEffectiveTheme();
             buildRoad(activeTheme);
             applyTheme(activeTheme);
             buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
@@ -4636,7 +4685,7 @@
             runCoins = 0;
             runJumpsCount = 0;
             runDodgesCount = 0;
-            currentSpeed = baseSpeed;
+            currentSpeed = baseSpeed * (activeMap ? (activeMap.speedMul || 1) : 1);
             spawnTimer = 0;
             coinSpawnTimer = 0;
             shakeTime = 0;
@@ -4649,13 +4698,10 @@
 
             scoreDisplay.textContent = '0';
             const duelBanner = document.getElementById('duel-hud-banner');
-            const duelTargetEl = document.getElementById('duel-hud-target');
-            if (duelBanner && duelTargetEl) {
-                if (activeDuel) {
+            if (duelBanner) {
+                if (activeMatch) {
                     duelBanner.classList.remove('hidden');
-                    duelTargetEl.textContent = activeDuel.targetScore != null
-                        ? `VS ${activeDuel.opponentName} (Doel: ${activeDuel.targetScore})`
-                        : `VS ${activeDuel.opponentName}`;
+                    updateMatchHud();
                 } else {
                     duelBanner.classList.add('hidden');
                 }
@@ -4680,21 +4726,25 @@
             return requiredCars.every(c => saveData.unlockedCars.includes(c.id));
         }
 
-        function triggerGameOver() {
+        function triggerGameOver(reason = 'CRASH') {
             if (isGameOverProcessing || gameState !== 'PLAYING') return;
             isGameOverProcessing = true;
             gameState = 'GAMEOVER';
 
-            const finishedDuel = activeDuel ? { ...activeDuel } : null;
-            activeDuel = null;
+            const finishedMatch = activeMatch ? { ...activeMatch } : null;
+            activeMatch = null;
 
             clearRunnerLiveState();
             clearRunnerGhostMeshes();
             sendImmediatePresenceHeartbeat('GAMEOVER');
             document.getElementById('active-quest-hud').classList.add('hidden');
-            shakeTime = 18;
-            playSound('crash');
-            spawnCrashParticles(playerCar.position.x, playerCar.position.y, playerCar.position.z);
+            if (reason === 'CRASH') {
+                shakeTime = 18;
+                playSound('crash');
+                spawnCrashParticles(playerCar.position.x, playerCar.position.y, playerCar.position.z);
+            } else {
+                playSound('gift');
+            }
 
             const finalScore = Math.floor(score);
             const isNewRecord = finalScore > saveData.highScore;
@@ -4730,55 +4780,18 @@
 
             hud.classList.add('hidden');
             gameoverScreen.classList.remove('hidden');
+            const goTitle = document.querySelector('#gameover-screen h2');
+            if (goTitle) goTitle.textContent = reason === 'TIME' ? 'TIJD OM!' : 'GAME OVER';
 
             writeSaveData();
             updateUIStats();
 
-            // Verwerk 1v1 duel op de achtergrond zonder de UI ooit te blokkeren
-            if (finishedDuel && saveData.accountUsername && db && fbUser) {
-                (async () => {
-                    try {
-                        if (finishedDuel.isChallenger) {
-                            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'duel_challenges'), {
-                                challengerName: saveData.accountUsername,
-                                challengerLower: normalizeUsername(saveData.accountUsername),
-                                challengerScore: finalScore,
-                                targetName: finishedDuel.opponentName,
-                                targetLower: normalizeUsername(finishedDuel.opponentName),
-                                targetScore: null,
-                                status: 'PENDING',
-                                createdAt: Date.now()
-                            });
-                            duelResultBox.textContent = `1v1 Uitdaging opgeslagen voor ${finishedDuel.opponentName} (Score: ${finalScore})!`;
-                            duelResultBox.classList.remove('hidden');
-                        } else if (finishedDuel.duelId) {
-                            const duelRef = doc(db, 'artifacts', appId, 'public', 'data', 'duel_challenges', finishedDuel.duelId);
-                            const won = finalScore > finishedDuel.targetScore;
-                            const tie = finalScore === finishedDuel.targetScore;
-                            await updateDoc(duelRef, {
-                                targetScore: finalScore,
-                                status: 'COMPLETED',
-                                winnerLower: tie ? 'TIE' : (won ? normalizeUsername(saveData.accountUsername) : normalizeUsername(finishedDuel.opponentName))
-                            });
-                            if (won) {
-                                saveData.duelWins = (saveData.duelWins || 0) + 1;
-                                saveData.coins += 50;
-                                runCoins += 50;
-                                document.getElementById('gameover-coins-earned').textContent = `+${runCoins}`;
-                                duelResultBox.textContent = `GEWONNEN! Jouw ${finalScore} verslaat ${finishedDuel.opponentName} (${finishedDuel.targetScore})! +50 Bonusmunten!`;
-                            } else if (tie) {
-                                duelResultBox.textContent = `GELIJKSPEL! Beide ${finalScore} punten tegen ${finishedDuel.opponentName}!`;
-                            } else {
-                                saveData.duelLosses = (saveData.duelLosses || 0) + 1;
-                                duelResultBox.textContent = `VERLOREN! ${finishedDuel.opponentName} had ${finishedDuel.targetScore} punten (jij ${finalScore}).`;
-                            }
-                            duelResultBox.classList.remove('hidden');
-                            writeSaveData();
-                            updateUIStats();
-                        }
-                    } catch (err) {}
-                })();
-            }
+            // Teammatch: lever je score in bij de lobby
+            const restartBtn = document.getElementById('btn-restart');
+            if (restartBtn) restartBtn.classList.toggle('hidden', !!finishedMatch);
+            const homeBtn = document.getElementById('btn-back-home');
+            if (homeBtn) homeBtn.textContent = lobbyContext ? 'Terug naar Lobby' : 'Terug naar Startscherm';
+            if (finishedMatch) lobbyReportDone(finalScore);
         }
 
         function moveLeft() {
@@ -4879,6 +4892,8 @@
             hud.classList.add('hidden');
             holeHud.classList.add('hidden');
             shopModal.classList.remove('hidden');
+            if (lobbyGroup) lobbyGroup.visible = false;
+            lobbyHudShow(false);
 
             shopPreviewIndex = Math.max(0, CAR_MODELS.findIndex(c => c.id === saveData.selectedCar));
             shopWorldIndex = Math.max(0, THEMES.findIndex(t => t.id === saveData.selectedTheme));
@@ -4907,6 +4922,7 @@
             camera.lookAt(0, 1.0, -10);
 
             updateUIStats();
+            if (shopReturnScreen === 'LOBBY') { enterLobby(); return; }
             if (shopReturnScreen === 'GAMEOVER') {
                 gameState = 'GAMEOVER';
                 gameoverScreen.classList.remove('hidden');
@@ -5926,8 +5942,7 @@
             const myKey = normalizeUsername(saveData.accountUsername);
             const myProf = getMyProfileDoc();
             const reqCount = (myProf?.incomingRequests || []).length;
-            const pendingDuels = allDuelsCache.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
-            const total = reqCount + pendingDuels + getMyUnclaimedGifts().length;
+            const total = reqCount + getMyUnclaimedGifts().length;
             if (total > 0) { badge.textContent = total; badge.classList.remove('hidden'); }
             else badge.classList.add('hidden');
         }
@@ -5950,10 +5965,10 @@
         function closeSocialModal() { document.getElementById('social-modal').classList.add('hidden'); }
 
         function switchSocialTab(tabName) {
-            ['friends', 'search', 'duels', 'inbox', 'profile'].forEach(p => {
+            ['friends', 'search', 'inbox', 'profile'].forEach(p => {
                 document.getElementById('panel-' + p).classList.toggle('hidden', p !== tabName);
             });
-            ['friends', 'search', 'duels', 'inbox'].forEach(t => {
+            ['friends', 'search', 'inbox'].forEach(t => {
                 const btn = document.getElementById('social-tab-' + t);
                 if (!btn) return;
                 btn.className = t === tabName
@@ -6426,15 +6441,8 @@
                                 <div class="text-[11px] text-slate-400">Record: <span class="text-cyan-400 font-semibold">${fProf.highScore || 0}</span> &bull; <span class="${fStatus.isOnline ? 'text-emerald-400 font-semibold' : 'text-slate-500'}">${fStatus.label}</span></div>
                             </div>
                         </div>
-                        <button class="btn-challenge-quick px-3 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 font-arcade text-xs font-bold text-white uppercase cursor-pointer">Live 1v1</button>
                     `;
-                    card.onclick = (e) => {
-                        if (e.target.closest('.btn-challenge-quick')) {
-                            startGame({ isChallenger: true, opponentName: fProf.username, targetScore: null, duelId: null });
-                        } else {
-                            openFriendProfile(fKey);
-                        }
-                    };
+                    card.onclick = () => openFriendProfile(fKey);
                     friendsListEl.appendChild(card);
                 });
             }
@@ -6468,34 +6476,6 @@
                 });
             }
 
-            const duelsListEl = document.getElementById('duels-list');
-            const myDuels = allDuelsCache.filter(d => d.challengerLower === myKey || d.targetLower === myKey).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            const incomingCount = myDuels.filter(d => d.targetLower === myKey && d.status === 'PENDING').length;
-            document.getElementById('duels-count').textContent = incomingCount;
-
-            if (myDuels.length === 0) {
-                duelsListEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Nog geen 1v1 duels gespeeld. Daag een vriend uit!</div>`;
-            } else {
-                duelsListEl.innerHTML = '';
-                myDuels.slice(0, 10).forEach(d => {
-                    const isIncoming = d.targetLower === myKey;
-                    const card = document.createElement('div');
-                    card.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5 space-y-2';
-                    if (d.status === 'PENDING' && isIncoming) {
-                        card.innerHTML = `
-                            <div class="flex justify-between items-center"><span class="text-xs font-bold text-amber-300 uppercase">Uitdaging van ${d.challengerName}!</span><span class="font-arcade text-xs text-slate-300">Doel: ${d.challengerScore}</span></div>
-                            <button class="w-full py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 font-arcade text-xs font-bold text-white uppercase cursor-pointer">Speel Tegen-Run!</button>
-                        `;
-                        card.querySelector('button').onclick = () => startGame({ isChallenger: false, opponentName: d.challengerName, targetScore: d.challengerScore, duelId: d.id });
-                    } else if (d.status === 'PENDING') {
-                        card.innerHTML = `<div class="text-xs text-slate-300">Wachten op <strong>${d.targetName}</strong> (Jouw score: <span class="text-cyan-400 font-bold">${d.challengerScore}</span>)</div>`;
-                    } else {
-                        const iWon = d.winnerLower === myKey;
-                        card.innerHTML = `<div class="flex justify-between items-center text-xs"><span class="font-bold ${d.winnerLower === 'TIE' ? 'text-amber-300' : (iWon ? 'text-emerald-400' : 'text-rose-400')}">${d.winnerLower === 'TIE' ? 'GELIJKSPEL' : (iWon ? 'GEWONNEN!' : 'VERLOREN')}</span><span class="text-slate-300">${d.challengerName} (${d.challengerScore}) vs ${d.targetName} (${d.targetScore})</span></div>`;
-                    }
-                    duelsListEl.appendChild(card);
-                });
-            }
         }
 
         // ==========================================
@@ -6503,7 +6483,12 @@
         // ==========================================
         bindClick('btn-start', () => startGame(null));
         bindClick('btn-restart', () => startGame(null));
-        bindClick('btn-back-home', returnToHomeScreen);
+        bindClick('btn-back-home', () => { if (lobbyContext) enterLobby(); else returnToHomeScreen(); });
+        bindClick('btn-open-lobby-start', enterLobby);
+        bindClick('btn-lobby-home', exitLobby);
+        bindClick('btn-lobby-leave', () => lobbyLeave());
+        bindClick('btn-lobby-leave2', () => lobbyLeave());
+        bindClick('btn-lobby-home2', exitLobby);
         bindClick('btn-exit-hole-mode', exitHoleGame);
         bindClick('btn-hole-world2', () => {
             showToast('Welkom in de Mega-Stad (Wereld 2)! Je start weer bij grootte 1.0 (doel: 100.0)!');
@@ -6539,21 +6524,15 @@
         bindClick('btn-close-shop', closeShop);
 
         bindClick('btn-open-social-start', () => openSocialModal('friends'));
-        bindClick('btn-open-social-gameover', () => openSocialModal('friends'));
+        bindClick('btn-open-social-gameover', enterLobby);
         bindClick('btn-close-social', closeSocialModal);
         bindClick('btn-auth-register', handleAccountRegister);
         bindClick('btn-auth-login', handleAccountLogin);
         bindClick('btn-auth-logout', handleAccountLogout);
         bindClick('social-tab-friends', () => { switchSocialTab('friends'); renderSocialDashboard(); });
         bindClick('social-tab-search', () => { switchSocialTab('search'); renderSocialDashboard(); });
-        bindClick('social-tab-duels', () => { switchSocialTab('duels'); renderSocialDashboard(); });
         bindClick('btn-search-player', renderSocialDashboard);
         bindClick('btn-back-to-friends', () => { switchSocialTab('friends'); renderSocialDashboard(); });
-
-        bindClick('btn-challenge-profile-friend', () => {
-            if (!selectedFriendProfile) return;
-            startGame({ isChallenger: true, opponentName: selectedFriendProfile.username, targetScore: null, duelId: null });
-        });
 
         bindClick('btn-remove-profile-friend', () => {
             if (!selectedFriendProfile) return;
@@ -6570,9 +6549,895 @@
             showToast(`Je hebt €50 muntjes gegift aan ${selectedFriendProfile.username}! Ze staan in zijn of haar Inbox.`);
         });
 
+        // ==========================================
+        // 12B. LOBBY, WACHTRIJ & TEAMMATCHES (1v1 / 2v2 / 3v3)
+        // ==========================================
+        const MATCH_DURATION_MS = 90000;     // een match duurt maximaal 90 seconden per speler
+        const MATCH_VOTE_MS = 20000;         // tijd om op een map te stemmen
+        const MATCH_COUNTDOWN_MS = 5000;     // aftelling voor de start
+        const MATCH_PRIZE = 2000;            // munten voor elke speler van het winnende team
+        const LOBBY_STALE_MS = 25000;        // wie zo lang niets laat horen telt niet meer mee in de wachtrij
+        const LOBBY_MODES = { '1v1': 2, '2v2': 4, '3v3': 6 };
+        const TEAM_NAMES = ['Blauw', 'Rood'];
+        const TEAM_COLORS = ['#38bdf8', '#fb7185'];
+
+        // Nieuwe, aparte maps voor teammatches (staan niet in de winkel)
+        const MATCH_MAPS = [
+            { id: 'neon_stad', name: 'Neon Stad', emoji: '\u{1F303}', desc: 'Donkere skyline met neonlijnen', sky: 0x050816, fog: 0x0b1026, ground: 0x0f172a, road: 0x111827, line: 0x22d3ee, accent: 0xf0abfc, curbA: 0x22d3ee, curbB: 0xf0abfc, treeType: 'neon', speedMul: 1.0 },
+            { id: 'zonsondergang', name: 'Zonsondergang Woestijn', emoji: '\u{1F305}', desc: 'Oranje lucht, rode rotsen en cactussen', sky: 0xf97316, fog: 0xfdba74, ground: 0xc2410c, road: 0x3f2a1d, line: 0xfde68a, accent: 0x65a30d, curbA: 0xfde68a, curbB: 0x9a3412, treeType: 'cactus', speedMul: 1.05 },
+            { id: 'ruimte_snelweg', name: 'Ruimte Snelweg', emoji: '\u{1F680}', desc: 'Razendsnel door de sterrenstelsels', sky: 0x0b0720, fog: 0x1e1b4b, ground: 0x1e1b4b, road: 0x0f0a2a, line: 0xa78bfa, accent: 0x38bdf8, curbA: 0xa78bfa, curbB: 0x38bdf8, treeType: 'neon', speedMul: 1.15 },
+            { id: 'bos_moeras', name: 'Mistig Moeras', emoji: '\u{1F332}', desc: 'Groene mist, rustig tempo, veel obstakels', sky: 0x14532d, fog: 0x1f6f43, ground: 0x14301f, road: 0x1c2a22, line: 0xbef264, accent: 0x22c55e, curbA: 0xbef264, curbB: 0x166534, treeType: 'round', speedMul: 0.95 }
+        ];
+
+        function hashStr(str) {
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+            return h >>> 0;
+        }
+
+        function mulberry32(a) {
+            return function () {
+                a |= 0; a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        // Tijdens een teammatch krijgt iedereen precies dezelfde baan (zelfde seed); anders is het gewoon willekeurig.
+        function rr() { return runRng ? runRng() : Math.random(); }
+        function getMatchMap(id) { return MATCH_MAPS.find(m => m.id === id) || MATCH_MAPS[0]; }
+
+        // ---------- 3D huisje ----------
+        let lobbyCar = { x: 0, z: 11, heading: 0, speed: 0 };
+        let lobbyCamYaw = 0;
+        let lobbyCircleLatch = '';
+        let lobbyCircleMeshes = [];
+        const lobbyKeys = { up: false, down: false, left: false, right: false };
+        const LOBBY_GARAGE = { x: -15, z: -9, r: 2.9 };
+        const LOBBY_RUNNER = { x: 15, z: -9, r: 2.9 };
+
+        function makeLabelSprite(text, color) {
+            const cv = document.createElement('canvas');
+            cv.width = 512; cv.height = 128;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = 'rgba(15,23,42,0.82)';
+            ctx.fillRect(0, 0, 512, 128);
+            ctx.strokeStyle = color; ctx.lineWidth = 6;
+            ctx.strokeRect(3, 3, 506, 122);
+            ctx.font = 'bold 54px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = color;
+            ctx.fillText(text, 256, 68);
+            const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+            spr.scale.set(5.2, 1.3, 1);
+            return spr;
+        }
+
+        function buildLobby() {
+            if (lobbyGroup) return;
+            lobbyGroup = new THREE.Group();
+            const HW = 24, HD = 17, WH = 4.6;   // halve breedte, halve diepte, wandhoogte
+            const mat = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.85 }, extra || {}));
+            const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); lobbyGroup.add(o); return o; };
+
+            // Vloer met houten schaakbord-tegels
+            const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+            const cx2 = cv.getContext('2d');
+            cx2.fillStyle = '#8b6b4a'; cx2.fillRect(0, 0, 128, 128);
+            cx2.fillStyle = '#7a5c3d'; cx2.fillRect(0, 0, 64, 64); cx2.fillRect(64, 64, 64, 64);
+            cx2.strokeStyle = 'rgba(0,0,0,0.18)'; cx2.lineWidth = 2; cx2.strokeRect(0, 0, 128, 128);
+            const tex = new THREE.CanvasTexture(cv);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(HW, HD);
+            const floor = new THREE.Mesh(new THREE.BoxGeometry(HW * 2, 0.4, HD * 2), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+            floor.position.y = -0.2;
+            lobbyGroup.add(floor);
+
+            // Wanden met plint
+            const wallMain = mat(0xf3e6cf);
+            const wallSide = mat(0xe7d9c0);
+            const trim = mat(0x5b3a22);
+            box(HW * 2 + 1, WH, 0.8, 0, WH / 2, -HD, wallMain);
+            box(HW * 2 + 1, WH, 0.8, 0, WH / 2, HD, wallSide);
+            box(0.8, WH, HD * 2, -HW, WH / 2, 0, wallSide);
+            box(0.8, WH, HD * 2, HW, WH / 2, 0, wallSide);
+            box(HW * 2, 0.5, 0.3, 0, 0.25, -HD + 0.5, trim);
+            box(HW * 2, 0.5, 0.3, 0, 0.25, HD - 0.5, trim);
+            box(0.3, 0.5, HD * 2, -HW + 0.5, 0.25, 0, trim);
+            box(0.3, 0.5, HD * 2, HW - 0.5, 0.25, 0, trim);
+            // balken langs het plafond
+            box(HW * 2, 0.4, 0.5, 0, WH - 0.2, -HD + 0.6, trim);
+            box(HW * 2, 0.4, 0.5, 0, WH - 0.2, HD - 0.6, trim);
+
+            // Tapijten
+            const rugA = new THREE.Mesh(new THREE.PlaneGeometry(18, 11).rotateX(-Math.PI / 2), mat(0x7f1d1d, { roughness: 1 }));
+            rugA.position.set(0, 0.01, 4);
+            const rugB = new THREE.Mesh(new THREE.PlaneGeometry(16, 9).rotateX(-Math.PI / 2), mat(0xb91c1c, { roughness: 1 }));
+            rugB.position.set(0, 0.012, 4);
+            const rugC = new THREE.Mesh(new THREE.PlaneGeometry(13, 6).rotateX(-Math.PI / 2), mat(0xb7791f, { roughness: 1 }));
+            rugC.position.set(0, 0.014, 4);
+            const rugD = new THREE.Mesh(new THREE.PlaneGeometry(9, 12).rotateX(-Math.PI / 2), mat(0x1e3a5f, { roughness: 1 }));
+            rugD.position.set(0, 0.011, -9);
+            lobbyGroup.add(rugA, rugB, rugC, rugD);
+
+            // Cirkels (garage links, runner rechts)
+            [[LOBBY_GARAGE, 0xfacc15, 'GARAGE'], [LOBBY_RUNNER, 0xe879f9, 'ENDLESS RUNNER']].forEach(([c, col, label]) => {
+                const disc = new THREE.Mesh(new THREE.CircleGeometry(c.r, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35 }));
+                disc.position.set(c.x, 0.03, c.z);
+                const ring = new THREE.Mesh(new THREE.RingGeometry(c.r - 0.22, c.r, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col }));
+                ring.position.set(c.x, 0.04, c.z);
+                const spr = makeLabelSprite(label, '#' + col.toString(16).padStart(6, '0'));
+                spr.position.set(c.x, 3.6, c.z);
+                spr.scale.set(6.4, 1.6, 1);
+                const lamp = new THREE.PointLight(col, 0.9, 14);
+                lamp.position.set(c.x, 3, c.z);
+                lobbyGroup.add(disc, ring, spr, lamp);
+                lobbyCircleMeshes.push(disc);
+            });
+
+            // Open haard met vuur (achterwand midden)
+            const stone = mat(0x78716c, { roughness: 1 });
+            box(7, 3.4, 1.6, 0, 1.7, -HD + 1.2, stone);
+            box(4, 2.2, 0.6, 0, 1.2, -HD + 2.05, mat(0x0c0a09));
+            const fire = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+            fire.position.set(0, 0.9, -HD + 2.37);
+            lobbyGroup.add(fire);
+            box(8, 0.3, 2, 0, 3.5, -HD + 1.3, mat(0x7c2d12));
+            const fireLight = new THREE.PointLight(0xff8a3d, 1.2, 22);
+            fireLight.position.set(0, 1.5, -HD + 4);
+            lobbyGroup.add(fireLight);
+            [-2.6, -1.3, 1.3, 2.6].forEach((sx, i) => box(0.6, 1.0, 0.25, sx, 3.15 - 0.2, -HD + 2.2, mat([0xdc2626, 0x16a34a, 0xdc2626, 0x16a34a][i])));
+
+            // Ramen in de achterwand (met sneeuwlicht)
+            [-17, -9, 9, 17].forEach(wx => {
+                box(4.4, 2.8, 0.3, wx, 2.6, -HD + 0.55, trim);
+                const pane = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.2), new THREE.MeshBasicMaterial({ color: 0xbfdbfe }));
+                pane.position.set(wx, 2.6, -HD + 0.72);
+                lobbyGroup.add(pane);
+                box(0.15, 2.2, 0.1, wx, 2.6, -HD + 0.74, trim);
+                box(3.8, 0.15, 0.1, wx, 2.6, -HD + 0.74, trim);
+                box(0.6, 0.3, 0.5, wx - 1, 2.6 - 1.45, -HD + 1, mat(0xffffff));
+            });
+
+            // Schilderijen en vlaggen aan de zijwanden
+            const frameCols = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7];
+            for (let i = 0; i < 5; i++) {
+                const z = -11 + i * 5.5;
+                box(0.25, 2.2, 3, -HW + 0.55, 2.7, z, trim);
+                box(0.2, 1.8, 2.6, -HW + 0.7, 2.7, z, mat(frameCols[i], { emissive: frameCols[i], emissiveIntensity: 0.15 }));
+                box(0.25, 2.2, 3, HW - 0.55, 2.7, z, trim);
+                box(0.2, 1.8, 2.6, HW - 0.7, 2.7, z, mat(frameCols[(i + 2) % 5], { emissive: frameCols[(i + 2) % 5], emissiveIntensity: 0.15 }));
+            }
+
+            // Geblokte racevlaggen boven de cirkels
+            const flagCv = document.createElement('canvas'); flagCv.width = flagCv.height = 64;
+            const fctx = flagCv.getContext('2d');
+            for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { fctx.fillStyle = (i + j) % 2 ? '#111' : '#fff'; fctx.fillRect(i * 8, j * 8, 8, 8); }
+            const flagMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(flagCv), side: THREE.DoubleSide });
+            [LOBBY_GARAGE, LOBBY_RUNNER].forEach(c => {
+                [-1, 1].forEach(sd => {
+                    box(0.12, 3.4, 0.12, c.x + sd * (c.r + 0.4), 1.7, c.z - 1.2, mat(0xe2e8f0));
+                    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1), flagMat);
+                    fl.position.set(c.x + sd * (c.r + 1.2), 3.0, c.z - 1.2);
+                    lobbyGroup.add(fl);
+                });
+            });
+
+            // Zithoek links-midden: twee banken, salontafel, tv-meubel
+            const sofaMat = mat(0x9f1239);
+            const sofa = (x, z, rot) => {
+                const g = new THREE.Group();
+                const seat = new THREE.Mesh(new THREE.BoxGeometry(6, 0.9, 2.2), sofaMat); seat.position.y = 0.45;
+                const back = new THREE.Mesh(new THREE.BoxGeometry(6, 1.5, 0.6), sofaMat); back.position.set(0, 1.2, -0.95);
+                const armL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.3, 2.2), sofaMat); armL.position.set(-3.1, 0.65, 0);
+                const armR = armL.clone(); armR.position.x = 3.1;
+                [-1.8, 0, 1.8].forEach(px => { const p = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 1.5), mat(0xbe123c)); p.position.set(px, 1.0, 0.1); g.add(p); });
+                g.add(seat, back, armL, armR);
+                g.position.set(x, 0, z); g.rotation.y = rot;
+                lobbyGroup.add(g);
+            };
+            sofa(-9, -9, 0);
+            sofa(-9, -4.2, Math.PI);
+            const cTable = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.15, 28), mat(0x92400e));
+            cTable.position.set(-9, 0.85, -6.6);
+            const cLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.85, 12), mat(0x78350f));
+            cLeg.position.set(-9, 0.42, -6.6);
+            lobbyGroup.add(cTable, cLeg);
+            box(0.5, 0.5, 0.5, -9.4, 1.18, -6.6, mat(0xfacc15, { emissive: 0xfacc15, emissiveIntensity: 0.4 }));
+
+            // Bibliotheek / trofeeënkast rechtsachter
+            for (let i = 0; i < 3; i++) {
+                const bx = 9 + i * 4.2;
+                box(3.6, 3.6, 0.9, bx, 1.8, -HD + 1, mat(0x6b3f1d));
+                for (let r = 0; r < 4; r++) {
+                    box(3.3, 0.1, 0.85, bx, 0.5 + r * 0.9, -HD + 1.05, mat(0x3f2410));
+                    for (let b = 0; b < 8; b++) {
+                        const bc = [0xef4444, 0x3b82f6, 0x22c55e, 0xfacc15, 0xa855f7, 0xf97316][(b + r + i) % 6];
+                        box(0.28, 0.65, 0.5, bx - 1.4 + b * 0.4, 0.88 + r * 0.9, -HD + 1.15, mat(bc));
+                    }
+                }
+            }
+            // Trofeeën
+            [[7, 0.9], [11.2, 1.8]].forEach(([tx, ty]) => {
+                const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.2, 0.55, 14), mat(0xfacc15, { metalness: 0.8, roughness: 0.25, emissive: 0x854d0e, emissiveIntensity: 0.3 }));
+                cup.position.set(tx, ty + 3.9, -HD + 1.15);
+                lobbyGroup.add(cup);
+            });
+
+            // Tv met scherm (linkerwand)
+            box(0.5, 2.4, 4.4, -HW + 1, 2.4, 6, mat(0x111827));
+            const tv = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+            tv.rotation.y = Math.PI / 2;
+            tv.position.set(-HW + 1.27, 2.4, 6);
+            lobbyGroup.add(tv);
+            box(1.2, 1, 6, -HW + 1.4, 0.5, 6, mat(0x44403c));
+
+            // Statafels met lampen, planten, cadeaus en kerstbomen
+            const lampAt = (x, z) => {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3, 8), mat(0x334155)); pole.position.set(x, 1.5, z);
+                const shade = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfde68a })); shade.position.set(x, 3.1, z);
+                lobbyGroup.add(pole, shade);
+            };
+            [[-21, 13], [21, 13], [-21, -2], [21, -2], [-4, -14], [4, -14]].forEach(([x, z]) => lampAt(x, z));
+            const plant = (x, z) => {
+                const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.45, 0.9, 14), mat(0xc2410c)); pot.position.set(x, 0.45, z);
+                const bush = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10), mat(0x15803d)); bush.position.set(x, 1.7, z);
+                lobbyGroup.add(pot, bush);
+            };
+            [[-22, 8], [22, 8], [-22, -14], [22, -14], [-14, 15.5], [14, 15.5], [0, 15.5]].forEach(([x, z]) => plant(x, z));
+            [[-21.5, -15.5], [21.5, -15.5], [-21.5, 15.5], [21.5, 15.5], [-19, 1], [19, 1]].forEach(([x, z]) => {
+                const tree = createChristmasTreeProp(0x15803d);
+                tree.position.set(x, 0, z);
+                tree.scale.setScalar(1.25);
+                lobbyGroup.add(tree);
+                [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e].forEach((gc, i) => {
+                    const a = i * 1.7 + x;
+                    const gift = box(0.9, 0.7, 0.9, x + Math.cos(a) * 1.9, 0.35, z + Math.sin(a) * 1.9, mat(gc));
+                    gift.rotation.y = a;
+                    box(0.95, 0.12, 0.2, x + Math.cos(a) * 1.9, 0.72, z + Math.sin(a) * 1.9, mat(0xffffff)).rotation.y = a;
+                });
+            });
+
+            // Kerstverlichting langs de wanden
+            const bulbGeo = new THREE.SphereGeometry(0.16, 8, 6);
+            const bulbCols = [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6];
+            for (let i = 0; i < 44; i++) {
+                const x = -HW + 1.5 + i * ((HW * 2 - 3) / 43);
+                const y = WH - 0.9 + Math.sin(i * 0.9) * 0.2;
+                const b1 = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: bulbCols[i % 4] })); b1.position.set(x, y, -HD + 1);
+                const b2 = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: bulbCols[(i + 1) % 4] })); b2.position.set(x, y, HD - 1);
+                lobbyGroup.add(b1, b2);
+            }
+            for (let i = 0; i < 26; i++) {
+                const z = -HD + 2 + i * ((HD * 2 - 4) / 25);
+                const y = WH - 0.9 + Math.sin(i * 0.9) * 0.2;
+                const b1 = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: bulbCols[i % 4] })); b1.position.set(-HW + 1, y, z);
+                const b2 = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: bulbCols[(i + 2) % 4] })); b2.position.set(HW - 1, y, z);
+                lobbyGroup.add(b1, b2);
+            }
+
+            // Zachte vulling zodat het huis helder genoeg is
+            lobbyGroup.add(new THREE.HemisphereLight(0xfff1d6, 0x6b4a2a, 0.12));
+
+            lobbyGroup.visible = false;
+            scene.add(lobbyGroup);
+        }
+
+        function lobbyHudShow(show) {
+            const el = document.getElementById('lobby-hud');
+            if (el) el.classList.toggle('hidden', !show);
+        }
+
+        function enterLobby() {
+            ensureAudioReady();
+            if (!scene || !playerCar) return;
+            isGameOverProcessing = false;
+            lobbyContext = true;
+            activeMatch = null;
+            runRng = null;
+            clearRunnerLiveState();
+            resetEntities();
+            if (holeGroup) { scene.remove(holeGroup); holeGroup = null; }
+            buildLobby();
+            lobbyGroup.visible = true;
+            roadGroup.visible = false;
+            showroomFloor.visible = false;
+            scene.background = new THREE.Color(0x1e293b);
+            scene.fog = new THREE.FogExp2(0x1e293b, 0.006);
+
+            buildCarMesh(saveData.selectedCar, getSelectedPaint().hexNum);
+            lobbyCar = { x: 0, z: 11, heading: 0, speed: 0 };
+            lobbyCamYaw = 0;
+            lobbyCircleLatch = 'start';
+            Object.keys(lobbyKeys).forEach(k => { lobbyKeys[k] = false; });
+            playerCar.visible = true;
+            playerCar.position.set(0, 0, 11);
+            playerCar.rotation.set(0, 0, 0);
+            camera.position.set(0, 4.6, 18.5);
+            camera.lookAt(0, 1, 8);
+
+            closeSocialModal();
+            startScreen.classList.add('hidden');
+            gameoverScreen.classList.add('hidden');
+            hud.classList.add('hidden');
+            holeHud.classList.add('hidden');
+            shopModal.classList.add('hidden');
+            document.getElementById('active-quest-hud').classList.add('hidden');
+            document.getElementById('spectator-hud').classList.add('hidden');
+            const startMain = document.getElementById('start-main-controls');
+            if (startMain) startMain.classList.add('hidden');
+
+            gameState = 'LOBBY';
+            lobbyHudShow(true);
+            updateUIStats();
+            renderLobbyUI();
+            sendImmediatePresenceHeartbeat('LOBBY');
+            lobbyCheckPendingMatch();
+        }
+
+        async function exitLobby() {
+            await lobbyLeave();
+            returnToHomeScreen();
+        }
+
+        function lobbyUseGarage() {
+            lobbyCar.speed = 0;
+            Object.keys(lobbyKeys).forEach(k => { lobbyKeys[k] = false; });
+            lobbyHudShow(false);
+            openShop('LOBBY');
+        }
+
+        function lobbyUseRunner() {
+            lobbyCar.speed = 0;
+            Object.keys(lobbyKeys).forEach(k => { lobbyKeys[k] = false; });
+            lobbyHudShow(false);
+            startGame(null);
+        }
+
+        function updateLobbyFrame() {
+            const maxF = 0.24, maxR = -0.1;
+            if (lobbyKeys.up) lobbyCar.speed = Math.min(maxF, lobbyCar.speed + 0.014);
+            else if (lobbyKeys.down) lobbyCar.speed = Math.max(maxR, lobbyCar.speed - 0.014);
+            else lobbyCar.speed *= 0.93;
+            if (Math.abs(lobbyCar.speed) < 0.002) lobbyCar.speed = 0;
+
+            const steer = 0.045 * Math.min(1, Math.abs(lobbyCar.speed) / 0.08) * (lobbyCar.speed >= 0 ? 1 : -1);
+            if (lobbyKeys.left) lobbyCar.heading += steer;
+            if (lobbyKeys.right) lobbyCar.heading -= steer;
+
+            lobbyCar.x += -Math.sin(lobbyCar.heading) * lobbyCar.speed;
+            lobbyCar.z += -Math.cos(lobbyCar.heading) * lobbyCar.speed;
+            lobbyCar.x = Math.max(-22.2, Math.min(22.2, lobbyCar.x));
+            lobbyCar.z = Math.max(-15.4, Math.min(15.4, lobbyCar.z));
+
+            playerCar.position.set(lobbyCar.x, 0, lobbyCar.z);
+            playerCar.rotation.set(0, lobbyCar.heading, 0);
+            carWheels.forEach(w => { w.rotation.x -= lobbyCar.speed * 1.2; });
+
+            // Volgcamera vlak achter en boven de auto (derde persoon)
+            let dy = lobbyCar.heading - lobbyCamYaw;
+            while (dy > Math.PI) dy -= Math.PI * 2;
+            while (dy < -Math.PI) dy += Math.PI * 2;
+            lobbyCamYaw += dy * 0.06;
+            const camX = Math.max(-23, Math.min(23, lobbyCar.x + Math.sin(lobbyCamYaw) * 7.5));
+            const camZ = Math.max(-16.2, Math.min(16.2, lobbyCar.z + Math.cos(lobbyCamYaw) * 7.5));
+            camera.position.lerp(new THREE.Vector3(camX, 4.6, camZ), 0.18);
+            camera.lookAt(lobbyCar.x - Math.sin(lobbyCamYaw) * 3, 1.0, lobbyCar.z - Math.cos(lobbyCamYaw) * 3);
+
+            const t = Date.now();
+            lobbyCircleMeshes.forEach((m, i) => { m.material.opacity = 0.28 + 0.14 * Math.sin(t * 0.004 + i * 1.7); });
+
+            const dG = Math.hypot(lobbyCar.x - LOBBY_GARAGE.x, lobbyCar.z - LOBBY_GARAGE.z);
+            const dR = Math.hypot(lobbyCar.x - LOBBY_RUNNER.x, lobbyCar.z - LOBBY_RUNNER.z);
+            if (dG < LOBBY_GARAGE.r - 0.6) {
+                if (lobbyCircleLatch !== 'garage') { lobbyCircleLatch = 'garage'; lobbyUseGarage(); }
+            } else if (dR < LOBBY_RUNNER.r - 0.6) {
+                if (lobbyCircleLatch !== 'runner') { lobbyCircleLatch = 'runner'; lobbyUseRunner(); }
+            } else if (dG > LOBBY_GARAGE.r + 0.3 && dR > LOBBY_RUNNER.r + 0.3) {
+                lobbyCircleLatch = '';
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (gameState !== 'LOBBY') return;
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            const k = e.key;
+            if (k === 'ArrowUp' || k === 'w' || k === 'W') { lobbyKeys.up = true; e.preventDefault(); }
+            if (k === 'ArrowDown' || k === 's' || k === 'S') { lobbyKeys.down = true; e.preventDefault(); }
+            if (k === 'ArrowLeft' || k === 'a' || k === 'A') { lobbyKeys.left = true; e.preventDefault(); }
+            if (k === 'ArrowRight' || k === 'd' || k === 'D') { lobbyKeys.right = true; e.preventDefault(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            const k = e.key;
+            if (k === 'ArrowUp' || k === 'w' || k === 'W') lobbyKeys.up = false;
+            if (k === 'ArrowDown' || k === 's' || k === 'S') lobbyKeys.down = false;
+            if (k === 'ArrowLeft' || k === 'a' || k === 'A') lobbyKeys.left = false;
+            if (k === 'ArrowRight' || k === 'd' || k === 'D') lobbyKeys.right = false;
+        });
+
+        // ---------- Wachtrij en matches (Firestore) ----------
+        let lobbySession = null; // { id, mode, key, unsub, doc, started, joining, lastBeat, lastScorePush, starting, finalizing, reportedDone }
+
+        function lobbyRef(id) { return doc(db, 'artifacts', appId, 'public', 'data', 'lobbies', id); }
+        function lobbyKey() { return normalizeUsername(saveData.accountUsername); }
+
+        function lobbyBlocker() {
+            if (!saveData.accountUsername) return 'Maak eerst een account (Account & Vrienden) om online te kunnen spelen.';
+            if (!db || !fbUser) return 'Online spelen werkt alleen met internet. Rondrijden in het huisje kan wel.';
+            return '';
+        }
+
+        async function lobbyJoin(mode) {
+            const block = lobbyBlocker();
+            if (block) { showToast(block); renderLobbyUI(); return; }
+            if (!LOBBY_MODES[mode]) return;
+            if (lobbySession && lobbySession.joining) return;
+            if (lobbySession && lobbySession.doc && ['VOTING', 'PLAYING'].includes(lobbySession.doc.status)) {
+                showToast('Er is al een match bezig. Maak die eerst af.');
+                return;
+            }
+            if (lobbySession) await lobbyLeave();
+
+            const key = lobbyKey();
+            const cap = LOBBY_MODES[mode];
+            const sess = { id: null, mode, key, unsub: null, doc: null, started: false, joining: true, lastBeat: Date.now(), lastScorePush: 0, starting: false, finalizing: false, reportedDone: false };
+            lobbySession = sess;
+            renderLobbyUI();
+            try {
+                const pointerRef = lobbyRef('open_' + mode);
+                const id = await runTransaction(db, async (tx) => {
+                    const now = Date.now();
+                    const ptrSnap = await tx.get(pointerRef);
+                    const openId = ptrSnap.exists() ? (ptrSnap.data().lobbyId || '') : '';
+                    let data = null;
+                    let ref = null;
+                    if (openId) {
+                        ref = lobbyRef(openId);
+                        const s = await tx.get(ref);
+                        if (s.exists()) data = s.data();
+                    }
+                    if (data && data.status === 'WAITING' && now - (data.createdAt || 0) < 20 * 60 * 1000) {
+                        const players = {};
+                        Object.entries(data.players || {}).forEach(([k, p]) => {
+                            if (k !== key && now - (p.seen || 0) < LOBBY_STALE_MS) players[k] = p;
+                        });
+                        const counts = [0, 0];
+                        Object.values(players).forEach(p => { counts[p.team === 1 ? 1 : 0]++; });
+                        const team = counts[0] <= counts[1] ? 0 : 1;
+                        players[key] = { name: saveData.accountUsername, team, seen: now, joinedAt: now };
+                        const upd = { players };
+                        if (Object.keys(players).length >= cap) {
+                            upd.status = 'VOTING';
+                            upd.voteEndsAt = now + MATCH_VOTE_MS;
+                            upd.votes = {};
+                            tx.set(pointerRef, { lobbyId: '' });
+                        }
+                        tx.update(ref, upd);
+                        return openId;
+                    }
+                    const newId = 'm' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+                    tx.set(lobbyRef(newId), {
+                        mode, capacity: cap, status: 'WAITING', createdAt: now,
+                        players: { [key]: { name: saveData.accountUsername, team: 0, seen: now, joinedAt: now } },
+                        votes: {}, scores: {}, done: {}
+                    });
+                    tx.set(pointerRef, { lobbyId: newId });
+                    return newId;
+                });
+                if (lobbySession !== sess) return; // intussen verlaten
+                sess.id = id;
+                sess.joining = false;
+                sess.unsub = onSnapshot(lobbyRef(id), (snap) => {
+                    if (lobbySession !== sess) return;
+                    sess.doc = snap.exists() ? snap.data() : null;
+                    lobbyOnDoc();
+                }, () => {});
+            } catch (err) {
+                if (lobbySession === sess) lobbySession = null;
+                showToast('Wachtrij starten mislukt. Probeer het zo nog eens.');
+                renderLobbyUI();
+            }
+        }
+
+        async function lobbyLeave() {
+            const s = lobbySession;
+            if (!s) return;
+            lobbySession = null;
+            if (s.unsub) { try { s.unsub(); } catch (e) {} }
+            if (s.id && db) {
+                try {
+                    await runTransaction(db, async (tx) => {
+                        const ref = lobbyRef(s.id);
+                        const snap = await tx.get(ref);
+                        if (!snap.exists()) return;
+                        const d = snap.data();
+                        if (d.status === 'WAITING') {
+                            const players = { ...(d.players || {}) };
+                            delete players[s.key];
+                            tx.update(ref, { players });
+                        } else if (d.status === 'VOTING' || d.status === 'PLAYING') {
+                            if (!(d.done && d.done[s.key])) tx.update(ref, { ['done.' + s.key]: true });
+                        }
+                    });
+                } catch (e) {}
+            }
+            renderLobbyUI();
+        }
+
+        function lobbyVote(mapId) {
+            const s = lobbySession;
+            if (!s || !s.doc || s.doc.status !== 'VOTING' || !MATCH_MAPS.some(m => m.id === mapId)) return;
+            s.doc.votes = { ...(s.doc.votes || {}), [s.key]: mapId };
+            renderLobbyUI();
+            updateDoc(lobbyRef(s.id), { ['votes.' + s.key]: mapId }).catch(() => {});
+        }
+
+        async function lobbyStartMatch(s) {
+            if (s.starting) return;
+            s.starting = true;
+            try {
+                await runTransaction(db, async (tx) => {
+                    const ref = lobbyRef(s.id);
+                    const snap = await tx.get(ref);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    if (d.status !== 'VOTING') return;
+                    const tally = {};
+                    Object.values(d.votes || {}).forEach(m => { if (MATCH_MAPS.some(x => x.id === m)) tally[m] = (tally[m] || 0) + 1; });
+                    let best = -1;
+                    let cands = [];
+                    MATCH_MAPS.forEach(m => {
+                        const c = tally[m.id] || 0;
+                        if (c > best) { best = c; cands = [m.id]; } else if (c === best) cands.push(m.id);
+                    });
+                    const h = hashStr(s.id + ':' + d.voteEndsAt);
+                    const startAt = Date.now() + MATCH_COUNTDOWN_MS;
+                    tx.update(ref, {
+                        status: 'PLAYING',
+                        mapId: cands[h % cands.length],
+                        seed: (h % 2147483646) + 1,
+                        startAt,
+                        endsAt: startAt + MATCH_DURATION_MS
+                    });
+                });
+            } catch (e) {}
+            s.starting = false;
+        }
+
+        function lobbyComputeResult(d) {
+            const teamScores = [0, 0];
+            Object.entries(d.players || {}).forEach(([k, p]) => {
+                teamScores[p.team === 1 ? 1 : 0] += Math.max(0, Math.floor((d.scores || {})[k] || 0));
+            });
+            const winnerTeam = teamScores[0] > teamScores[1] ? 0 : (teamScores[1] > teamScores[0] ? 1 : -1);
+            return { teamScores, winnerTeam };
+        }
+
+        async function lobbyFinalize(s) {
+            if (s.finalizing) return;
+            s.finalizing = true;
+            try {
+                await runTransaction(db, async (tx) => {
+                    const ref = lobbyRef(s.id);
+                    const snap = await tx.get(ref);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    if (d.status !== 'PLAYING') return;
+                    tx.update(ref, { status: 'FINISHED', result: lobbyComputeResult(d), finishedAt: Date.now() });
+                });
+            } catch (e) {}
+            s.finalizing = false;
+        }
+
+        function lobbyTeamScores(d) {
+            const t = [0, 0];
+            Object.entries(d.players || {}).forEach(([k, p]) => {
+                let v = Math.floor((d.scores || {})[k] || 0);
+                if (lobbySession && k === lobbySession.key && activeMatch && gameState === 'PLAYING') v = Math.max(v, Math.floor(score));
+                t[p.team === 1 ? 1 : 0] += v;
+            });
+            return t;
+        }
+
+        // Betaalt de prijs precies één keer uit per match
+        function lobbySettleMatch(id, d, key) {
+            if (!d || d.status !== 'FINISHED' || !d.result || !d.players || !d.players[key]) return null;
+            if (!Array.isArray(saveData.lobbyPaid)) saveData.lobbyPaid = [];
+            if (saveData.lobbyPaid.includes(id)) return null;
+            saveData.lobbyPaid.push(id);
+            if (saveData.lobbyPaid.length > 60) saveData.lobbyPaid.shift();
+            if (saveData.pendingMatchId === id) saveData.pendingMatchId = '';
+            const me = d.players[key];
+            const w = d.result.winnerTeam;
+            let prize = 0;
+            let outcome = 'LOSS';
+            if (w === -1) { prize = Math.floor(MATCH_PRIZE / 2); outcome = 'DRAW'; }
+            else if (w === (me.team === 1 ? 1 : 0)) { prize = MATCH_PRIZE; outcome = 'WIN'; saveData.duelWins = (saveData.duelWins || 0) + 1; }
+            else { saveData.duelLosses = (saveData.duelLosses || 0) + 1; }
+            saveData.coins = (saveData.coins || 0) + prize;
+            writeSaveData();
+            updateUIStats();
+            if (outcome === 'WIN') { playSound('gift'); showToast(`Jullie team heeft gewonnen! +€${prize} munten!`); }
+            else if (outcome === 'DRAW') showToast(`Gelijkspel! Elke speler krijgt €${prize}.`);
+            else showToast('Helaas, het andere team had meer punten.');
+            return { prize, outcome };
+        }
+
+        // Match gemist omdat het spel dicht ging? Dan alsnog uitbetalen bij de volgende keer in de lobby.
+        async function lobbyCheckPendingMatch() {
+            const id = saveData.pendingMatchId;
+            if (!id || lobbySession || !db || !fbUser || !saveData.accountUsername) return;
+            try {
+                const snap = await getDoc(lobbyRef(id));
+                if (!snap.exists()) { saveData.pendingMatchId = ''; writeSaveData(); return; }
+                const d = snap.data();
+                if (d.status === 'FINISHED') {
+                    lobbySettleMatch(id, d, lobbyKey());
+                    saveData.pendingMatchId = '';
+                    writeSaveData();
+                } else if (d.status === 'PLAYING' && d.endsAt && Date.now() > d.endsAt + 20000) {
+                    await lobbyFinalize({ id, finalizing: false });
+                }
+            } catch (e) {}
+        }
+
+        function lobbyOnDoc() {
+            const s = lobbySession;
+            if (!s) return;
+            const d = s.doc;
+            if (!d) { renderLobbyUI(); return; }
+            if (d.status === 'WAITING' && d.players && !d.players[s.key] && !s.joining && Date.now() - (s.rejoinAt || 0) > 3000) {
+                // Door een tijdelijke stilte uit de wachtrij gehaald: opnieuw aansluiten
+                s.rejoinAt = Date.now();
+                const mode = s.mode;
+                lobbyLeave().then(() => lobbyJoin(mode));
+                return;
+            }
+            if (d.status === 'FINISHED') {
+                const res = lobbySettleMatch(s.id, d, s.key);
+                if (res) s.settledText = true;
+            }
+            renderLobbyUI();
+            updateMatchResultBox();
+            updateMatchHud();
+        }
+
+        function lobbyTick() {
+            const s = lobbySession;
+            if (!s || !s.id || !s.doc || !db) { updateLobbyCountdown(); return; }
+            const d = s.doc;
+            const now = Date.now();
+
+            if (d.status === 'WAITING' && d.players && d.players[s.key] && now - s.lastBeat > 8000) {
+                s.lastBeat = now;
+                updateDoc(lobbyRef(s.id), { ['players.' + s.key + '.seen']: now }).catch(() => {});
+            }
+
+            if (d.status === 'VOTING') {
+                const keys = Object.keys(d.players || {});
+                const allVoted = keys.length > 0 && keys.every(k => d.votes && d.votes[k]);
+                if (now >= (d.voteEndsAt || 0) || allVoted) lobbyStartMatch(s);
+                renderLobbyUI();
+            }
+
+            if (d.status === 'PLAYING') {
+                const canRun = ['LOBBY', 'PLAYING', 'SHOP', 'GAMEOVER'].includes(gameState);
+                if (!s.started && canRun && d.players && d.players[s.key] && !(d.done && d.done[s.key]) && now >= d.startAt && now < d.endsAt) {
+                    s.started = true;
+                    startMatchRun(d);
+                }
+                const allDone = Object.keys(d.players || {}).every(k => d.done && d.done[k]);
+                if (allDone || now > d.endsAt + 15000) lobbyFinalize(s);
+                updateMatchResultBox();
+                if (gameState === 'LOBBY') renderLobbyUI();
+            }
+            updateLobbyCountdown();
+        }
+
+        function startMatchRun(d) {
+            const s = lobbySession;
+            if (gameState === 'PLAYING' && !activeMatch) triggerGameOver();
+            if (gameState === 'SHOP') {
+                isOpeningMysteryBox = false;
+                if (mysteryBoxMesh) { scene.remove(mysteryBoxMesh); mysteryBoxMesh = null; }
+            }
+            saveData.pendingMatchId = s.id;
+            writeSaveData();
+            lobbyContext = true;
+            lobbyHudShow(false);
+            matchRunEndsAt = Date.now() + MATCH_DURATION_MS;
+            startGame({ lobbyId: s.id, mapId: d.mapId, seed: d.seed });
+        }
+
+        function lobbyPushScore(final) {
+            const s = lobbySession;
+            if (!s || !s.id || !db) return;
+            const now = Date.now();
+            if (!final && now - s.lastScorePush < 2000) return;
+            s.lastScorePush = now;
+            const fields = { ['scores.' + s.key]: Math.floor(score) };
+            if (final) { fields['done.' + s.key] = true; }
+            updateDoc(lobbyRef(s.id), fields).catch(() => {
+                if (final) setTimeout(() => updateDoc(lobbyRef(s.id), fields).catch(() => {}), 2500);
+            });
+        }
+
+        // Wordt aangeroepen als jouw matchrun klaar is (crash of tijd om)
+        function lobbyReportDone(finalScore) {
+            const s = lobbySession;
+            if (!s || !s.id) return;
+            s.reportedDone = true;
+            s.doc = s.doc || {};
+            s.doc.scores = { ...(s.doc.scores || {}), [s.key]: finalScore };
+            s.doc.done = { ...(s.doc.done || {}), [s.key]: true };
+            lobbyPushScore(true);
+            updateMatchResultBox();
+        }
+
+        function matchResultText(d, key) {
+            const r = d.result || lobbyComputeResult(d);
+            const me = d.players && d.players[key];
+            const line = `Team Blauw ${r.teamScores[0]} \u2013 ${r.teamScores[1]} Team Rood`;
+            if (r.winnerTeam === -1) return `GELIJKSPEL! ${line}. Elke speler krijgt \u20AC${MATCH_PRIZE / 2}.`;
+            const iWon = me && (me.team === 1 ? 1 : 0) === r.winnerTeam;
+            return iWon
+                ? `GEWONNEN! ${line}. Elke speler van jouw team krijgt \u20AC${MATCH_PRIZE}!`
+                : `Verloren. ${line}. Team ${TEAM_NAMES[r.winnerTeam]} wint de \u20AC${MATCH_PRIZE}.`;
+        }
+
+        function updateMatchResultBox() {
+            const box = document.getElementById('duel-result-box');
+            const s = lobbySession;
+            if (!box || !s || !s.doc || !s.reportedDone || gameState !== 'GAMEOVER') return;
+            const d = s.doc;
+            if (d.status === 'FINISHED') {
+                box.textContent = matchResultText(d, s.key);
+            } else {
+                const t = lobbyTeamScores(d);
+                box.textContent = `Jouw score is ingeleverd. Wachten op de andere spelers\u2026 Blauw ${t[0]} \u2013 ${t[1]} Rood`;
+            }
+            box.classList.remove('hidden');
+        }
+
+        function updateMatchHud() {
+            const s = lobbySession;
+            if (!activeMatch || !s || !s.doc || gameState !== 'PLAYING') return;
+            const d = s.doc;
+            const t = lobbyTeamScores(d);
+            const me = d.players && d.players[s.key];
+            const left = Math.max(0, Math.ceil((matchRunEndsAt - Date.now()) / 1000));
+            const label = document.getElementById('duel-hud-label');
+            const target = document.getElementById('duel-hud-target');
+            if (label) label.textContent = `${getMatchMap(activeMatch.mapId).name} \u2022 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+            if (target) {
+                target.innerHTML = `<span style="color:${TEAM_COLORS[0]}">Blauw ${t[0]}</span> &ndash; <span style="color:${TEAM_COLORS[1]}">${t[1]} Rood</span>` +
+                    (me ? `<div class="text-[10px] text-slate-300 font-semibold mt-0.5">Jij: Team ${TEAM_NAMES[me.team === 1 ? 1 : 0]}</div>` : '');
+            }
+        }
+
+        function updateLobbyCountdown() {
+            const wrap = document.getElementById('lobby-countdown');
+            const text = document.getElementById('lobby-countdown-text');
+            if (!wrap || !text) return;
+            const s = lobbySession;
+            const d = s && s.doc;
+            const now = Date.now();
+            if (d && d.status === 'PLAYING' && now < d.startAt && !(d.done && d.done[s.key])) {
+                wrap.classList.remove('hidden');
+                text.innerHTML = `${Math.max(1, Math.ceil((d.startAt - now) / 1000))}<div class="text-sm sm:text-lg mt-2 text-cyan-200 font-bold">Match start op ${escapeHtml(getMatchMap(d.mapId).name)}</div>`;
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function lobbyRosterHtml(d) {
+            const per = Math.max(1, (d.capacity || 2) / 2);
+            const showScores = d.status === 'PLAYING' || d.status === 'FINISHED';
+            const key = lobbySession ? lobbySession.key : '';
+            const cols = [[], []];
+            Object.entries(d.players || {}).forEach(([k, p]) => cols[p.team === 1 ? 1 : 0].push([k, p]));
+            return '<div class="grid grid-cols-2 gap-2">' + [0, 1].map(t => {
+                const rows = cols[t].map(([k, p]) => {
+                    const sc = showScores ? `<span class="font-arcade text-[11px] text-white">${Math.floor((d.scores || {})[k] || 0)}${d.done && d.done[k] ? ' \u2713' : ''}</span>` : '';
+                    return `<div class="flex items-center justify-between gap-2 text-xs ${k === key ? 'font-black text-white' : 'text-slate-200 font-semibold'}"><span class="truncate">${escapeHtml(p.name || k)}${k === key ? ' (jij)' : ''}</span>${sc}</div>`;
+                });
+                for (let i = cols[t].length; i < per; i++) rows.push('<div class="text-xs text-slate-500 italic">Vrij</div>');
+                return `<div class="rounded-2xl p-2.5 space-y-1 border-2" style="border-color:${TEAM_COLORS[t]}66;background:${TEAM_COLORS[t]}14"><div class="font-arcade text-[10px] font-black uppercase tracking-wider" style="color:${TEAM_COLORS[t]}">Team ${TEAM_NAMES[t]}</div>${rows.join('')}</div>`;
+            }).join('') + '</div>';
+        }
+
+        function renderLobbyUI() {
+            const statusEl = document.getElementById('lobby-status');
+            if (!statusEl) return;
+            const s = lobbySession;
+            const d = s && s.doc;
+            const block = lobbyBlocker();
+            const inMatch = !!(d && ['VOTING', 'PLAYING'].includes(d.status));
+
+            document.querySelectorAll('[data-lobby-mode]').forEach(btn => {
+                const mode = btn.getAttribute('data-lobby-mode');
+                const active = !!(s && s.mode === mode && d && d.status !== 'FINISHED');
+                btn.className = 'py-2.5 rounded-2xl font-arcade text-sm font-black uppercase cursor-pointer border-2 transition ' +
+                    (active ? 'bg-cyan-500 border-cyan-200 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-white') +
+                    (inMatch && !active ? ' opacity-40' : '');
+            });
+            const compact = !!(s && (s.joining || (d && d.status === 'WAITING')));
+            const panelEl = document.getElementById('lobby-panel');
+            const compactEl = document.getElementById('lobby-compact');
+            if (panelEl) panelEl.classList.toggle('hidden', compact);
+            if (compactEl) compactEl.classList.toggle('hidden', !compact);
+            if (compact) {
+                const n = d ? Object.keys(d.players || {}).length : 1;
+                document.getElementById('lobby-compact-text').textContent = `\u{1F50D} Spelers zoeken\u2026 ${n}/${d ? d.capacity : LOBBY_MODES[s.mode]} \u2022 ${s.mode}`;
+                document.getElementById('lobby-compact-names').textContent = d ? Object.values(d.players || {}).map(p => p.name).join(', ') : '';
+            }
+            const leaveBtn = document.getElementById('btn-lobby-leave');
+            if (leaveBtn) leaveBtn.classList.toggle('hidden', !(s && d && d.status === 'WAITING'));
+
+            let html = '';
+            if (!s) {
+                html = `<div class="text-xs sm:text-sm text-slate-200">Kies <strong>1v1</strong>, <strong>2v2</strong> of <strong>3v3</strong> om in de wachtrij te gaan. Rij ondertussen rond, ga naar de garage of rij een Endless Runner-ritje.</div>` +
+                    (block ? `<div class="text-xs font-bold text-amber-300">${escapeHtml(block)}</div>` : '');
+            } else if (s.joining || !d) {
+                html = '<div class="text-sm font-bold text-cyan-200">Wachtrij openen\u2026</div>';
+            } else if (d.status === 'WAITING') {
+                const n = Object.keys(d.players || {}).length;
+                html = `<div class="flex items-center justify-between"><div class="text-sm font-black text-cyan-200">Wachten op spelers\u2026 <span class="font-arcade">${n}/${d.capacity}</span> (${escapeHtml(d.mode)})</div></div>` +
+                    lobbyRosterHtml(d) +
+                    `<div class="text-[11px] text-slate-300">Zodra het vol is stem je op een map. Het team met de meeste punten bij elkaar wint <strong class="text-yellow-300">\u20AC${MATCH_PRIZE}</strong> per speler.</div>`;
+            } else if (d.status === 'VOTING') {
+                const left = Math.max(0, Math.ceil(((d.voteEndsAt || 0) - Date.now()) / 1000));
+                const mine = (d.votes || {})[s.key];
+                const counts = {};
+                Object.values(d.votes || {}).forEach(m => { counts[m] = (counts[m] || 0) + 1; });
+                html = `<div class="flex items-center justify-between"><div class="text-sm font-black text-emerald-300">Stem op een map!</div><div class="font-arcade text-lg font-black text-white">${left}s</div></div>` +
+                    '<div class="grid grid-cols-2 gap-2">' + MATCH_MAPS.map(m =>
+                        `<button type="button" data-lobby-vote="${m.id}" class="text-left rounded-2xl p-2.5 border-2 cursor-pointer transition ${mine === m.id ? 'bg-emerald-600/30 border-emerald-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-600'}">` +
+                        `<div class="flex items-center justify-between"><span class="text-xs font-black text-white">${m.emoji} ${escapeHtml(m.name)}</span><span class="font-arcade text-xs text-cyan-300">${counts[m.id] || 0}</span></div>` +
+                        `<div class="text-[10px] text-slate-300 mt-0.5">${escapeHtml(m.desc)}</div></button>`).join('') + '</div>' +
+                    lobbyRosterHtml(d);
+            } else if (d.status === 'PLAYING') {
+                const t = lobbyTeamScores(d);
+                html = `<div class="text-sm font-black text-fuchsia-300">Match bezig op ${escapeHtml(getMatchMap(d.mapId).name)}</div>` +
+                    `<div class="font-arcade text-sm font-black text-white">Blauw ${t[0]} \u2013 ${t[1]} Rood</div>` + lobbyRosterHtml(d) +
+                    (s.reportedDone ? '<div class="text-[11px] text-slate-300">Je run is klaar. We wachten op de rest van de spelers.</div>' : '');
+            } else if (d.status === 'FINISHED') {
+                html = `<div class="text-sm font-black text-yellow-300">${escapeHtml(matchResultText(d, s.key))}</div>` + lobbyRosterHtml(d) +
+                    '<div class="text-[11px] text-slate-300">Kies hierboven een spelmodus voor een nieuwe match.</div>';
+            }
+            statusEl.innerHTML = html;
+        }
+
+        document.addEventListener('click', (e) => {
+            const modeBtn = e.target.closest && e.target.closest('[data-lobby-mode]');
+            if (modeBtn) { lobbyJoin(modeBtn.getAttribute('data-lobby-mode')); return; }
+            const voteBtn = e.target.closest && e.target.closest('[data-lobby-vote]');
+            if (voteBtn) lobbyVote(voteBtn.getAttribute('data-lobby-vote'));
+        });
+
+        // Besturing met knoppen op het scherm (telefoon/tablet)
+        ['up', 'down', 'left', 'right'].forEach(dir => {
+            const btn = document.getElementById('lobby-pad-' + dir);
+            if (!btn) return;
+            const on = (e) => { e.preventDefault(); lobbyKeys[dir] = true; };
+            const off = (e) => { e.preventDefault(); lobbyKeys[dir] = false; };
+            btn.addEventListener('pointerdown', on);
+            btn.addEventListener('pointerup', off);
+            btn.addEventListener('pointercancel', off);
+            btn.addEventListener('pointerleave', off);
+        });
+
         function animate() {
             requestAnimationFrame(animate);
             updateSnowParticles();
+            if (snowSystem) snowSystem.visible = gameState !== 'LOBBY';
+
+            if (gameState === 'LOBBY') {
+                updateLobbyFrame();
+                renderer.render(scene, camera);
+                return;
+            }
 
             if (gameState === 'SPECTATE') {
                 updateAndRenderSpectator();
@@ -6629,6 +7494,16 @@
                 const pointMultiplier = getSelectedCarModel().multiplier || 1;
                 speedDisplay.textContent = Math.round(currentSpeed * 225);
 
+                if (activeMatch) {
+                    const nowMs = Date.now();
+                    if (nowMs >= matchRunEndsAt) {
+                        triggerGameOver('TIME');
+                    } else {
+                        lobbyPushScore(false);
+                        if (nowMs - (updateMatchHud._t || 0) > 250) { updateMatchHud._t = nowMs; updateMatchHud(); }
+                    }
+                }
+
                 if (saveData.activeAdventQuest && ['run_score_1500', 'run_score_3500', 'run_score_5000'].includes(saveData.activeAdventQuest.id)) {
                     updateActiveQuestProgress('RUNNER', score);
                 }
@@ -6666,7 +7541,7 @@
 
                 coinSpawnTimer += currentSpeed;
                 if (coinSpawnTimer > 42) {
-                    if (Math.random() < 0.72) spawnCoinLine();
+                    if (rr() < 0.72) spawnCoinLine();
                     coinSpawnTimer = 0;
                 }
 
@@ -6755,10 +7630,12 @@
             initThree();
             initFirebase();
             startGlobalPresenceHeartbeat();
+            setInterval(() => { try { lobbyTick(); } catch (e) {} }, 1000);
             animate();
         }
         if (document.readyState === 'complete') bootGame();
         else window.addEventListener('load', bootGame);
     </script>
+
 </body>
 </html>
